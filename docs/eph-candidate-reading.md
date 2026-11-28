@@ -96,3 +96,53 @@ Both checks are small runs that this machine can do. Neither has been run.
 | V3(Ga,Ge) and V3(Al,Sn) series | Measured Tc(x) series, partly in the table | Otto 1969; Asada et al. 1969; Uchida and Horiuchi 1971 |
 | CeOs2 | Polymorph issue: the C14 form superconducts at 1.1 K, but the table's Tc = 0 sits on a C14 structure | 10.1063/1.335182; 10.1143/JPSJ.66.174 |
 | A La–Cr–N ternary nitride | Reported superconducting in 1981; composition and Tc not yet read | Marchand and Lemarchand 1981, 10.1016/0022-5088(81)90088-6 |
+
+## Gate checks: plan fixed before running, 2026-11-28
+
+Script: `scripts/gate_checks.py`. Work: `data/raw/gate-checks/` (git-ignored).
+Result: `docs/gate-checks.json`. The owner asked for both checks the same
+day.
+
+**Common settings:**
+- Materials Project structures, unrelaxed.
+- Plain PBE: the Hazel chain's ONCV potentials at 90 Ry, and
+  Marzari–Vanderbilt smearing of 0.01 Ry.
+- La has no ONCV potential in that set. It uses a PAW potential generated
+  here with `ld1.x` from the pslibrary 1.0.0 recipe
+  (`La.pbe-spfn-kjpaw_psl.1.0.0`). If La3Cr2N6 goes forward, its Hazel
+  package needs the same potential.
+
+**La3Cr2N6: is it non-magnetic?** Four orders, each a self-consistent run:
+1. non-magnetic;
+2. ferromagnetic;
+3. the two Cr layers of a bilayer opposite (11-atom cell);
+4. an in-plane checkerboard with the layers opposite (22-atom cell).
+
+Cr starts at a moment of 0.6 of its valence charge.
+
+| Result | Verdict |
+| --- | --- |
+| No order ends with a Cr moment of 0.2 μB or more at an energy more than 2 meV per Cr below the non-magnetic state | **Passes**: package it |
+| Any order does | **Fails**: not a candidate |
+
+**Li2Ta3N5: is it a metal?** A self-consistent run on 8×8×3 points, a
+non-self-consistent run on 12×12×5 with the optimised tetrahedron method,
+then `dos.x`.
+
+| Density of states at the Fermi level, per formula unit | Verdict |
+| --- | --- |
+| At least 0.5 states/eV, with no gap within 50 meV | **Passes**: package it |
+| Below 0.2 states/eV, or a gap | **Fails** |
+| In between | Marginal: the owner decides |
+
+**Limits:**
+- [Certain] PBE underestimates gaps and can over- or understate magnetism.
+  Passing is necessary, not sufficient.
+- A hybrid-functional check of Li2Ta3N5 is too costly for this machine.
+
+**Predictions [Speculative]:**
+
+| Outcome | Chance |
+| --- | --- |
+| La3Cr2N6 passes | 45% |
+| Li2Ta3N5 passes | 60% |

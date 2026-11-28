@@ -325,3 +325,36 @@ Found by `docs/eph-candidate-reading.md`.
   (La3Cr2N6, Li2Ta3N5). The network's errors sit where its training could
   not reach: magnetism, insulators that Materials Project calls metals, weak
   coupling, and hypothetical orderings.
+
+### Planned: scoring the networks on the weak-coupling rows (reported only), written 2026-11-28 before it runs
+
+- **What.** `python scripts/eph_gpu.py predict` on
+  `data/benchmarks/local-gpu/eph-weak.npz`, on the owner's laptop, where
+  the networks are saved.
+  - The bundle holds **442** stable Alexandria entries too weak for an
+    Allen–Dynes Tc (λ ≤ 0.107, calculated Tc 0 K).
+  - That is 447 less 5 with ωlog below 100 K. 52 of them are in test
+    chemical systems.
+- **Scaling.** `predict` takes the target scaling and the per-graph input
+  scaling from the training bundle. On a 100-row check against a rehearsal
+  run here, it reproduced the run's own predictions exactly.
+- **Reading.**
+  - Reported only: the plan's rule has been applied, and this changes no
+    decision already taken.
+  - If adding the 52 test-system rows to the test rows lowers the AUC
+    (Tc ≥ 10 K) by more than 0.02, the 0.951 above is called optimistic
+    here.
+  - If 10% or more of the 442 are predicted at 10 K or more, the network's
+    10 K list is called unreliable for weak-coupling compounds. The ScTaN2
+    kind would then be a common error, not a single case.
+- **Either way,** `export` now includes these rows at Tc = 0 by default
+  (`--weak exclude` rebuilds the old bundle), so any next run trains on
+  them.
+
+**Predictions [Speculative]:**
+
+| Outcome | Chance |
+| --- | --- |
+| Median predicted Tc of the 442 below 1 K | 70% |
+| Under 5% of them predicted at 10 K or more | 65% |
+| AUC with the 52 added falls by less than 0.01 | 70% |

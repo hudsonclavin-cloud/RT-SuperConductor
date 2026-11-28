@@ -50,3 +50,23 @@ def test_recorded_reading_matches_the_run_it_reads():
     assert rule["auc_tc_at_least_10k"] == run["auc_tc_at_least_10k"] and rule["tc_mae_k"] == run["tc_mae_k"]
     assert rule["needs_at_most"] == round(0.7 * run["tc_mae_k_fit_median_baseline"], 3)
     assert rule["ensemble_used"] == (run["auc_tc_at_least_10k"] >= 0.85 and run["tc_mae_k"] <= rule["needs_at_most"])
+
+
+def test_glob_scaling_matches_the_training_graphs():
+    torch = __import__("pytest").importorskip("torch")
+    import structure_gpu_train as S
+    rng = np.random.default_rng(3)
+    n = 7
+    bundle = {"node_offsets": np.arange(n + 1, dtype=np.int64), "edge_offsets": np.arange(n + 1, dtype=np.int64),
+              "node_species": np.zeros((n, 4), np.int16), "node_occ": np.ones((n, 4), np.float16),
+              "edge_src": np.zeros(n, np.int16), "edge_dst": np.zeros(n, np.int16), "edge_dist": np.ones(n, np.float16),
+              "graph_volume_per_atom": rng.uniform(8, 30, n).astype(np.float32),
+              "graph_sites": rng.integers(1, 40, n).astype(np.int16)}
+    graphs = S.Graphs(torch, bundle, torch.device("cpu"))
+    part = {k: v for k, v in bundle.items()}
+    part["graph_volume_per_atom"], part["graph_sites"] = bundle["graph_volume_per_atom"][:3], bundle["graph_sites"][:3]
+    small = S.Graphs(torch, {**part, "node_offsets": bundle["node_offsets"][:4], "edge_offsets": bundle["edge_offsets"][:4]},
+                     torch.device("cpu"))
+    assert not np.allclose(small.glob.numpy(), graphs.glob.numpy()[:3])      # scaling on its own would differ
+    E.rescale_glob(torch, small, part, bundle, torch.device("cpu"))
+    assert np.allclose(small.glob.numpy(), graphs.glob.numpy()[:3], atol=1e-6)
