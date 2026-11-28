@@ -1,0 +1,98 @@
+# Reading the electron-phonon network's top compounds, 2026-11-28
+
+**Main idea:** of the 13 compounds the network (`docs/eph-surrogate.md`) put
+at 10 K or more, **2 survive as conditional candidates**: La3Cr2N6 and
+Li2Ta3N5. Each needs one cheap check before any Hazel time. The other 11 are:
+- magnetic or insulating, which the network cannot see;
+- or hypothetical orderings of families already measured;
+- or already calculated, and measured, at about zero.
+
+The owner asked for this reading on 2026-11-28.
+
+**Records:** `docs/eph-candidate-reading.json`. It holds every claim with its
+reference, and whether the source was opened.
+
+**Method:**
+- Four readers, three or four compounds each.
+- Then one adversarial checker per reader. The checker re-opened every cited
+  source, marked each load-bearing claim confirmed, refuted or unverifiable,
+  and searched independently.
+- 13 compounds: the 12 new made metals at 10 K or more, plus ScTaN2 from the
+  queue's list.
+
+## Verdicts after the check
+
+| Compound | Network Tc | Verdict | Why (references in the JSON) |
+| --- | --- | --- | --- |
+| **La3Cr2N6** | 19.0 K | **Conditional candidate** | Made: Cheviré, Ranjan and DiSalvo 2009, I4/mmm, matching Materials Project. DFT gives a metal. It has never been measured at low temperature. Open question: whether the Cr d^1.5 layers order magnetically |
+| **Li2Ta3N5** | 12.0 K | **Conditional candidate** (the checker upgraded it from "unclear") | Made: Brokamp and Jacobs 1991, ICSD 40568, structure within 0.1% of Materials Project. Measured diamagnetic, no 3d or 4f moments, never tested at low temperature. Open question: is it a metal? There is no transport data |
+| LiRuN | 10.5 K | Unclear | Never made: hypothetical, with only Materials Project's DFT. A Hazel result could not be checked by experiment |
+| Ce2CrN3 | 12.4 K | Unclear, leaning no | Made. Published DFT finds robust Cr ferromagnetism (about 2 μB). The Ce valence is uncertain |
+| ScTaN2 | 12.8 K | Not a candidate | Measured as a diamagnetic semimetal or small-gap semiconductor (bulk 2004). Films show no superconductivity down to 2 K (Julien et al. 2025). Two DFPT calculations give almost no coupling: Alexandria λ = 0.05–0.07, and Li et al., PRB 2026, Tc 0.0 K |
+| NaVO2 | 16.2 K | Not a candidate | Mott antiferromagnetic insulator, ordered below 93 K (McQueen 2008; Onoda 2008) |
+| SrRhF6 | 13.8 K | Not a candidate | Ionic Rh(IV) fluoride: yellow, so gapped, with local moments |
+| CeB4 | 13.0 K | Not a candidate | Intermediate-valence Ce. No transition seen down to 4.2 K (resistivity) or 1.8 K (susceptibility) |
+| LaCeOs4 | 10.7 K | Not a candidate | A hypothetical ordering of a disordered (La,Ce)Os2 alloy with intermediate-valence Ce |
+| Cr2GeC | 11.2 K | Not a candidate | **Measured null:** no transition in heat capacity from 3 K or in resistivity from about 4 K. Also an exchange-enhanced paramagnet |
+| Cr3IrN | 10.3 K | Not a candidate | DFT puts a non-collinear antiferromagnet lowest. The isoelectronic Cr3RhN was predicted at about 17 K, then made and measured not superconducting (Hosono et al. 2015) |
+| AlV6Sn | 12.1 K | Not a candidate | A hypothetical B-site ordering of the V3(Al,Sn) A15 series, measured in 1969–71 |
+| V6GaGe | 11.2 K | Not a candidate | A hypothetical ordering of the measured V3(Ga,Ge) A15 series, Tc 6–15 K. The same method overestimates λ for V3Ge (1.05 against 0.61 measured) |
+
+**What the misses have in common:** [Likely] the network saw only
+non-magnetic metal calculations. Its errors concentrate on:
+- magnetism (Cr, V, Ce);
+- insulators that Materials Project calls metals (NaVO2, SrRhF6);
+- weak-coupling semimetals (ScTaN2);
+- hypothetical orderings of known alloys.
+
+Every candidate it proposes needs this reading before a calculation.
+
+## Gates before Hazel, for the two that survive
+
+1. **La3Cr2N6:** a spin-polarised SCF, ferromagnetic and checkerboard
+   antiferromagnetic.
+   - Drop it if either is clearly below the non-magnetic state.
+   - Caution for any synthesis: the only route gives a few plates mixed with
+     La3Cr10-xN11, which superconducts at 4.6 K by itself.
+2. **Li2Ta3N5:** a density-of-states check, PBEsol and if possible a hybrid
+   functional.
+   - Drop it if a gap opens.
+   - [Likely] Expect the 12 K to be optimistic. Its Ta–Ta bonding can lower
+     the density of states at the Fermi level.
+
+Both checks are small runs that this machine can do. Neither has been run.
+
+## Two corrections this reading forced
+
+1. **ScTaN2 was mislabelled in the first reading.**
+   - It was called "Alexandria entry flagged unreliable". In fact it has two
+     dynamically stable Alexandria entries with λ = 0.05 and 0.07, too small
+     for the Allen–Dynes formula to give a Tc.
+   - `scripts/eph_read.py` now reads such entries as a calculated Tc of 0 K.
+     The rerun changes no count in the funnel.
+   - The reported-only transfer check becomes 587 compositions: Spearman
+     0.835, error 0.86 K against 1.70 K, AUC 0.954.
+2. **A gap in the training data.**
+   - 447 dynamically stable Alexandria entries (λ ≤ 0.11) have no Allen–Dynes
+     Tc. The export dropped them, so the network never saw the weakest
+     coupling, which is exactly where ScTaN2 sits.
+   - It is 1.7% of the stable entries. The test rows dropped them too, so the
+     test AUC was measured without these easy-looking negatives, which the
+     network may get wrong.
+   - [Speculative] The effect on the AUC is small, but it is not measured.
+   - A next run should include them at Tc = 0. Alternatively, the saved
+     networks on the laptop can be scored on them as a reported-only check.
+
+## Label leads (none applied; they go through the owner's correction rule)
+
+| Lead | Kind | Source |
+| --- | --- | --- |
+| Cr2GeC | Measured non-superconductor, floor about 4 K (3 K by heat capacity) | Drulis et al. 2008, 10.1063/1.2956511; Scabarozi et al. 2011 |
+| Cr3RhN | Measured non-superconductor | Hosono et al. 2015, 10.1088/1468-6996/16/3/033503 |
+| CeB4 | Weak null, about 4.2 K (resistivity), not stated as a null | Babizhetskyy et al. 2007, 10.1515/znb-2007-0704 |
+| ScTaN2 films | Weak null, 2 K, read from ρ(T) | Julien et al. 2025, 10.1103/1clz-gwtx |
+| La3Cr10-xN11, Pr3Cr10-xN11 | Superconductors, 4.6 K and 5.25 K; check the table has them | 10.1209/0295-5075/128/67002; 10.1093/nsr/nwz129 |
+| RuN films | Superconductor, 0.77–1.29 K | 10.1103/physrevmaterials.8.074801 |
+| V3(Ga,Ge) and V3(Al,Sn) series | Measured Tc(x) series, partly in the table | Otto 1969; Asada et al. 1969; Uchida and Horiuchi 1971 |
+| CeOs2 | Polymorph issue: the C14 form superconducts at 1.1 K, but the table's Tc = 0 sits on a C14 structure | 10.1063/1.335182; 10.1143/JPSJ.66.174 |
+| A La–Cr–N ternary nitride | Reported superconducting in 1981; composition and Tc not yet read | Marchand and Lemarchand 1981, 10.1016/0022-5088(81)90088-6 |

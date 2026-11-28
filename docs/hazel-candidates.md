@@ -851,3 +851,65 @@ check first):
   which can shift both the stability verdict and λ. This is one reason the
   calibration compounds run first.
 - **Before Hazel.** No pre-check has been run on these packages yet.
+
+## Reordered by the electron-phonon network, owner approved 2026-11-28
+
+The owner's words: "Yes use the new networks to reorder." The network and
+its limits: `docs/eph-surrogate.md`. The reading of its top compounds:
+`docs/eph-candidate-reading.md`. Nothing here has run on Hazel.
+
+**1. Rung 4, next to package.** This replaces the expected-Tc list of
+2026-11-27 above.
+
+| # | Compound | Network Tc (calculated, predicted) | Gate before packaging |
+| --- | --- | --- | --- |
+| 1 | La3Cr2N6 | 19.0 K | Spin-polarised SCF: the non-magnetic state must be lowest |
+| 2 | Li2Ta3N5 | 12.0 K | Density of states: it must stay metallic |
+| 3 | LiRuN | 10.5 K | Spin-polarised SCF. It is hypothetical, so no experiment can test its result until someone makes it |
+
+- **Taken off the list:**
+  - ScTaN2: a measured semiconductor. Alexandria gives λ = 0.05–0.07, and
+    a published DFPT run gives Tc = 0.0 K.
+  - Nb2GeC, V2GaN and TaNbRe2: Alexandria has already calculated them (1.4,
+    0.85 and 0.0 K), so a Hazel run would only repeat that calculation.
+- **When a gated compound goes ahead.** Once it passes its gate, is
+  packaged and passes the local pre-check, it goes ahead of the four
+  packaged compounds below.
+
+**2. The four packaged rung-4 compounds keep their order:** LiGaIr, SbTe2,
+CsIr2P2, then cubic NaMgPb2 last.
+- The network puts all four at 1.3 K or less. That is below what it can
+  separate, so it gives no reason to reorder them.
+- **Their role changes.** They are now the low-end test of the network,
+  and still the test of the ranking of record, which scores the chance of a
+  measured superconductor, not a calculated Tc.
+- **SbTe2:** Alexandria's PBEsol phonons have an imaginary mode.
+
+**3. Room-temperature track.**
+- The calibration compounds C1–C3 still run first. They measure the
+  method's error.
+- The candidates follow Alexandria's own values, as the plan says for
+  compositions Alexandria has:
+  1. **KInH3 first:** stable at 0 GPa in Alexandria, λ = 1.33, Allen–Dynes
+     Tc 66 K at μ* = 0.10 and 59 K at 0.13.
+  2. **SrAuH3 second:** an imaginary mode at 0 GPa in Alexandria, the
+     outcome this track gave 50%.
+  3. **LiZrH6Ru third:** still no structure.
+- For comparison only, Alexandria at 0 GPa (the calibration runs are at
+  pressure): Mg2RhH6 52 K, SrB3C3 32 K, LiB2C2 29 K, all Allen–Dynes at
+  μ* = 0.10.
+
+**4. The network's predictions, recorded before any Hazel run.** These are
+predictions, not Hazel results. When Hazel results arrive, the comparison
+stays private under `data/raw/hazel/` with the results (AGENTS.md).
+
+| Compound | λ | ωlog (K) | Tc (K) | Spread, ln(1 + Tc) |
+| --- | --- | --- | --- | --- |
+| LiGaIr | 0.29 | 162 | 0.12 | 0.08 |
+| SbTe2 | 0.44 | 102 | 0.87 | 0.17 |
+| CsIr2P2 | 0.33 | 167 | 0.17 | 0.11 |
+| Cubic NaMgPb2 | 0.47 | 114 | 1.28 | 0.21 |
+| LiMgPb2 (packaged, not queued) | 0.50 | 111 | 1.44 | 0.26 |
+| La3Cr2N6 | 0.92 | 290 | 19.0 | 0.24 |
+| Li2Ta3N5 | 0.74 | 290 | 12.0 | 0.14 |
+| LiRuN | 0.79 | 271 | 10.5 | 0.32 |

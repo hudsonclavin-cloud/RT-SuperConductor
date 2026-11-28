@@ -99,7 +99,7 @@ top 100 new made metals,made_metals,mp-aaabxfwc,Hf2IrRh,Hf:0.500;Ir:0.250;Rh:0.2
 top 100 new made metals,made_metals,mp-aaacfydk,LaH3,H:0.750;La:0.250,0.644,254.0,5.37,0.213,4,,,,,0.0,,yes,,,
 top 100 new made metals,made_metals,mp-aaaaaaqb,MnRh,Mn:0.500;Rh:0.500,0.66,176.5,5.37,0.201,2,,,,,0.0,,yes,,,
 top 100 new made metals,made_metals,mp-aaacdnqd,PrNd3,Nd:0.750;Pr:0.250,0.828,96.6,5.36,0.315,4,,,,,0.022200343958335367,,no,,,
-shortlist 3 pool,shortlist_pool,mp-aaacquke,ScTaN2,N:0.500;Sc:0.250;Ta:0.250,0.875,244.9,12.84,0.176,8,,,flagged,fit,0.0,,no,13,0.922,9.4
+shortlist 3 pool,shortlist_pool,mp-aaacquke,ScTaN2,N:0.500;Sc:0.250;Ta:0.250,0.875,244.9,12.84,0.176,8,,0.0,"calculated, lambda 0.054, no Tc",fit,0.0,,no,13,0.922,9.4
 shortlist 3 pool,shortlist_pool,mp-aaacgoop,LiRuN,Li:0.333;N:0.333;Ru:0.333,0.793,270.5,10.45,0.316,12,,,,,0.0,,no,62,0.879,7.81
 shortlist 3 pool,shortlist_pool,mp-aaacpmtj,Nb2ReRu,Nb:0.500;Re:0.250;Ru:0.250,0.841,180.6,9.86,0.024,4,,10.12,calculated,fit,0.0,,no,63,0.878,4.19
 shortlist 3 pool,shortlist_pool,mp-aaacduvd,VFeRu2,Fe:0.250;Ru:0.500;V:0.250,0.826,206.3,8.95,0.243,4,,,,,0.0,,no,369,0.662,3.23
@@ -212,7 +212,7 @@ shortlist 3 pool,shortlist_pool,mp-aaabxfou,Mn2AlCr,Al:0.250;Cr:0.250;Mn:0.500,0
 shortlist 3 pool,shortlist_pool,mp-aaacplwu,MgVRu2,Mg:0.250;Ru:0.500;V:0.250,0.397,224.3,0.92,0.101,4,,2.02,calculated,fit,0.0,,no,245,0.775,3.86
 shortlist 3 pool,shortlist_pool,mp-aaabxbnt,Sc2ZnAu,Au:0.250;Sc:0.500;Zn:0.250,0.446,114.4,0.92,0.268,4,,,,,0.0,,no,261,0.762,2.05
 shortlist 3 pool,shortlist_pool,mp-aaacplpk,LiTi2Ir,Ir:0.250;Li:0.250;Ti:0.500,0.393,187.9,0.91,0.354,4,high spread,,,,0.0,,no,23,0.901,3.28
-shortlist 3 pool,shortlist_pool,mp-aaabxbzl,ScSbRu2,Ru:0.500;Sb:0.250;Sc:0.250,0.41,174.3,0.9,0.275,4,,,flagged,fit,0.0,,no,70,0.873,3.31
+shortlist 3 pool,shortlist_pool,mp-aaabxbzl,ScSbRu2,Ru:0.500;Sb:0.250;Sc:0.250,0.41,174.3,0.9,0.275,4,,0.0,"calculated, lambda 0.037, no Tc",fit,0.0,,no,70,0.873,3.31
 shortlist 3 pool,shortlist_pool,mp-aaacppld,ZrGaRh2,Ga:0.250;Rh:0.500;Zr:0.250,0.434,125.6,0.89,0.178,4,,0.01,calculated,fit,0.0,,no,114,0.85,2.9
 shortlist 3 pool,shortlist_pool,mp-aaacrjyk,SbTe2,Sb:0.333;Te:0.667,0.438,101.6,0.87,0.165,3,,,imaginary mode,fit,0.0,,no,1,0.965,2.89
 shortlist 3 pool,shortlist_pool,mp-aaabxfrc,TiZnIr2,Ir:0.500;Ti:0.250;Zn:0.250,0.413,147.0,0.86,0.324,4,,,,,0.0,,no,138,0.84,2.52
@@ -392,7 +392,7 @@ shortlist 3 pool,shortlist_pool,mp-aaabxdse,InPd2Au,Au:0.250;In:0.250;Pd:0.500,0
 shortlist 3 pool,shortlist_pool,mp-aaabxbzf,LiY2Al,Al:0.250;Li:0.250;Y:0.500,0.319,182.7,0.19,0.027,4,,0.34,calculated,fit,0.0,,no,498,0.453,3.98
 shortlist 3 pool,shortlist_pool,mp-aaacqrfe,LiAu,Au:0.500;Li:0.500,0.276,152.4,0.19,0.184,2,,,flagged,fit,0.0,,no,518,0.424,4.31
 shortlist 3 pool,shortlist_pool,mp-aaabxaqa,Ti2AlRe,Al:0.250;Re:0.250;Ti:0.500,0.286,241.5,0.18,0.062,4,,0.19,calculated,valid,0.0,,no,58,0.88,3.91
-shortlist 3 pool,shortlist_pool,mp-aaabxgpl,TiSiRu2,Ru:0.500;Si:0.250;Ti:0.250,0.274,252.8,0.18,0.155,4,,,flagged,valid,0.0,,no,197,0.8,3.53
+shortlist 3 pool,shortlist_pool,mp-aaabxgpl,TiSiRu2,Ru:0.500;Si:0.250;Ti:0.250,0.274,252.8,0.18,0.155,4,,0.0,"calculated, lambda 0.045, no Tc",valid,0.0,,no,197,0.8,3.53
 shortlist 3 pool,shortlist_pool,mp-aaabxizk,Ga2RuRh,Ga:0.500;Rh:0.250;Ru:0.250,0.268,188.4,0.18,0.114,4,,0.0,calculated,test,0.0,,no,215,0.791,2.86
 shortlist 3 pool,shortlist_pool,mp-aaabxgja,YSnAu2,Au:0.500;Sn:0.250;Y:0.250,0.326,105.6,0.18,0.092,4,,,,,0.0,,no,229,0.783,2.29
 shortlist 3 pool,shortlist_pool,mp-aaacposh,TiZn3,Ti:0.250;Zn:0.750,0.314,188.9,0.18,0.047,8,,0.15,calculated,fit,0.0,,no,557,0.24,1.11
@@ -443,10 +443,10 @@ shortlist 3 pool,shortlist_pool,mp-aaacgozk,Ca2CoN2,Ca:0.400;Co:0.200;N:0.400,0.
 shortlist 3 pool,shortlist_pool,mp-aaabxgxb,Li2AgAu,Ag:0.250;Au:0.250;Li:0.500,0.248,155.6,0.1,0.07,4,,0.12,calculated,test,0.0,,no,421,0.615,3.18
 shortlist 3 pool,shortlist_pool,mp-aaabxfqx,MgInPd2,In:0.250;Mg:0.250;Pd:0.500,0.313,115.9,0.1,0.04,4,,0.11,calculated,fit,0.0,,no,436,0.594,1.64
 shortlist 3 pool,shortlist_pool,mp-aaabxfnl,MnV2Cr,Cr:0.250;Mn:0.250;V:0.500,0.273,319.2,0.1,0.146,4,,0.08,calculated,fit,0.0,,no,510,0.439,1.47
-shortlist 3 pool,shortlist_pool,mp-aaabxjsf,TaGaRu2,Ga:0.250;Ru:0.500;Ta:0.250,0.235,209.0,0.09,0.165,4,,,flagged,fit,0.0,,no,49,0.885,3.62
+shortlist 3 pool,shortlist_pool,mp-aaabxjsf,TaGaRu2,Ga:0.250;Ru:0.500;Ta:0.250,0.235,209.0,0.09,0.165,4,,0.0,"calculated, lambda 0.056, no Tc",fit,0.0,,no,49,0.885,3.62
 shortlist 3 pool,shortlist_pool,mp-aaabxjug,LiHfPt2,Hf:0.250;Li:0.250;Pt:0.500,0.255,117.6,0.09,0.049,4,,,,,0.0,,no,88,0.86,2.89
 shortlist 3 pool,shortlist_pool,mp-aaabxius,LiGaPt2,Ga:0.250;Li:0.250;Pt:0.500,0.292,109.4,0.09,0.025,4,,0.03,calculated,fit,0.0,,no,110,0.852,2.87
-shortlist 3 pool,shortlist_pool,mp-aaabxgxk,TiSnRu2,Ru:0.500;Sn:0.250;Ti:0.250,0.217,233.3,0.09,0.109,4,,,flagged,fit,0.0,,no,131,0.843,3.71
+shortlist 3 pool,shortlist_pool,mp-aaabxgxk,TiSnRu2,Ru:0.500;Sn:0.250;Ti:0.250,0.217,233.3,0.09,0.109,4,,0.0,"calculated, lambda 0.051, no Tc",fit,0.0,,no,131,0.843,3.71
 shortlist 3 pool,shortlist_pool,mp-aaabxapc,LiSc2Ir,Ir:0.250;Li:0.250;Sc:0.500,0.281,194.9,0.09,0.033,4,,0.03,calculated,fit,0.0,,no,153,0.831,3.15
 shortlist 3 pool,shortlist_pool,mp-aaabxfyt,GaFeIr2,Fe:0.250;Ga:0.250;Ir:0.500,0.233,188.6,0.09,0.235,4,,,,,0.0,,no,234,0.781,3.88
 shortlist 3 pool,shortlist_pool,mp-aaabxgym,TiVRe2,Re:0.500;Ti:0.250;V:0.250,0.279,259.1,0.09,0.045,4,,0.02,calculated,fit,0.0,,no,275,0.753,4.86
@@ -466,8 +466,8 @@ shortlist 3 pool,shortlist_pool,mp-aaabxfmf,MgZrIr2,Ir:0.500;Mg:0.250;Zr:0.250,0
 shortlist 3 pool,shortlist_pool,mp-aaacdspv,V2ReMo,Mo:0.250;Re:0.250;V:0.500,0.267,295.0,0.07,0.083,4,,0.03,calculated,fit,0.0,,no,79,0.865,3.49
 shortlist 3 pool,shortlist_pool,mp-aaabxfwk,MgGaIr2,Ga:0.250;Ir:0.500;Mg:0.250,0.237,138.1,0.07,0.098,4,,,,,0.0,,no,125,0.846,2.81
 shortlist 3 pool,shortlist_pool,mp-aaabxhfb,MgSiRh2,Mg:0.250;Rh:0.500;Si:0.250,0.224,198.4,0.07,0.121,4,,0.28,calculated,test,0.0,,no,357,0.675,3.16
-shortlist 3 pool,shortlist_pool,mp-aaabxbva,TaAlRu2,Al:0.250;Ru:0.500;Ta:0.250,0.192,240.6,0.06,0.098,4,,,flagged,fit,0.0,,no,5,0.938,3.95
-shortlist 3 pool,shortlist_pool,mp-aaacdpwj,NbGaRu2,Ga:0.250;Nb:0.250;Ru:0.500,0.217,219.8,0.06,0.163,4,,,flagged,fit,0.0,,no,11,0.927,3.71
+shortlist 3 pool,shortlist_pool,mp-aaabxbva,TaAlRu2,Al:0.250;Ru:0.500;Ta:0.250,0.192,240.6,0.06,0.098,4,,0.0,"calculated, lambda 0.053, no Tc",fit,0.0,,no,5,0.938,3.95
+shortlist 3 pool,shortlist_pool,mp-aaacdpwj,NbGaRu2,Ga:0.250;Nb:0.250;Ru:0.500,0.217,219.8,0.06,0.163,4,,0.0,"calculated, lambda 0.089, no Tc",fit,0.0,,no,11,0.927,3.71
 shortlist 3 pool,shortlist_pool,mp-aaabxhhs,YGaRh2,Ga:0.250;Rh:0.500;Y:0.250,0.24,142.4,0.06,0.052,4,,0.0,calculated,fit,0.0,,no,124,0.846,3.04
 shortlist 3 pool,shortlist_pool,mp-aaacdokc,MgMnPt2,Mg:0.250;Mn:0.250;Pt:0.500,0.237,160.1,0.06,0.089,4,,,,,0.0,,no,304,0.724,2.16
 shortlist 3 pool,shortlist_pool,mp-aaabxbad,LiBiRh2,Bi:0.250;Li:0.250;Rh:0.500,0.295,117.5,0.06,0.026,4,,0.06,calculated,fit,0.0,,no,322,0.707,3.96
@@ -476,9 +476,9 @@ shortlist 3 pool,shortlist_pool,mp-aaacqslk,YCoSi,Co:0.333;Si:0.333;Y:0.333,0.28
 shortlist 3 pool,shortlist_pool,mp-aaabxixw,LiZn2Ni,Li:0.250;Ni:0.250;Zn:0.500,0.282,181.6,0.06,0.039,4,,0.11,calculated,fit,0.0,,no,451,0.558,2.28
 shortlist 3 pool,shortlist_pool,mp-aaabxbbf,LiPt3,Li:0.250;Pt:0.750,0.264,148.2,0.06,0.028,4,,,,,0.0,,no,452,0.558,1.86
 shortlist 3 pool,shortlist_pool,mp-aaabxjqy,ScSnRu2,Ru:0.500;Sc:0.250;Sn:0.250,0.232,206.8,0.05,0.059,4,,0.21,calculated,fit,0.0,,no,43,0.889,4.17
-shortlist 3 pool,shortlist_pool,mp-aaacpibw,ZrSnRu2,Ru:0.500;Sn:0.250;Zr:0.250,0.2,205.7,0.05,0.089,4,,,flagged,valid,0.0,,no,104,0.856,3.91
+shortlist 3 pool,shortlist_pool,mp-aaacpibw,ZrSnRu2,Ru:0.500;Sn:0.250;Zr:0.250,0.2,205.7,0.05,0.089,4,,0.0,"calculated, lambda 0.030, no Tc",valid,0.0,,no,104,0.856,3.91
 shortlist 3 pool,shortlist_pool,mp-aaabxjts,LiAlPd2,Al:0.250;Li:0.250;Pd:0.500,0.182,193.8,0.05,0.042,4,,0.0,calculated,test,0.0,,no,111,0.852,2.74
-shortlist 3 pool,shortlist_pool,mp-aaacpkmu,HfGeRu2,Ge:0.250;Hf:0.250;Ru:0.500,0.253,184.8,0.05,0.267,4,,,flagged,test,0.0,,no,135,0.84,3.59
+shortlist 3 pool,shortlist_pool,mp-aaacpkmu,HfGeRu2,Ge:0.250;Hf:0.250;Ru:0.500,0.253,184.8,0.05,0.267,4,,0.0,"calculated, lambda 0.026, no Tc",test,0.0,,no,135,0.84,3.59
 shortlist 3 pool,shortlist_pool,mp-aaabxgmi,Y2IrPd,Ir:0.250;Pd:0.250;Y:0.500,0.276,116.7,0.05,0.138,4,,,,,0.0,,no,313,0.719,1.85
 shortlist 3 pool,shortlist_pool,mp-aaacdjel,Sc2RuAu,Au:0.250;Ru:0.250;Sc:0.500,0.255,173.0,0.05,0.07,4,,,,,0.0,,no,320,0.709,1.81
 shortlist 3 pool,shortlist_pool,mp-aaacpphz,ZnSnRh2,Rh:0.500;Sn:0.250;Zn:0.250,0.278,130.6,0.05,0.027,4,,0.05,calculated,fit,0.0,,no,351,0.684,1.71
@@ -512,27 +512,27 @@ shortlist 3 pool,shortlist_pool,mp-aaabxfms,MgAg3,Ag:0.750;Mg:0.250,0.222,130.4,
 shortlist 3 pool,shortlist_pool,mp-aaacrtrh,CoNiP,Co:0.333;Ni:0.333;P:0.333,0.208,276.8,0.03,0.051,9,,0.0,calculated,test,0.0,,no,567,0.164,2.66
 shortlist 3 pool,shortlist_pool,mp-aaacruuh,CaAl3Au,Al:0.600;Au:0.200;Ca:0.200,0.246,203.2,0.02,0.079,5,,0.14,calculated,valid,0.0,,no,10,0.928,2.12
 shortlist 3 pool,shortlist_pool,mp-aaabxcez,AlZnIr2,Al:0.250;Ir:0.500;Zn:0.250,0.199,152.8,0.02,0.077,4,,,,,0.0,,no,165,0.82,1.9
-shortlist 3 pool,shortlist_pool,mp-aaabxjxq,ScAlRh2,Al:0.250;Rh:0.500;Sc:0.250,0.164,210.9,0.02,0.048,4,,,flagged,fit,0.0,,no,169,0.816,2.38
+shortlist 3 pool,shortlist_pool,mp-aaabxjxq,ScAlRh2,Al:0.250;Rh:0.500;Sc:0.250,0.164,210.9,0.02,0.048,4,,0.0,"calculated, lambda 0.074, no Tc",fit,0.0,,no,169,0.816,2.38
 shortlist 3 pool,shortlist_pool,mp-aaabxchq,LiInPt2,In:0.250;Li:0.250;Pt:0.500,0.265,113.6,0.02,0.059,4,,,imaginary mode,fit,0.0,,no,222,0.785,2.61
 shortlist 3 pool,shortlist_pool,mp-aaabxfbv,Ta2NbRu,Nb:0.250;Ru:0.250;Ta:0.500,0.266,215.2,0.02,0.078,4,,0.25,calculated,fit,0.0,,no,250,0.769,2.59
 shortlist 3 pool,shortlist_pool,mp-aaacpmju,MgScPt2,Mg:0.250;Pt:0.500;Sc:0.250,0.252,131.5,0.02,0.095,4,,0.0,calculated,test,0.0,,no,303,0.724,2.58
 shortlist 3 pool,shortlist_pool,mp-aaacdpvo,LiMg2Pd,Li:0.250;Mg:0.500;Pd:0.250,0.236,185.8,0.02,0.043,4,,0.01,calculated,fit,0.0,,no,480,0.504,2.4
 shortlist 3 pool,shortlist_pool,mp-aaabxbrz,Sc2NiRu,Ni:0.250;Ru:0.250;Sc:0.500,0.133,223.6,0.02,0.07,4,,0.0,calculated,fit,0.0,,no,496,0.463,1.64
-shortlist 3 pool,shortlist_pool,mp-aaabxcba,ScAlCo2,Al:0.250;Co:0.500;Sc:0.250,0.147,261.9,0.02,0.048,4,,,flagged,fit,0.0,,no,519,0.423,2.66
-shortlist 3 pool,shortlist_pool,mp-aaabxjuo,ScInRh2,In:0.250;Rh:0.500;Sc:0.250,0.144,182.3,0.01,0.064,4,,,flagged,fit,0.0,,no,56,0.882,2.64
+shortlist 3 pool,shortlist_pool,mp-aaabxcba,ScAlCo2,Al:0.250;Co:0.500;Sc:0.250,0.147,261.9,0.02,0.048,4,,0.0,"calculated, lambda 0.091, no Tc",fit,0.0,,no,519,0.423,2.66
+shortlist 3 pool,shortlist_pool,mp-aaabxjuo,ScInRh2,In:0.250;Rh:0.500;Sc:0.250,0.144,182.3,0.01,0.064,4,,0.0,"calculated, lambda 0.097, no Tc",fit,0.0,,no,56,0.882,2.64
 shortlist 3 pool,shortlist_pool,mp-aaacpkjg,Hf2RePd,Hf:0.500;Pd:0.250;Re:0.250,0.251,161.8,0.01,0.081,4,,0.01,calculated,fit,0.0,,no,102,0.857,1.7
 shortlist 3 pool,shortlist_pool,mp-aaabxccb,ScRh2Pb,Pb:0.250;Rh:0.500;Sc:0.250,0.277,130.4,0.01,0.091,4,,0.0,calculated,fit,0.0,,no,121,0.847,2.27
-shortlist 3 pool,shortlist_pool,mp-aaabxhkd,HfSnRu2,Hf:0.250;Ru:0.500;Sn:0.250,0.199,192.8,0.01,0.086,4,,,flagged,fit,0.0,,no,126,0.845,4.14
+shortlist 3 pool,shortlist_pool,mp-aaabxhkd,HfSnRu2,Hf:0.250;Ru:0.500;Sn:0.250,0.199,192.8,0.01,0.086,4,,0.0,"calculated, lambda 0.031, no Tc",fit,0.0,,no,126,0.845,4.14
 shortlist 3 pool,shortlist_pool,mp-aaabxfbb,LiNbRh2,Li:0.250;Nb:0.250;Rh:0.500,0.221,195.7,0.01,0.033,4,,0.0,calculated,fit,0.0,,no,130,0.843,3.98
 shortlist 3 pool,shortlist_pool,mp-aaabxbpg,LiAlPt2,Al:0.250;Li:0.250;Pt:0.500,0.187,154.0,0.01,0.026,4,,0.0,calculated,fit,0.0,,no,158,0.829,2.64
-shortlist 3 pool,shortlist_pool,mp-aaabxakx,ScAlIr2,Al:0.250;Ir:0.500;Sc:0.250,0.152,184.7,0.01,0.076,4,,,flagged,fit,0.0,,no,160,0.826,3.41
+shortlist 3 pool,shortlist_pool,mp-aaabxakx,ScAlIr2,Al:0.250;Ir:0.500;Sc:0.250,0.152,184.7,0.01,0.076,4,,0.0,"calculated, lambda 0.069, no Tc",fit,0.0,,no,160,0.826,3.41
 shortlist 3 pool,shortlist_pool,mp-aaacdpuq,ZnGaIr2,Ga:0.250;Ir:0.500;Zn:0.250,0.202,132.1,0.01,0.116,4,,,,,0.0,,no,228,0.784,1.8
 shortlist 3 pool,shortlist_pool,mp-aaabxhfa,MgSiIr2,Ir:0.500;Mg:0.250;Si:0.250,0.126,206.0,0.01,0.045,4,,,,,0.0,,no,265,0.76,3.29
 shortlist 3 pool,shortlist_pool,mp-aaabxcfj,Al2PdRu,Al:0.500;Pd:0.250;Ru:0.250,0.144,253.3,0.01,0.049,4,,0.0,calculated,fit,0.0,,no,284,0.749,1.95
 shortlist 3 pool,shortlist_pool,mp-aaabxbrs,Sc2NiIr,Ir:0.250;Ni:0.250;Sc:0.500,0.211,172.9,0.01,0.028,4,,0.0,calculated,fit,0.0,,no,386,0.648,1.76
 shortlist 3 pool,shortlist_pool,mp-aaacdpvs,ZnSiRh2,Rh:0.500;Si:0.250;Zn:0.250,0.187,196.4,0.01,0.064,4,,0.23,calculated,valid,0.0,,no,390,0.645,1.88
 shortlist 3 pool,shortlist_pool,mp-aaaabfbb,V2InC,C:0.250;In:0.250;V:0.500,0.256,356.1,0.01,0.115,8,,0.06,calculated,fit,0.0,,yes,401,0.635,6.42
-shortlist 3 pool,shortlist_pool,mp-aaabxfby,Zn2NiRh,Ni:0.250;Rh:0.250;Zn:0.500,0.159,163.4,0.01,0.046,4,,,flagged,fit,0.0,,no,529,0.369,0.73
+shortlist 3 pool,shortlist_pool,mp-aaabxfby,Zn2NiRh,Ni:0.250;Rh:0.250;Zn:0.500,0.159,163.4,0.01,0.046,4,,0.0,"calculated, lambda 0.092, no Tc",fit,0.0,,no,529,0.369,0.73
 shortlist 3 pool,shortlist_pool,mp-aaabxgmk,Y2MgAl,Al:0.250;Mg:0.250;Y:0.500,0.249,175.9,0.01,0.028,4,,0.1,calculated,fit,0.0,,no,532,0.36,2.48
 shortlist 3 pool,shortlist_pool,mp-aaacpohe,TaNbRe2,Nb:0.250;Re:0.500;Ta:0.250,0.217,232.7,0.0,0.067,4,,0.0,calculated,fit,0.0,,no,20,0.907,5.05
 shortlist 3 pool,shortlist_pool,mp-aaabxcfy,LiGaRh2,Ga:0.250;Li:0.250;Rh:0.500,0.152,209.9,0.0,0.058,4,,0.12,calculated,test,0.0,,no,27,0.897,3.26
@@ -569,7 +569,7 @@ shortlist 3 pool,shortlist_pool,mp-aaabxhib,YMgRh2,Mg:0.250;Rh:0.500;Y:0.250,0.1
 shortlist 3 pool,shortlist_pool,mp-aaabxjus,TaTiRe2,Re:0.500;Ta:0.250;Ti:0.250,0.25,230.7,0.0,0.052,4,,0.01,calculated,fit,0.0,,no,180,0.807,4.84
 shortlist 3 pool,shortlist_pool,mp-aaabxflu,MgZrRh2,Mg:0.250;Rh:0.500;Zr:0.250,0.167,188.5,0.0,0.039,4,,0.0,calculated,fit,0.0,,no,183,0.806,3.22
 shortlist 3 pool,shortlist_pool,mp-aaabxbbj,CaSnRh2,Ca:0.250;Rh:0.500;Sn:0.250,0.157,160.3,0.0,0.046,4,,0.0,calculated,fit,0.0,,no,188,0.803,4.82
-shortlist 3 pool,shortlist_pool,mp-aaabxfgy,LiSnRh2,Li:0.250;Rh:0.500;Sn:0.250,0.18,167.1,0.0,0.042,4,,,flagged,fit,0.0,,no,193,0.801,3.75
+shortlist 3 pool,shortlist_pool,mp-aaabxfgy,LiSnRh2,Li:0.250;Rh:0.500;Sn:0.250,0.18,167.1,0.0,0.042,4,,0.0,"calculated, lambda 0.105, no Tc",fit,0.0,,no,193,0.801,3.75
 shortlist 3 pool,shortlist_pool,mp-aaabxgoj,TiNbRe2,Nb:0.250;Re:0.500;Ti:0.250,0.252,244.2,0.0,0.056,4,,0.04,calculated,fit,0.0,,no,195,0.8,4.53
 shortlist 3 pool,shortlist_pool,mp-aaabxfgw,Ta2MoRu,Mo:0.250;Ru:0.250;Ta:0.500,0.205,232.9,0.0,0.148,4,,0.1,calculated,fit,0.0,,no,199,0.8,2.52
 shortlist 3 pool,shortlist_pool,mp-aaabxjal,Al2CoIr,Al:0.500;Co:0.250;Ir:0.250,0.128,217.5,0.0,0.064,4,,,,,0.0,,no,200,0.8,2.05
@@ -590,7 +590,7 @@ shortlist 3 pool,shortlist_pool,mp-aaacdqdi,ZrZnRh2,Rh:0.500;Zn:0.250;Zr:0.250,0
 shortlist 3 pool,shortlist_pool,mp-aaacdpuw,ZnGaRh2,Ga:0.250;Rh:0.500;Zn:0.250,0.115,192.2,0.0,0.069,4,,0.0,calculated,fit,0.0,,no,263,0.762,1.78
 shortlist 3 pool,shortlist_pool,mp-aaabxgwq,LiZrRh2,Li:0.250;Rh:0.500;Zr:0.250,0.208,173.0,0.0,0.038,4,,0.0,calculated,fit,0.0,,no,271,0.756,3.37
 shortlist 3 pool,shortlist_pool,mp-aaabxfya,LiScPt2,Li:0.250;Pt:0.500;Sc:0.250,0.198,132.3,0.0,0.076,4,,0.0,calculated,fit,0.0,,no,272,0.756,3.25
-shortlist 3 pool,shortlist_pool,mp-aaacdpxu,MgInRh2,In:0.250;Mg:0.250;Rh:0.500,0.135,162.4,0.0,0.047,4,,,flagged,fit,0.0,,no,273,0.755,2.84
+shortlist 3 pool,shortlist_pool,mp-aaacdpxu,MgInRh2,In:0.250;Mg:0.250;Rh:0.500,0.135,162.4,0.0,0.047,4,,0.0,"calculated, lambda 0.092, no Tc",fit,0.0,,no,273,0.755,2.84
 shortlist 3 pool,shortlist_pool,mp-aaacdqcx,MgRh2Pb,Mg:0.250;Pb:0.250;Rh:0.500,0.222,134.6,0.0,0.024,4,,0.0,calculated,fit,0.0,,no,276,0.753,2.44
 shortlist 3 pool,shortlist_pool,mp-aaabxaqb,Ti2CoRe,Co:0.250;Re:0.250;Ti:0.500,0.229,261.5,0.0,0.121,4,,0.02,calculated,test,0.0,,no,283,0.749,2.44
 shortlist 3 pool,shortlist_pool,mp-aaacdpvq,Ta2VRu,Ru:0.250;Ta:0.500;V:0.250,0.243,234.0,0.0,0.111,4,,0.14,calculated,valid,0.0,,no,290,0.742,2.74
@@ -606,7 +606,7 @@ shortlist 3 pool,shortlist_pool,mp-aaabxhkc,Ti2MnRh,Mn:0.250;Rh:0.250;Ti:0.500,0
 shortlist 3 pool,shortlist_pool,mp-aaabxgml,Y2IrRh,Ir:0.250;Rh:0.250;Y:0.500,0.147,133.3,0.0,0.054,4,,,,,0.0,,no,326,0.704,1.61
 shortlist 3 pool,shortlist_pool,mp-aaacdqcy,Hf2MnRh,Hf:0.500;Mn:0.250;Rh:0.250,0.144,219.4,0.0,0.138,4,,0.0,calculated,fit,0.0,,no,333,0.699,2.37
 shortlist 3 pool,shortlist_pool,mp-aaabxhen,MgSnRh2,Mg:0.250;Rh:0.500;Sn:0.250,0.211,143.1,0.0,0.058,4,,0.0,calculated,fit,0.0,,no,335,0.697,2.93
-shortlist 3 pool,shortlist_pool,mp-aaacpphi,ZnInRh2,In:0.250;Rh:0.500;Zn:0.250,0.154,151.3,0.0,0.056,4,,,flagged,test,0.0,,no,338,0.695,1.54
+shortlist 3 pool,shortlist_pool,mp-aaacpphi,ZnInRh2,In:0.250;Rh:0.500;Zn:0.250,0.154,151.3,0.0,0.056,4,,0.0,"calculated, lambda 0.100, no Tc",test,0.0,,no,338,0.695,1.54
 shortlist 3 pool,shortlist_pool,mp-aaabxfak,LiMg2Pt,Li:0.250;Mg:0.500;Pt:0.250,0.23,178.6,0.0,0.052,4,,0.01,calculated,fit,0.0,,no,347,0.685,2.66
 shortlist 3 pool,shortlist_pool,mp-aaabxfmy,Mg2PtRh,Mg:0.500;Pt:0.250;Rh:0.250,0.108,171.4,0.0,0.029,4,,0.0,calculated,fit,0.0,,no,349,0.685,1.69
 shortlist 3 pool,shortlist_pool,mp-aaabxjrz,Al2NiRu,Al:0.500;Ni:0.250;Ru:0.250,0.13,279.7,0.0,0.06,4,,0.0,calculated,fit,0.0,,no,360,0.672,2.12

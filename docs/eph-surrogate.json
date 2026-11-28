@@ -62,11 +62,11 @@
   "new_unflagged_max_net_tc_k": 19.02
  },
  "transfer_check": {
-  "compositions": 549,
-  "spearman": 0.843,
-  "mae_k": 0.911,
-  "mae_k_median_baseline": 1.797,
+  "compositions": 587,
+  "spearman": 0.835,
+  "mae_k": 0.863,
+  "mae_k_median_baseline": 1.696,
   "alexandria_tc_at_least_10k": 26,
-  "auc_tc_at_least_10k": 0.951
+  "auc_tc_at_least_10k": 0.954
  }
 }

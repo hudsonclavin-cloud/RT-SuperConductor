@@ -1,0 +1,1498 @@
+{
+ "what": "Literature reading of the 13 compounds the electron-phonon network ranked highest (docs/eph-candidate-reading.md)",
+ "method": "four readers (three or four compounds each), then one adversarial checker per reader who re-opened the cited sources and searched independently; 2026-11-28",
+ "readers": [
+  {
+   "formula": "NaVO2",
+   "synthesised": "Yes. Made by Rüdorff & Becker (1954; 10.1515/znb-1954-0911, title only seen) and later by others, including McQueen et al. (PRL 2008) and Onoda (JPCM 2008). At room temperature it is the O3 / alpha-NaFeO2 type, R-3m. The lattice parameters at 100 K are a = 2.9959 Å, c = 16.0996 Å (Table I of Jia et al., arXiv:0904.4401, read in full). The Materials Project structure is R-3m with a = 2.9965 Å, c = 16.010 Å (checked in the project's local MP structure file). So the formula and space group match the high-temperature phase. The real ground-state structure is different: a second-order transition at 98 K takes it to monoclinic C2/m, and a first-order transition at 93 K takes it to a second C2/m phase (McQueen 2008). Didier et al. 2011 also describe NaVO2 as the O3 rhombohedral phase.",
+   "ground_state": "An antiferromagnetic insulator with orbital order, not a non-magnetic metal. McQueen et al. (PRL 101, 166402) report long-range magnetic order of 0.98(2) muB per V3+ (3d2), setting in at the 93 K structural transition (abstract read). Onoda (JPCM 20, 145205), from transport and magnetic measurements, classes x = 1 as 'an insulator phase' (abstract read). Jia et al. (PRB 80, 045103; full text read) state that LSDA 'can not reproduce the insulating nature of NaVO2 from experiment'. Their LSDA+U (Ueff = 3.6 eV) opens a gap of about 1.1 eV and calls NaVO2 'a good candidate for Mott-Hubbard insulator'. Ouyang et al. (PRB 83, 094417) also need Ueff = 3.6 eV to reproduce the distortion and orbital order. Materials Project's non-magnetic metal is a non-spin-polarised DFT artifact of a partly filled V t2g band.",
+   "superconductivity": "No superconductivity measurement found (searched OpenAlex, alphaXiv and the web). The compound is a measured insulator with antiferromagnetic order below 93 K. No explicit 'no SC down to X K' statement was found, and I did not open McQueen's full text to see its lowest measurement temperature.",
+   "eph_calculations": "None found. Searched 'NaVO2 electron-phonon' on OpenAlex and NaVO2 on alphaXiv. The published DFT papers are magnetic and orbital LSDA+U studies (Jia 2009, Ouyang 2011), not electron-phonon.",
+   "verdict": "not a candidate",
+   "verdict_reason": "A Mott-Hubbard antiferromagnetic insulator: measured insulating, with T_N about 93 K and 0.98 muB per V. This is exactly the failure mode the network cannot see. The 16 K prediction comes from a non-spin-polarised metallic band structure that does not exist.",
+   "label_lead": "Measured insulator and antiferromagnet: insulating from transport (Onoda 2008, 10.1088/0953-8984/20/14/145205) and magnetically ordered at 93 K (McQueen 2008, 10.1103/PhysRevLett.101.166402). This is a non-superconductor by ground state; there is no explicit low-temperature superconductivity null. If the training table holds 'made metals', NaVO2 should be flagged as non-metallic there.",
+   "references": [
+    {
+     "id": "10.1103/PhysRevLett.101.166402",
+     "what": "McQueen et al. 2008: R-3m to C2/m at 98 K, second C2/m below 93 K, AFM order 0.98 muB/V3+ (abstract only)",
+     "opened": true
+    },
+    {
+     "id": "10.1088/0953-8984/20/14/145205",
+     "what": "Onoda 2008: x = 1 classed as an insulator from transport; superparamagnetism below the transition (abstract only)",
+     "opened": true
+    },
+    {
+     "id": "https://arxiv.org/abs/0904.4401 (10.1103/PhysRevB.80.045103)",
+     "what": "Jia et al. 2009: experimental lattice table; LSDA metallic, contradicting the experimental insulator; LSDA+U gap ~1.1 eV; Mott-Hubbard (full text)",
+     "opened": true
+    },
+    {
+     "id": "10.1103/PhysRevB.83.094417",
+     "what": "Ouyang et al. 2011: DFT+U (Ueff 3.6 eV) reproduces the monoclinic distortion and orbital order of the triangular-lattice antiferromagnet (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1515/znb-1954-0911",
+     "what": "Rüdorff & Becker 1954: structures of LiVO2 and NaVO2, the original synthesis (title only)",
+     "opened": false
+    },
+    {
+     "id": "10.1016/0022-4596(88)90124-7",
+     "what": "Chamberland & Porter 1988: preparation and physical properties of NaVO2 (title only; content not read)",
+     "opened": false
+    },
+    {
+     "id": "10.1149/1.3555102",
+     "what": "Didier et al. 2011: O3 rhombohedral NaVO2, Na deintercalation (abstract)",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "SrRhF6",
+   "synthesised": "Yes. Wilhelm & Hoppe (Z. anorg. allg. Chem. 407, 13 (1974); Wiley abstract page opened) report 'SrRhF6 ... lemon yellow ... (hexag.) BaSiF6-type, a = 7.157, c = 6.948 Å', made by fluorination at up to 400 atm F2. The BaSiF6 type is R-3m. The Materials Project structure is R-3m with hexagonal a = 7.208 Å, c = 6.952 Å (checked in the local MP structure file), so the formula, space group and cell match. Bercx et al.'s Table A (project's local copy) also lists SrRhF6 as an experimental structure, MPDS S1708566, space group 166.",
+   "ground_state": "No transport or magnetic measurement of SrRhF6 itself was found (searched OpenAlex, Firecrawl and the web). The evidence points strongly to an ionic, insulating local-moment paramagnet, not a non-magnetic metal. (1) It is a lemon-yellow transparent salt (Wilhelm & Hoppe 1974); a metal would not be. (2) Rh(IV) is low-spin d5, S = 1/2. The analogous fluororhodates(IV) K2RhF6, Rb2RhF6 and Cs2RhF6 are light yellow with a magnetic moment 'slightly above 1.73 magnetons', the spin-only S = 1/2 local moment (Weise & Klemm 1953, abstract). (3) For the 5d analogue, Rossi et al. 2017 find iridium(IV) hexafluorides consistent with a Mott-insulating picture, with no magnetic order down to at least 20 K. (4) Spin-polarised DFT on the related X2RhF6 gives ferromagnetic half-metals (Jin et al. 2020), so even DFT does not make Rh(IV) fluorides non-magnetic; Materials Project's non-magnetic metal is a non-spin-polarised artifact of a partly filled narrow t2g band. (5) SrRhF6 is in Bercx et al. Table A but absent from their Table B ('non-magnetic metals screened'), so their workflow dropped it at the non-magnetic-metal screen. This last point is from the project's local copy of the tables, not opened online.",
+   "superconductivity": "No measurement of any kind below room temperature found (searched). Not searched further, because the compound is a d5 fluoride salt.",
+   "eph_calculations": "None found. No electronic-structure paper on SrRhF6 at all beyond database entries (searched OpenAlex 'SrRhF6 electronic structure' and Firecrawl). Bercx et al. 2025 did not carry it past their non-magnetic-metal screen (local Table B check), so they give no lambda or Tc.",
+   "verdict": "not a candidate",
+   "verdict_reason": "An ionic Rh(IV) (S = 1/2) fluoride. It is lemon yellow, which means insulating, and its analogues carry about 1.73 muB local moments. The metallic, non-magnetic Materials Project state comes from a non-spin-polarised calculation of a Mott/local-moment system, so the 13.8 K prediction is meaningless.",
+   "label_lead": "None as a measured superconductor or null. If anything, SrRhF6 should be flagged non-metallic. The only measured facts are its colour and structure (10.1002/zaac.19744070103), and the analogue moment of about 1.73 muB (10.1002/zaac.19532720123).",
+   "references": [
+    {
+     "id": "10.1002/zaac.19744070103",
+     "what": "Wilhelm & Hoppe 1974: synthesis of BaRhF6 and SrRhF6, both lemon yellow, BaSiF6 type, SrRhF6 a = 7.157, c = 6.948 Å (Wiley abstract page)",
+     "opened": true
+    },
+    {
+     "id": "10.1002/zaac.19532720123",
+     "what": "Weise & Klemm 1953: K2RhF6, Rb2RhF6, Cs2RhF6 light yellow, moment slightly above 1.73 muB (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1103/PhysRevB.95.235161",
+     "what": "Rossi et al. 2017: Ir(IV) fluorides consistent with Mott-insulating j = 1/2; no magnetic order down to 20 K (abstract; analogue)",
+     "opened": true
+    },
+    {
+     "id": "10.1103/PhysRevB.102.195104",
+     "what": "Jin et al. 2020: spin-polarised DFT gives ferromagnetic half-metal X2RhF6 (X = K, Rb, Cs) (abstract; analogue)",
+     "opened": true
+    },
+    {
+     "id": "10.1002/zaac.19784410108",
+     "what": "Reinen & Steffens 1978: structures and phase transitions of MII MeIV F6 fluorides; structural only (abstract)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.24435/materialscloud:n9-a7 (Bercx et al. 2025, Tables A and B)",
+     "what": "SrRhF6 in Table A (MPDS S1708566, sg 166), not in Table B (non-magnetic metals); read from the project's local copy data/raw/bercx-2025, not online",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "CeB4",
+   "synthesised": "Yes. Zalkin & Templeton (J. Chem. Phys. 1950, 10.1063/1.1747637; title only seen) first solved the structure. Babizhetskyy, Simon & Hiebl (Z. Naturforsch. B 62, 2007; PDF read) did a single-crystal study: ThB4 type, P4/mbm, a = 7.2034(8) Å, c = 4.1006(5) Å. Otani et al. 2014 grew floating-zone crystals with a = 7.2052 Å, c = 4.0898 Å (abstract). The Materials Project structure is P4/mbm with a = 7.177 Å, c = 4.074 Å (20 atoms, checked in the local MP structure file), so it matches.",
+   "ground_state": "A non-magnetic intermediate-valence Ce metal. Babizhetskyy et al. 2007 measured susceptibility from 1.8 to 800 K (and up to 1100 K) and resistivity from 4.2 to 300 K. The susceptibility is very small and only weakly temperature-dependent, with a broad high-temperature maximum 'reminiscent of an intermediate-valence (IV) system'. They fit a Ce valence falling from 3.7 at 200 K to 3.4 at 900 K and write: 'The magnetic and electrical properties of CeB4 prove the intermediate valence state of Ce as a consequence of a strong f-d hybridization'. The ground state is non-magnetic. The resistivity is metallic, with rho/rho300 about 0.025 at the lowest temperature. Novikov et al. 2016 (Physica B, title 'intermediate valence compound CeB4') measured heat capacity from 2 to 300 K. A search snippet, not the paper itself, describes a large electronic term tied to a Fermi-liquid state and negative thermal expansion below about 25 K attributed to crystal-field effects. Panfilov et al. 2015, from DFT, call Ce in CeB4 'Ce4+' with exchange-enhanced itinerant paramagnetism.",
+   "superconductivity": "No superconductivity reported. Babizhetskyy et al. 2007 show resistivity down to 4.2 K and susceptibility down to 1.8 K with no transition, but they do not explicitly state a superconductivity null. Novikov et al. 2016 measured heat capacity down to 2 K; that paper's abstract was not opened. No measurement below 1.8 K found (searched OpenAlex 'CeB4 superconductivity' and alphaXiv). A 13 K transition would have been seen in the 2007 resistivity.",
+   "eph_calculations": "None found for CeB4. Searched OpenAlex 'CeB4 electron-phonon' and 'tetraboride electron-phonon', and alphaXiv. The DFT literature is band structure, magnetism, hardness and spin-orbit work (Yin & Pickett 2008 LDA+U trends in RB4; Panfilov 2015), with no lambda or Tc.",
+   "verdict": "not a candidate",
+   "verdict_reason": "An intermediate-valence (Ce valence about 3.4 to 3.7) f-d hybridised metal, the valence-fluctuation case the network cannot represent. The measurements down to 4.2 K (resistivity) and 1.8 K (susceptibility) also show no transition, which already contradicts a 13 K prediction.",
+   "label_lead": "Implicit measured null: no superconductivity seen in resistivity down to 4.2 K or susceptibility down to 1.8 K (Babizhetskyy et al. 2007, 10.1515/znb-2007-0704). Not stated explicitly, so treat it as a weak null with floor about 4.2 K. A stronger related lead is isostructural YB4, an explicit null with no superconductivity down to 0.05 K (Flachbart et al. 2006, 10.1063/1.2354870), which the training table may be missing. The 2019 review by Gabáni et al. notes that superconductivity in RE borides occurs only around 0.4 K (LuB12).",
+   "references": [
+    {
+     "id": "10.1515/znb-2007-0704",
+     "what": "Babizhetskyy, Simon & Hiebl 2007: single-crystal P4/mbm; chi 1.8-800 K, rho 4.2-300 K; intermediate valence 3.7 to 3.4; non-magnetic ground state (full PDF via Firecrawl)",
+     "opened": true
+    },
+    {
+     "id": "10.1016/j.physb.2016.11.013",
+     "what": "Novikov et al. 2016: heat capacity of the intermediate-valence compound CeB4, 2-300 K (title and search snippet only)",
+     "opened": false
+    },
+    {
+     "id": "10.1063/1.4916067",
+     "what": "Panfilov et al. 2015: DFT says Ce4+ in CeB4, exchange-enhanced itinerant paramagnetism (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1063/1.1747637",
+     "what": "Zalkin & Templeton 1950: crystal structures of CeB4, ThB4, UB4 (title only)",
+     "opened": false
+    },
+    {
+     "id": "10.2109/jcersj2.122.192",
+     "what": "Otani et al. 2014: floating-zone CeB4 crystals, a = 0.72052 nm, c = 0.40898 nm (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1063/1.2354870",
+     "what": "Flachbart et al. 2006: YB4 metallic, no superconductivity down to 0.05 K; YB6 Tc 7.5 K (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1016/j.jallcom.2019.153201",
+     "what": "Gabáni et al. 2019 review: superconductivity in RE borides only at about 0.4 K (LuB12) (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1103/PhysRevB.77.035135",
+     "what": "Yin & Pickett 2008: LDA+U bonding and 4f trends in RB4; no electron-phonon (abstract)",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "LaCeOs4",
+   "synthesised": "No, not as an ordered compound. The Materials Project entry (not in ICSD) is an ordered C15 derivative: F-43m (216), a = 7.666 Å, 6-atom cell, with La and Ce on the two halves of the Laves A-site diamond lattice (checked in the local MP structure file). No report of this ordered structure was found. Disordered C15 (MgCu2-type) solid solutions CexLa1-xOs2 have been made: Schlott, Schaeffer & Elschner (Z. Phys. B 63, 427 (1986); Springer abstract page read) studied 'the intermediate valent compounds CexLa1-xOs2' for 0.3 <= x <= 1.0. The exact x = 0.5 sample was not confirmed from the abstract. A search snippet from the Handbook on the Physics and Chemistry of Rare Earths, vol. 2, says '(La,Ce)Os2 under pressure transform to the MgZn2 structure type'. Górnicka et al. 2023 (page read) say LaOs2, CeOs2 and PrOs2 go from cubic MgCu2 to hexagonal MgZn2 on high-pressure annealing (Cannon et al. 1973).",
+   "ground_state": "The Ce in this system is intermediate-valent. Schlott et al. 1986: in CexLa1-xOs2 (0.3 <= x <= 1) hybridisation broadens the Ce 4f states, which stay localised. CeOs2 shows a resistivity maximum at 270 K. Cubic C15 CeOs2 is a valence-fluctuation compound (Sugawara et al. JPSJ 66, 174 (1997): 'C15 exhibits various features characteristic of valence fluctuating compounds', while C14 'behaves like a normal metal with a stable Ce4+ valence'). Torikachvili et al. 1985 found resistivity curves reminiscent of valence fluctuation compounds, with slight exchange enhancement of chi in both phases. The La end member is a non-magnetic superconducting metal. So the alloy is a metal, but with valence-fluctuating Ce on half the A sites.",
+   "superconductivity": "No superconductivity measurement found for any (La,Ce)Os2 alloy (searched OpenAlex, SciSpace, FastTrack, Firecrawl and the web for La1-xCexOs2, CexLa1-xOs2 and (La,Ce)Os2). The Schlott abstract gives ESR from 4.2 to 300 K but no Tc. End members: LaOs2 C15 Tc = 6.5 K and 8.9 K, and C14 Tc = 5.9 K. These values come from the introduction of Torikachvili et al.'s LANL manuscript (OSTI 6215146), seen as a Firecrawl search excerpt, and from a Landolt-Börnstein snippet (LaOs2 C15 8.9 K, C14 5.9 K, ref. 73Law1). C15 CeOs2 shows no superconductivity above 70 mK, while C14 CeOs2 has Tc = 1.1 K (Torikachvili et al., J. Appl. Phys. 57, 3137 (1985), abstract read).",
+   "eph_calculations": "None found for LaCeOs4, (La,Ce)Os2 or LaOs2 (searched OpenAlex 'LaOs2 first-principles electron-phonon' and Firecrawl). Older self-energy DOS work on CeOs2 and CeRu2 exists (López-Aguilar et al. PRB 38, 163 (1988)) but gives no DFPT lambda.",
+   "verdict": "not a candidate",
+   "verdict_reason": "A hypothetical ordered version of a real disordered (La,Ce)Os2 solid solution in which Ce is intermediate-valent. That is the valence-fluctuation case that makes the prediction meaningless. The Ce end member (C15 CeOs2) does not superconduct above 70 mK, so Ce on the A site should depress rather than raise Tc relative to LaOs2, itself a known 6.5 to 8.9 K superconductor. A calculation would also be of an ordering that is not observed.",
+   "label_lead": "Polymorph-dependent labels for the end members. CeOs2: C15 no superconductivity above 70 mK, C14 Tc 1.1 K (10.1063/1.335182, confirmed by Sugawara 1997, 10.1143/JPSJ.66.174); this is already recorded in the repo's data/training/negative_evidence.csv. In the project's local 3DSC_MP.csv, Ce1Os2 Tc = 0 is attached to the hexagonal P63/mmc (C14) Materials Project structure mp-1102302, the polymorph that actually superconducts at 1.1 K, so that row looks mislabelled. La1Os2 (Tc 7.575 K) is also attached to the C14 structure, though the C15 values are 6.5 and 8.9 K and C14 is 5.9 K. No measured Tc exists for any (La,Ce)Os2 alloy; that is a gap, not a lead.",
+   "references": [
+    {
+     "id": "10.1007/BF01726190",
+     "what": "Schlott, Schaeffer & Elschner 1986: Gd3+ ESR in intermediate-valent CexLa1-xOs2, 0.3 <= x <= 1.0, 4.2-300 K; no Tc in abstract (Springer abstract page)",
+     "opened": true
+    },
+    {
+     "id": "10.1063/1.335182",
+     "what": "Torikachvili et al. 1985: C14 CeOs2 Tc 1.1 K; C15 no superconductivity above 70 mK; valence-fluctuation-like rho(T) (abstract)",
+     "opened": true
+    },
+    {
+     "id": "https://www.osti.gov/servlets/purl/6215146",
+     "what": "LANL manuscript of Torikachvili et al.: intro says LaOs2 C15 Tc 6.5 K and 8.9 K, C14 Tc 5.9 K (Firecrawl search excerpt only)",
+     "opened": false
+    },
+    {
+     "id": "10.1143/JPSJ.66.174",
+     "what": "Sugawara et al. 1997: C14 CeOs2 normal metal with stable Ce4+, C15 valence fluctuating; only C14 superconducts (abstract)",
+     "opened": true
+    },
+    {
+     "id": "10.1038/s41598-023-43621-w",
+     "what": "Górnicka et al. 2023: LaOs2, CeOs2, PrOs2 transform cubic to hexagonal under high-pressure annealing (page queried via Firecrawl)",
+     "opened": true
+    },
+    {
+     "id": "10.1016/0022-5088(73)90142-2",
+     "what": "Cannon, Robertson, Hall & Lawson 1973: effect of high pressure on the structure of LaOs2 and CeOs2 (title only)",
+     "opened": false
+    },
+    {
+     "id": "10.1016/0022-5088(73)90083-0",
+     "what": "Lawson et al. 1973, 'Superconductivity of LaOs2' (ScienceDirect page opened; short communication with no abstract; Tc not read from it)",
+     "opened": true
+    },
+    {
+     "id": "https://link.springer.com/content/pdf/10.1007/10039962_2",
+     "what": "Landolt-Börnstein, Os compounds table: LaOs2 C15 8.9 K, C14 5.9 K, ref. 73Law1 (search snippet only; page 404 on scrape)",
+     "opened": false
+    },
+    {
+     "id": "https://ftp.idu.ac.id/wp-content/uploads/ebook/tdg/BUKU%20REE%20SERIES/Handbook%20on%20the%20Physics%20and%20Chemistry%20of%20Rare%20Earths,%20Volume%202.pdf",
+     "what": "Handbook on the Physics and Chemistry of Rare Earths vol. 2: '(La, Ce)Os2 under pressure transform to the MgZn2 structure type' (search snippet only)",
+     "opened": false
+    },
+    {
+     "id": "10.1016/0378-4363(85)90203-7",
+     "what": "Hiebl et al. 1985: complete C15 CeRu2-xOsx solid solution; Ce moment 0.2 muB in CeOs2 (abstract text seen in a SciSpace search result)",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "La3Cr2N6 (La3(CrN3)2)",
+   "synthesised": "Yes. Cheviré, Ranjan and DiSalvo, Solid State Commun. 149, 273-276 (2009), doi 10.1016/j.ssc.2008.12.004. I read the HAL author PDF (hal-00862142). They made it from the elements in a Na/Ga flux with NaN3, in a sealed Nb tube at 900 °C. The product was only 'a few thin black metallic plates'; most of the yield was octahedral crystals of La3Cr10-xN11. Single-crystal structure: tetragonal I4/mmm (No. 139), a = 3.8525(5) Å, c = 20.508(4) Å, isostructural with R3M2N6 (R = La/Ce/Pr; M = V/Nb/Ta) and with La2-xSrxCaCu2O6. Formula and space group match the Materials Project record (MP/OSTI dataset 10.17188/1275157 description: I4/mmm, CrN5 square pyramids, Cr +4.5). I did not compare lattice constants number by number.",
+   "ground_state": "Never measured. The paper has no resistivity, susceptibility or heat-capacity data (checked in the full text). Its DFT band structure shows metallic CrN2 conducting layers with Cr formally +4.5 (d1.5); the paper does not say whether the calculation was spin-polarised, and it gives no magnetic moment. I found no later measurement and no spin-polarised or AFM calculation. Checked: the 11 works citing the paper (OpenAlex), OpenAlex/FastTrack/WebSearch/alphaXiv by formula, and the alternative writing La3(CrN3)2. Not known: whether the Cr d1.5 bilayers order magnetically. The isotype La3V2N6 has a 'magnetic properties' paper (doi 10.1016/s1293-2558(03)00135-3), which I saw by title only.",
+   "superconductivity": "No low-temperature measurement of any kind found (searched and not found). Never tested.",
+   "eph_calculations": "None found (searched OpenAlex, FastTrack, alphaXiv, WebSearch).",
+   "verdict": "candidate",
+   "verdict_reason": "Conditional candidate. It has been made, the structure matches MP, published DFT says metal, and nothing in the literature points to magnetism, Mott physics or correlation. It has never been tested for superconductivity. The gap is that nobody has measured its ground state, and Cr d1.5 square-pyramidal layers could order magnetically. Before the phonon and electron-phonon job, run a cheap spin-polarised SCF (FM and in-plane checkerboard AFM). If either is clearly lower in energy than the non-magnetic state, drop it. For any lab follow-up: the only synthesis gives trace plates mixed with La3Cr10-xN11, which itself superconducts at 4.6 K, so any measured Tc must be checked against that phase.",
+   "label_lead": "None for La3Cr2N6 itself. Two leads from the same chemistry. La3Cr10-xN11 is a bulk superconductor with Tc = 4.6 K (Li et al., EPL 128, 67002 (2020), doi 10.1209/0295-5075/128/67002; abstract only), and μSR suggests unconventional pairing (Zou et al., Chin. Phys. B 2025, doi 10.1088/1674-1056/ae001a; abstract only). Pr3Cr10-xN11 is a bulk superconductor with Tc = 5.25 K and γ = 170 mJ/mol K² (Wu et al., Natl. Sci. Rev. 7, 21 (2020), doi 10.1093/nsr/nwz129; abstract only). Check whether the training table has them; both are likely unconventional (correlated Cr 3d).",
+   "references": [
+    {
+     "id": "https://doi.org/10.1016/j.ssc.2008.12.004",
+     "what": "Cheviré, Ranjan, DiSalvo 2009: synthesis, I4/mmm structure, DFT metallic CrN2 layers, Cr +4.5; no physical-property measurements (full text read via the HAL PDF)",
+     "opened": true
+    },
+    {
+     "id": "https://hal.science/hal-00862142",
+     "what": "HAL record and author PDF of the same paper",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.17188/1275157",
+     "what": "Materials Project/OSTI dataset description for La3(CrN3)2: I4/mmm, CrN5 square pyramids (seen as a search result)",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1209/0295-5075/128/67002",
+     "what": "La3Cr10-xN11 superconducting at 4.6 K (co-product of the La3Cr2N6 synthesis); abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1093/nsr/nwz129",
+     "what": "Pr3Cr10-xN11 superconducting at 5.25 K, strong correlations; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1088/1674-1056/ae001a",
+     "what": "μSR evidence for unconventional pairing in La3Cr10-xN11; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1016/s1293-2558(03)00135-3",
+     "what": "La3V2N6 isotype, synthesis/structure/magnetic properties (title only)",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "Ce2CrN3 (Ce2[CrN3])",
+   "synthesised": "Yes, twice. (1) Broll and Jeitschko, Z. Naturforsch. B 50, 905 (1995), doi 10.1515/znb-1995-0612 (abstract read): made from CeN + CrN, with single crystals from a Li3N flux. U2CrN3 type, Immm, a = 3.790(1), b = 3.404(1), c = 12.517(2) Å. Square-planar CrN4 units share corners into straight chains; written as (Ce4+)2[CrN3]8-. (2) Bräunling and Niewa, Z. Anorg. Allg. Chem. 2011, doi 10.1002/zaac.201100237 (abstract read): single-phase powder, Immm, a = 3.7856, b = 3.4088, c = 12.5127 Å. The formula matches MP. I did not open the MP Ce2CrN3 page, so its space group is not checked; an OSTI MP record (1313109) exists.",
+   "ground_state": "Partly measured; the full text could not be reached. Bräunling and Niewa 2011 (abstract): magnetic susceptibility and X-ray absorption indicate Ce4+ (4f0), so Cr is formally +1. The thesis abstract (Bräunling, TU München 2010) adds that Ce L-III-edge spectroscopy was used. The abstract does not say whether the susceptibility is Pauli-like or Curie-Weiss, whether Cr carries a moment, or whether anything orders. No resistivity measurement of Ce2CrN3 found (searched and not found). The isotype Ce2MnN3 is metallic by susceptibility and resistivity (Niewa et al. 1998, abstract). The Pauli-paramagnetism sentence in Broll and Jeitschko is about La3Cr10-xN11, not Ce2CrN3; a WebSearch summary misattributed it. Matar and Kfoury 2016 (GGA, ASW; full text read): Cr Stoner product I·n(EF) = 2.09, and the spin-polarised state is 0.53 eV/f.u. below the non-magnetic one. Their ground state is ferromagnetic, with Cr 1.94 μB and Ce 0.14 μB, which they read as possible intermediate valence. FM beats AFM by 0.23 eV per 2 f.u., and Ce 4f states sit at EF. This contradicts MP's non-magnetic label.",
+   "superconductivity": "No measurement found (searched OpenAlex, SciSpace, WebSearch and alphaXiv by formula and as 'Ce2[CrN3]' and 'nitridochromate(I)'). Never tested as far as found.",
+   "eph_calculations": "None found.",
+   "verdict": "unclear",
+   "verdict_reason": "It has been made, the structure matches, and experiment says Ce4+ (4f0) rather than Kondo Ce3+. But it carries two kinds of physics the network has never seen. (1) Cerium valence: the f0 assignment comes from XAS, the 4f states sit at EF in DFT, and the Ce moment in DFT points to intermediate valence. (2) Chromium magnetism: published DFT finds robust ferromagnetism (Cr about 2 μB, 0.5 eV/f.u. gain). The experimental susceptibility might settle the Cr question, but its details are behind a paywall. Lean towards not a candidate. Promote it only if the full Bräunling and Niewa text shows a small, temperature-independent χ and a spin-polarised check in our setup converges to zero moment.",
+   "label_lead": "None.",
+   "references": [
+    {
+     "id": "https://doi.org/10.1515/znb-1995-0612",
+     "what": "Broll and Jeitschko 1995: synthesis, Immm structure, (Ce4+)2[CrN3]8- formulation; abstract via OpenAlex (full PDF blocked)",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1002/zaac.201100237",
+     "what": "Bräunling and Niewa 2011: single-phase synthesis; susceptibility and XAS give Ce4+ (4f0) and Cr(I); abstract via OpenAlex/SciSpace",
+     "opened": false
+    },
+    {
+     "id": "https://mediatum.ub.tum.de/956490",
+     "what": "Bräunling dissertation (TUM 2010): Ce L-III spectroscopy and susceptibility give Ce(IV); abstract via OpenAlex (host blocked)",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1016/j.cocom.2016.08.002",
+     "what": "Matar and Kfoury 2016 DFT: FM ground state, Cr 1.94 μB, Ce 0.14 μB, Stoner product 2.09, SP 0.53 eV/f.u. below NSP (read as arXiv:1606.04066)",
+     "opened": true
+    },
+    {
+     "id": "https://arxiv.org/abs/1606.04066",
+     "what": "arXiv version of Matar and Kfoury, full text read",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.1515/znb-1998-0113",
+     "what": "Niewa et al. 1998: isotypic Ce2MnN3, metallic by susceptibility and resistivity; abstract via OpenAlex",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "Cr2GeC (211 MAX phase)",
+   "synthesised": "Yes, many times, as bulk polycrystals and as epitaxial films. Bulk: Amini et al., J. Mater. Res. 2008, doi 10.1557/jmr.2008.0262 (title only). Mondal et al. 2025 (read) refined a = 2.954 Å, c = 12.107 Å, hexagonal; they print the space group as P63/mcm No. 193, apparently a typo for the MAX-phase P63/mmc. Films: Eklund et al., PRB 84, 075424 (2011). The structure matches MP (Cr2GeC, P63/mmc).",
+   "ground_state": "Metal, Pauli paramagnet with strong exchange enhancement, close to a ferromagnetic quantum critical point. Liu et al., PRB 89, 054435 (2014) (abstract): the compound is spin-unpolarised and Mn doping turns it ferromagnetic at once, so it sits near an FM QCP. Liu et al., J. Phys. Conf. Ser. 868, 012016 (2017) (read): Pauli paramagnetic down to the lowest temperature, ρ0 = 0.17 μΩ m, A = 5.6e-3 μΩ cm K^-2, γ = 25-26 mJ/mol K², χ(0) = 5.5e-4 emu/mol. Its Kadowaki-Woods and Wilson ratios sit close to the heavy-electron line, so electron correlation is strong. Drulis et al. 2008 (abstract): γ = 26.12 mJ/mol K², a record for MAX phases. Mondal et al., PRMaterials 2025 (arXiv:2504.02378, read): M(T) at 100 Oe from 2 to 380 K is small, positive and flat; M(H) at 2 K is linear; RRR is about 45; 2.5% Fe induces itinerant FM. Against this, XMCD on thin films reports tiny Cr moments at low temperature in an applied field: Jaouen et al. 2014 (abstract), and Magnuson and Mattesini 2020 (read), with m_s about 6e-3 μB/Cr at 44 K and 0.2 T. Most DFT (GGA+U) gives an AFM ground state (Mattesini and Magnuson 2013), so DFT itself is magnetic.",
+   "superconductivity": "Not superconducting down to about 2-3 K. Heat capacity from 3 to 1500 K shows no phase transition: Drulis et al. 2008, and Liu et al. 2017 state it explicitly. Resistivity from 4-5 K up shows no transition (Scabarozi et al. 2011, 4-300 K; Liu 2017; Mondal 2025). Magnetization at 100 Oe from 2 K shows no diamagnetism, and M(H) at 2 K is linear (Mondal 2025). No paper is framed as a superconductivity search, but a bulk Tc near 11 K could not have been missed in these data.",
+   "eph_calculations": "No published λ or Tc calculation found (searched OpenAlex 'Cr2GeC electron-phonon/phonon/superconductivity' and alphaXiv). Eklund et al. 2011 conclude only qualitatively, from ρ(T) at 15-295 K, that electron-phonon coupling is important and anisotropic.",
+   "verdict": "not a candidate",
+   "verdict_reason": "Measured non-superconductor: specific heat to 3 K, resistivity to about 4 K and magnetization at 2 K show no transition, which rules out the predicted ~11 K. It is also an exchange-enhanced paramagnet next to a ferromagnetic QCP, with a DFT magnetic ground state, so spin fluctuations the network never saw would suppress any phonon Tc.",
+   "label_lead": "Measured null worth adding: Cr2GeC, no superconductivity above 3 K. The heat capacity is the explicit floor: Drulis et al., J. Appl. Phys. 104, 023526 (2008), doi 10.1063/1.2956511, confirmed as 'no phase transition 3-1500 K' in Liu et al. 2017, doi 10.1088/1742-6596/868/1/012016. Supporting data: resistivity to 4 K (Scabarozi et al., J. Am. Ceram. Soc. 2011, doi 10.1111/j.1551-2916.2011.04886.x) and flat magnetization at 2 K (Mondal et al. 2025, doi 10.1103/n43y-qknx). Use 3 K as the conservative floor.",
+   "references": [
+    {
+     "id": "https://doi.org/10.1088/1742-6596/868/1/012016",
+     "what": "Liu et al. 2017: Pauli paramagnetic Cr2GeC, ρ0, A, γ, χ0, KW/Wilson ratios, 'no phase transition 3-1500 K' (PDF read via Firecrawl)",
+     "opened": true
+    },
+    {
+     "id": "https://arxiv.org/abs/2504.02378",
+     "what": "Mondal et al. 2025 (PRMaterials doi 10.1103/n43y-qknx): parent Cr2GeC Pauli paramagnet, M(T) from 2 K, linear M(H) at 2 K, RRR 45, lattice constants (full text read)",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.1063/1.2956511",
+     "what": "Drulis et al. 2008: heat capacity 3-1500 K, γ = 26.12 mJ/mol K²; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1103/PhysRevB.89.054435",
+     "what": "Liu et al. 2014: Cr2GeC spin-unpolarised, Mn doping gives itinerant FM, near FM QCP; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1111/j.1551-2916.2011.04886.x",
+     "what": "Scabarozi et al. 2011: resistivity, magnetoresistance, Hall, Seebeck 4-300 K, compensated conductor; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1103/physrevb.84.075424",
+     "what": "Eklund et al. 2011: epitaxial films, ρ(T) 15-295 K, qualitative statement on electron-phonon coupling; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://arxiv.org/abs/2001.06396",
+     "what": "Magnuson and Mattesini 2020 (JMMM doi 10.1016/j.jmmm.2020.166470): XMCD on films shows tiny Cr moments of order 1e-3 μB at 44 K; DFT AFM/ferri (full text read)",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.1088/0953-8984/26/17/176002",
+     "what": "Jaouen et al. 2014: XMCD evidence of Cr moments at low temperature in Cr2AlC and Cr2GeC films; abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://doi.org/10.1088/0953-8984/25/3/035601",
+     "what": "Mattesini and Magnuson 2013: GGA+U gives a compensated AFM ground state; abstract via OpenAlex",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "Cr3IrN (IrNCr3, antiperovskite)",
+   "synthesised": "Probably yes, but only from secondary evidence. The source would be Nardin, Lorthioir, Barberon, Madar, Fruchart and Fruchart, 'Étude de cinq nouveaux nitrures MCr3N de type pérovskite', C. R. Acad. Sci. Paris Sér. C 274, 2168-2171 (1972). I saw that citation in COD/OpenAlex metadata, but COD holds only the Mn entries from that paper. An OQMD page links Cr3IrN to ICSD 53132 and this reference; I saw that only as a search snippet, and the OQMD host was unreachable. The Singh et al. 2018 Chem. Mater. SI (opened) lists an experimental lattice constant of 3.8436 Å for Cr3IrN (calculated 3.81 Å). It is cubic Pm-3m, matching MP mp-505628 = mp-aaabctzg, whose page title reads 'Cr3IrN (Cubic, Pm-3m, 221)'. Caveat: Singh et al. 2021 call Cr3IrN 'unreported', which conflicts with this. I have not seen the 1972 full text.",
+   "ground_state": "Never measured: no magnetization, resistivity or neutron data found (WebSearch, Firecrawl, OpenAlex, FastTrack, alphaXiv; spellings Cr3IrN, IrNCr3, IrCr3N). The 2021 authors also state that no neutron data exist. Published DFT says it is magnetic, contradicting MP's non-magnetic label. Singh et al. 2018 SI: magnetic, 0.42 μB/f.u., 0.007 eV/atom above the hull. In the same table Cr3RhN, Cr3PdN and Cr3GaN are non-magnetic and Cr3PtN carries 1.46 μB. Singh et al., npj Comput. Mater. 7, 98 (2021) (arXiv:2009.06440, read): they compared Γ4g, Γ5g, FM, PM (disordered local moments) and NM. The lowest is the non-collinear Γ4g antiferromagnet, with magnetocrystalline anisotropy 2.19 meV, anomalous Hall conductivity 414.6 S/cm, and a net 0.082 μB/f.u. under 1% strain.",
+   "superconductivity": "No measurement found (searched and not found).",
+   "eph_calculations": "None for Cr3IrN. Hoffmann et al., npj Comput. Mater. 8, 150 (2022) ran electron-phonon calculations on 397 antiperovskites and filtered out compounds that came out magnetic in PBE. I listed every file in their Materials Cloud archive 2022.49: IrNCr3 is absent; only AlNCr3, GaNCr3 and HgNCr3 appear among the N-Cr3 compounds. Closest analogue: isoelectronic Cr3RhN (non-magnetic in DFT) has λ = 1.03, ωln = 255 K and a predicted Tc near 17 K (Tütüncü and Srivastava, J. Appl. Phys. 112, 093914 (2012); abstract only).",
+   "verdict": "unclear",
+   "verdict_reason": "Synthesis is likely and the structure matches MP. However, two published DFT studies find a magnetic, non-collinear Γ4g antiferromagnetic ground state that lies below the non-magnetic state, and no measurement settles it. The prediction comes from a non-spin-polarised network, so it is not trustworthy until a spin-polarised check (collinear FM/AFM at minimum, ideally Γ4g) shows the non-magnetic state is degenerate or lower in our setup. If it stays magnetic, it is not a candidate.",
+   "label_lead": "None.",
+   "references": [
+    {
+     "id": "https://arxiv.org/abs/2009.06440",
+     "what": "Singh et al. 2021 (npj Comput. Mater. doi 10.1038/s41524-021-00566-w): Cr3IrN DFT ground state is non-collinear Γ4g AFM; MAE, AHC, strain-induced moment (full text read)",
+     "opened": true
+    },
+    {
+     "id": "https://figshare.com/ndownloader/files/13176437",
+     "what": "SI of Singh et al. 2018 Chem. Mater. (doi 10.1021/acs.chemmater.8b01618): Cr3IrN experimental a = 3.84359 Å, calculated 3.81 Å, 0.42 μB/f.u., hull 0.007 eV/atom (opened via Firecrawl)",
+     "opened": true
+    },
+    {
+     "id": "https://openalex.org/W3174304796",
+     "what": "Nardin et al. 1972 C. R. Acad. Sci. Ser. C 274, 2168, 'five new MCr3N perovskite nitrides' (metadata only; COD lists only the Mn entries; ICSD 53132 link seen only in an OQMD search snippet)",
+     "opened": false
+    },
+    {
+     "id": "https://next-gen.materialsproject.org/materials/mp-505628/",
+     "what": "MP page: mp-aaabctzg = Cr3IrN, cubic Pm-3m (metadata opened; magnetic fields not returned)",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.1038/s41524-022-00817-4",
+     "what": "Hoffmann et al. 2022 antiperovskite electron-phonon study: magnetic compounds filtered out; does not mention Cr3IrN (page read via Firecrawl)",
+     "opened": true
+    },
+    {
+     "id": "https://archive.materialscloud.org/record/2022.49",
+     "what": "Hoffmann et al. dataset: full file listing of all tarballs checked, IrNCr3 absent",
+     "opened": true
+    },
+    {
+     "id": "https://doi.org/10.1063/1.4764916",
+     "what": "Tütüncü and Srivastava 2012: analogue Cr3RhN, λ = 1.03, ωln = 255 K, Tc about 17 K (DFT); abstract via OpenAlex",
+     "opened": false
+    },
+    {
+     "id": "https://arxiv.org/abs/1311.4240",
+     "what": "Shao et al. 2013: electron-phonon for ANCr3/ACCr3 antiperovskites (ZnNCr3 λ = 0.67); no Cr3IrN (full text read)",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "ScTaN2",
+   "synthesised": "Yes, as bulk powder and as thin films, and the structure matches the Materials Project entry. (1) Niewa, Zherebtsov, Schnelle and Wagner, Inorg. Chem. 43, 6188 (2004), doi:10.1021/ic040027+ (abstract only, from OpenAlex). Grey powder made from delta-ScN and Ta3N5 at 1770 K. P6_3/mmc (No. 194), a = 3.0534 Å, c = 10.5685 Å, Z = 2, refined from X-ray and neutron powder data. Layers of ScN6/3 octahedra alternate with TaN6/3 trigonal prisms, with about 5% Sc/Ta antisites. (2) Lengauer and Ettmayer, 'The crystal structure of ScTaN1-x', J. Less-Common Met. (1988), doi:10.1016/0022-5088(88)90220-2. I saw only the title; Julien et al. cite it as an earlier bulk synthesis. (3) Thin films: Julien et al., Phys. Rev. Materials (2025), doi:10.1103/1clz-gwtx, full text read as arXiv:2503.22857; also Julien, Structural Dynamics (2025), doi:10.1063/4.0000524 (abstract). Co-sputtered films were annealed 20 min at 1200 °C and nucleate cation-ordered P6_3/mmc ScTaN2, with an order parameter of 0.86 (7% antisites) in the published abstract; the arXiv text gives 13.6% antisites. Match to Materials Project: I queried the MP API for mp-aaacquke (old id mp-1208952 per OSTI doi:10.17188/1698922). It is P6_3/mmc with a = 3.063 Å and c = 10.623 Å, Sc at 2a (octahedral) and Ta at 2c (trigonal prismatic). That is 0.3% and 0.5% larger than the experimental cell and the same structure type. MP marks the entry 'theoretical: true' with only a Pauling File id (pf-15317), even though the compound has been made.",
+   "ground_state": "Measured: not a metal. It is a diamagnetic small-gap semiconductor or semimetal, with no magnetic order and no correlated physics reported. Bulk (Niewa 2004, abstract only): 'a diamagnetic small gap semiconductor or a semimetal, as inferred from magnetization and electrical resistivity measurements, consistent with band structure calculations.' The abstract does not give the temperature range, and I could not open the full text (pubs.acs.org and edoc.mpg.de are blocked here). Films (Julien et al. 2025, full arXiv text read): PPMS transport over 2-300 K on a near-stoichiometric film about 140 nm thick. Resistivity is 0.51 mOhm cm at 300 K. It falls slightly from 300 K to 100 K (ratio 1.08), then rises on cooling from 100 K to 2 K. Hall data show a nearly temperature-independent hole density of about 1e21 cm^-3 and a mobility of 9.5 cm^2/Vs at 2 K. The Seebeck coefficient is +19 µV/K. Magnetoresistance is small (at most 1.6%), with a weak-antilocalization cusp at 2 K. The authors conclude 'a semimetal or a narrow bandgap semiconductor', with conduction dominated by defects and disorder. DFT agrees: Pilemalm et al., Condensed Matter 4, 36 (2019), doi:10.3390/condmat4020036 (abstract) find ScMN2 (M = V, Nb, Ta) to be 'semiconductors with small band gaps', and Julien et al. quote a calculated gap of 0.139 eV. Materials Project's 'metallic' label (band gap 0.0 in the API record) therefore disagrees with experiment and with the other DFT work.",
+   "superconductivity": "No superconductivity is reported, and the film resistivity gives a floor of 2 K. In Julien et al. (2025, arXiv:2503.22857 read in full) resistivity rises from 100 K down to 2 K with no drop, and the paper never mentions superconductivity. The null is inferred from the described rho(T) data; the paper does not state it outright. The films are disordered (7-14% antisites) and heavily hole-doped (1e21 cm^-3). Bulk (Niewa 2004): magnetization and resistivity show a diamagnetic semiconductor or semimetal and no superconductivity is mentioned in the abstract; the temperature floor is unknown because the full text was not read. I found no other low-temperature measurement.",
+   "eph_calculations": "I found no published DFT electron-phonon calculation (lambda or Tc) for ScTaN2. Searches: OpenAlex 'ScTaN2 electron-phonon', 'ScTaN2 superconductivity' and 'ScTaN2' (16 hits, all checked); WebSearch for ScTaN2 with superconducting, superconductivity or electron-phonon; an alphaXiv search on ScTaN2. Published DFT covers only electronic structure, thermoelectrics, elasticity, pressure and defects: Pilemalm et al. 2019 (doi:10.3390/condmat4020036), Results in Physics 2019 (doi:10.1016/j.rinp.2019.102293) and Condensed Matter 4, 70 (2019, doi:10.3390/condmat4030070). All abstracts only. The only electron-phonon number I know of is the project's own Alexandria entry, which the task says is flagged unreliable (lambda > 5 or omega_log < 100 K). A soft-mode artefact like that is expected for a compound whose Fermi level sits in a pseudogap or band gap.",
+   "verdict": "not a candidate",
+   "verdict_reason": "Experiment does not support the network's premise of a metal. Bulk and thin-film measurements, over 2-300 K in the films, show a diamagnetic semimetal or narrow-gap semiconductor. Its few carriers (about 1e21 cm^-3) come from defects, and resistivity rises below 100 K. Independent DFT gives a small gap of about 0.14 eV. Only Materials Project's own calculation calls it gapless. Films show no superconductivity down to 2 K. The Alexandria electron-phonon entry for this composition is already flagged as a soft-mode or unreliable result. A Tc of 12.8 K predicted from the MP structure is therefore an artefact of treating a pseudogap compound as a metal. A Quantum ESPRESSO run of the stoichiometric compound would at best reproduce the pseudogap and soft-mode problem. One caveat, which is my own inference and not in any paper: hole-doped ScTaN2 (Ta3+ d2 in trigonal prisms, like the LiNbO2 family) could be a separate doping question. It is not a reason to calculate the stoichiometric compound.",
+   "label_lead": "Measured non-superconductor, with a weaker label than usual. Julien et al., Phys. Rev. Materials (2025), doi:10.1103/1clz-gwtx (arXiv:2503.22857): rho(T) from 2 to 300 K on ordered P6_3/mmc films shows no transition down to 2 K. This is a thin film with 7-14% antisites, and the null is read from the data, not stated. Supporting bulk evidence is Niewa et al., Inorg. Chem. 43, 6188 (2004), doi:10.1021/ic040027+: diamagnetic semiconductor or semimetal, no superconductivity in the abstract, temperature floor not seen. If the training table accepts film nulls, ScTaN2 can go in as Tc = 0 with a floor of 2 K, flagged 'film, semimetal, not metallic'.",
+   "references": [
+    {
+     "id": "doi:10.1021/ic040027+",
+     "what": "Niewa et al. 2004, Inorg. Chem.: bulk synthesis, P6_3/mmc cell a = 3.0534 Å, c = 10.5685 Å, about 5% antisites; diamagnetic small-gap semiconductor or semimetal from magnetization and resistivity. Abstract read via the OpenAlex record; full text not accessible (pubs.acs.org and edoc.mpg.de blocked).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1103/1clz-gwtx (arXiv:2503.22857)",
+     "what": "Julien et al. 2025, Phys. Rev. Materials: ordered ScTaN2 films; PPMS transport 2-300 K; resistivity rises below 100 K down to 2 K; hole density about 1e21 cm^-3; mobility 9.5 cm^2/Vs at 2 K; weak antilocalization at 2 K; concluded semimetal or narrow-gap semiconductor; quotes a DFT gap of 0.139 eV; no superconductivity mentioned. Full arXiv text read via alphaXiv; published abstract read via OpenAlex.",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1063/4.0000524",
+     "what": "Julien 2025, Structural Dynamics: combinatorial Sc-Ta-N films; cation-ordered P6_3/mmc ScTaN2 after rapid thermal annealing; Ta5N6 at the Ta-rich end. Abstract via OpenAlex.",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1016/0022-5088(88)90220-2",
+     "what": "Lengauer and Ettmayer 1988, 'The crystal structure of ScTaN1-x', earlier bulk synthesis (title only, seen in OpenAlex; cited as ref. 24 by Julien et al.).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.3390/condmat4020036",
+     "what": "Pilemalm et al. 2019, Condensed Matter: DFT finds ScMN2 (M = V, Nb, Ta) to be small-gap semiconductors, stable; thermoelectric and elastic properties; no electron-phonon calculation. Abstract via OpenAlex (mdpi.com blocked).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1016/j.rinp.2019.102293",
+     "what": "DFT high-pressure study of ScMN2 phases (elastic and electronic properties); no electron-phonon calculation. Abstract via OpenAlex.",
+     "opened": false
+    },
+    {
+     "id": "doi:10.3390/condmat4030070",
+     "what": "DFT point-defect density-of-states study of ScMN2 phases, described as narrow-gap semiconductors. Abstract via OpenAlex.",
+     "opened": false
+    },
+    {
+     "id": "https://api.materialsproject.org/materials/summary/?material_ids=mp-aaacquke",
+     "what": "Materials Project API record: P6_3/mmc, a = 3.063 Å, c = 10.623 Å, site coordinates, band gap 0.0, non-magnetic, energy above hull 0, theoretical: true, Pauling File id pf-15317. Queried directly.",
+     "opened": true
+    },
+    {
+     "id": "doi:10.17188/1698922",
+     "what": "OSTI record for Materials Project ScTaN2 (mp-1208952): P6_3/mmc structure description. Opened with WebFetch.",
+     "opened": true
+    },
+    {
+     "id": "arXiv:1809.09202",
+     "what": "Sun et al., 'A Map of the Inorganic Ternary Metal Nitrides': its ICSD chronology lists Sc-Ta (1988), marked metastable in DFT. Full text read via alphaXiv.",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "LiRuN",
+   "synthesised": "No. I found no experimental report of any Li-Ru-N ternary phase (searched and not found). The Materials Project API record for mp-aaacgoop, which I queried, has theoretical: true and no ICSD id. It is Pnma, a = 2.953 Å, b = 4.748 Å, c = 9.726 Å, 12 atoms per cell, formation energy -0.365 eV/atom, energy above hull 0.000, non-magnetic, band gap 0. The OSTI record (doi:10.17188/1738706, old id mp-1029251) describes Ru2+ in distorted trigonal-planar coordination by N (Ru-N 1.93 and 2.00 Å) and Li+ in a trigonal non-planar site. Sun et al., 'A Map of the Inorganic Ternary Metal Nitrides' (arXiv:1809.09202, full text read), lists Ru-Li among systems 'Predicted (Stable Only)' that are not yet synthesised. Its text says Ir, Ru, Re and Os are predicted to form stable ternary nitrides with most alkali and alkaline-earth metals and 'await experimental discovery'. The paper does not say which Li-Ru-N composition. Known Li transition-metal nitrides found in the searches are LiNiN, Li3-x-yMxN (M = Co, Ni, Cu), LiMoN2 and Li2[(Li1-xMx)N]; none contains Ru. Searches: OpenAlex 'LiRuN', 'lithium ruthenium nitride', 'nitridoruthenate', 'Li-Ru-N', 'ternary ruthenium nitride', 'Li3N ruthenium substitution' and an OpenAlex fulltext search for LiRuN (no relevant hit); FastTrack (2 queries); SciSpace (2); alphaXiv (2); WebSearch (3). The 2012 review 'The chemistry of ternary and higher lithium nitrides' (doi:10.1016/j.ccr.2012.11.008) was seen only by title, so I could not check it for a Ru entry.",
+   "ground_state": "No measurement exists because the compound has never been made. Only DFT information is available: Materials Project gives non-magnetic and gapless, from a spin-polarised calculation started ferromagnetic, so antiferromagnetic or local-moment states were not tested. A caution from analogues, which is my inference and not a measurement on LiRuN: low-valent lithium nitridometalates of late transition metals, such as Li2[(Li1-xMx)N] with M = Ni or Cu (Niewa et al., doi:10.1002/zaac.200300120, abstract), show local moments that depend on x. Formally Ru2+ (d6) in three-fold planar N coordination is unusual. A spin-polarised and antiferromagnetic check would be needed before trusting a non-spin-polarised electron-phonon result.",
+   "superconductivity": "No measurement found; I searched and found nothing. The nearest experimental Ru-N data point is a different compound: rock-salt-derived RuN thin films superconduct at 0.77-1.29 K, depending on substrate (Phys. Rev. Materials 8, 074801 (2024), doi:10.1103/physrevmaterials.8.074801, abstract via OpenAlex).",
+   "eph_calculations": "I found no published DFT electron-phonon calculation of LiRuN, nor any electronic-structure paper on it. Searched OpenAlex ('LiRuN superconductor', LiRuN fulltext), WebSearch ('LiRuN' with superconductivity, electron-phonon or ternary nitride), and alphaXiv and SciSpace (Li-Ru-N). The only calculations are database entries: Materials Project (mp-aaacgoop) and the project's own surrogate prediction.",
+   "verdict": "unclear",
+   "verdict_reason": "Nothing in the literature rules it out: no measured magnetism, insulating state or correlation, because nothing has been measured. Nothing supports it either. The compound is hypothetical: no synthesis, no ICSD entry, and only DFT stability (MP energy above hull 0; Sun et al. predict a stable Li-Ru-N ternary). Its 'non-magnetic metal' status is DFT-only, from a ferromagnetic-start spin-polarised calculation, for a formally Ru2+ low-coordinate nitride, a chemistry in which low-valent nitridometalates often carry local moments. A Quantum ESPRESSO electron-phonon run would give a purely theoretical Tc with no experimental check unless someone makes the compound. If Hazel time is reserved for compounds that have been made, it does not qualify. If unmade but stable compounds are allowed, it is admissible but low priority. In that case run a spin-polarised ferromagnetic and antiferromagnetic total-energy check and a phonon stability check first, given the high ensemble spread. Note on tools: Consensus (quota exhausted), Elicit (no API access) and Firecrawl (out of credits) could not be used; pubs.acs.org, mdpi.com, link.springer.com and edoc.mpg.de are blocked from this session.",
+   "label_lead": "None for LiRuN itself. Side lead for a different compound: RuN thin films, Tc = 0.77-1.29 K depending on substrate, Phys. Rev. Materials 8, 074801 (2024), doi:10.1103/physrevmaterials.8.074801 (abstract seen). Worth checking whether the training table has it.",
+   "references": [
+    {
+     "id": "https://api.materialsproject.org/materials/summary/?material_ids=mp-aaacgoop",
+     "what": "Materials Project API record: LiRuN, Pnma (No. 62), a = 2.953 Å, b = 4.748 Å, c = 9.726 Å, 12 sites, theoretical: true, no database ids, energy above hull 0.0, formation energy -0.365 eV/atom, non-magnetic, band gap 0. Queried directly; mp-1029251 resolves to the same id.",
+     "opened": true
+    },
+    {
+     "id": "doi:10.17188/1738706",
+     "what": "OSTI record for Materials Project LiRuN (mp-1029251): Pnma, Ru2+ trigonal planar (Ru-N 1.93 and 2.00 Å), Li+ trigonal non-planar. Opened with WebFetch.",
+     "opened": true
+    },
+    {
+     "id": "arXiv:1809.09202",
+     "what": "Sun et al., 'A Map of the Inorganic Ternary Metal Nitrides': Ru-Li listed under 'This Work Predicted (Stable Only)'; text says Ir, Ru, Re and Os ternary nitrides with alkali and alkaline-earth metals are predicted stable and await experimental discovery. Full text read via alphaXiv.",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1016/j.ccr.2012.11.008",
+     "what": "Tapia-Ruiz, Segales and Gregory 2012, 'The chemistry of ternary and higher lithium nitrides' (title seen in FastTrack search; not opened, so not checked for Ru).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1002/anie.196803601",
+     "what": "Juza et al. 1968 review of ternary lithium nitrides (abstract seen in FastTrack; it does not mention Ru).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1002/zaac.200300120",
+     "what": "Niewa et al. 2003, Li2[(Li1-xMx)N] with M = Cu or Ni: x-dependent magnetic moments in low-valent lithium nitridometalates (abstract seen in FastTrack); used only as an analogue caution.",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1016/j.electacta.2015.02.171",
+     "what": "Laik et al. 2015, electrochemical reaction of lithium with RuN thin films (title only; no Li-Ru-N phase is evident from the title).",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1103/physrevmaterials.8.074801",
+     "what": "Superconductivity in thin films of RuN, Tc 0.77-1.29 K (abstract via OpenAlex); side label lead, not LiRuN.",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "formula": "AlV6Sn",
+   "synthesised": "No for the Materials Project cell itself. MP mp-aaacrxuk is flagged theoretical, has no ICSD id, and sits 7.1 meV/atom above the hull (local MP summary). The cell is an 8-atom A15 (Cr3Si-type) superstructure with the B sites ordered: Sn at (0,0,0) and Al at (1/2,1/2,1/2). That lowers Pm-3n to Pm-3 (No. 200), a = 4.865 A. Because Al is small and Sn is large, the relaxed V chains dimerise strongly (V-V 2.30 and 2.56 A, against 2.43 A in the ideal cell). COD has no Al-Sn-V ternary structure and no ordered V6AlSn was found. The disordered A15 pseudobinary series V3Al-V3Sn was made and measured: Uchida & Horiuchi, Teion Kogaku 6, 22 (1971), doi 10.2221/jcsj.6.22, abstract read via OpenAlex, measured Tc and lattice parameters for V3Al-V3Si/Ga/Ge/Sn/Sb pseudobinaries and extrapolated a = 4.84(2) A for A15 V3Al. An earlier letter on the same systems is Asada, Horiuchi & Uchida, JJAP 8, 958 (1969). In those pseudobinaries the B site is random, so the measured material is not the ordered Pm-3 cell. Which compositions formed single-phase A15 is not known: the full texts could not be opened (J-STAGE and IOP blocked). Context: A15 V3Al is metastable (bcc is stable) and has only been made as films or co-condensates. A15 V3Sn is stable (COD 1541177, a = 4.958 A).",
+   "ground_state": "No measurement of the 50:50 alloy was found. End members: A15 V3Sn and A15 V3Al films are Pauli-paramagnetic, superconducting metals. Stewart's review (Physica C 514, 28 (2015); arXiv 1505.06393, read via alphaXiv) says A15 superconductor phase diagrams have no ordered magnetism. Vanadium A15s do have strongly exchange-enhanced, temperature-dependent susceptibility (Clogston, Phys. Rev. 136, A8 (1964); Orlando & Beasley, PRL 46, 1598 (1981); both seen as abstracts in search results). Flag: the MP entry is not cleanly non-magnetic. Its local summary gives total_magnetization = 2.49 muB per 8-atom cell with ordering 'Unknown', even though is_magnetic = False. The MP functional therefore finds a weak moment, about 0.4 muB per V, which a non-spin-polarised run would miss. This is itinerant (Stoner-like) behaviour, not Mott or heavy-fermion physics.",
+   "superconductivity": "Pseudobinary V3(Al,Sn): Tc was measured (Uchida & Horiuchi 1971; Asada et al. 1969), but I could not open the data tables, so the Tc near x = 0.5 is not known. Bounds from the end members: A15 V3Sn Tc about 3.7-4.5 K (local SuperCon entries 'Sn1V3' 4.46 K; Fradin & Zamir, PRB 7, 4861 (1973), abstract via OpenAlex: V3Ga1-xSnx falls from about 14 K to about 4 K at x = 1). Sputtered A15 V3Al reaches a maximum Tc of 11.7 K (Pendrys & Douglass, J. Low Temp. Phys. 23, 367 (1976), doi 10.1007/bf00116927, abstract seen in a search result only). V-Al films reach 13.0 K at 18.5 at% Al (Ishida et al., JJAP 26 Suppl. 26-3, 941 (1987), abstract via OpenAlex). Close analogue: V3Ga0.5Sn0.5 has Tc 5.6 K in the local SuperCon (Stanev 2018) table. The ordered AlV6Sn has never been measured.",
+   "eph_calculations": "No published DFT electron-phonon calculation of AlV6Sn or V3(Al,Sn) was found (OpenAlex, FastTrack and alphaXiv searches). The local copy of the Alexandria 2025.08.11 electron-phonon release has the end members only. A15 Al2V6 (agm003296191): lambda = 0.65, omega_log = 247 K, Allen-Dynes Tc(mu* = 0.10) = 7.3 K. A second A15 Al2V6 entry (agm003260587) has imaginary modes, and both A15 Sn2V6 entries (agm003263361, agm003263788) are dynamically unstable. Calibration from the same release: A15 V3Ge (Ge2V6, agm003264143) gives Allen-Dynes Tc = 18.3 K, against about 6 K measured. Harmonic, non-spin-polarised DFPT therefore overestimates V-A15 Tc by about 3x, which fits the known spin-fluctuation suppression.",
+   "verdict": "not a candidate",
+   "verdict_reason": "The MP cell is a hypothetical B-site ordering of a pseudobinary A15 family that was already made and measured for Tc in 1969-71. Its end members are known superconductors (V3Sn about 4 K; metastable A15 V3Al films up to 11.7-13 K). A calculation could not find a new superconductor, only a number for an artificial ordering. Three more points: the ordered cell carries a strong V-chain dimerisation that the disordered alloy does not have; MP's own run finds about 2.5 muB per cell; and the same DFPT method overestimates V3Ge by about 3x. Note: full texts of Uchida & Horiuchi 1971, Asada et al. 1969, Pendrys & Douglass 1976 and Roschel & Raub 1972 could not be opened (J-STAGE, IOP, Springer and OSTI blocked; Consensus out of quota; Elicit has no API access; Firecrawl out of credits).",
+   "label_lead": "Measured-superconductor lead, numbers not yet extracted: Uchida & Horiuchi, Teion Kogaku 6, 22 (1971), doi 10.2221/jcsj.6.22, and Asada, Horiuchi & Uchida, JJAP 8, 958 (1969), doi 10.1143/jjap.8.958, report Tc for V3(Al1-xSnx). Roschel & Raub, 'Supraleitung ternaerer A15-Phasen des Vanadiums [V3A-V3B, A,B = Si, Ge, Sn, Al, Ga]', Metall (Berlin) 26 (1972) (OSTI biblio 4931776; COD 1541176/1541177 come from it) probably has the same system. Whoever can open J-STAGE should extract the x and Tc rows. Already in the local SuperCon tables: V3Sn 4.46 K, V3Ga0.5Sn0.5 5.6 K, V3Al 12.5 K (NIMS) / 16.9 K (Stanev; the latter looks suspect).",
+   "references": [
+    {
+     "id": "doi:10.2221/jcsj.6.22",
+     "what": "Uchida & Horiuchi 1971: Tc and lattice parameters of V3Al-V3Si/Ga/Ge/Sn/Sb pseudobinaries; A15 V3Al extrapolated a = 4.84(2) A (abstract via OpenAlex API; full text on J-STAGE blocked)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1143/jjap.8.958",
+     "what": "Asada, Horiuchi & Uchida 1969 JJAP 8, 958, 'Superconducting Transition Temperature in the Pseudo-Binaries V3Al-V3X' (IOP landing page read via alphaXiv; no abstract or data visible)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1007/bf00116927",
+     "what": "Pendrys & Douglass 1976 JLTP 23, 367: sputtered V3Si/Ge/Ga/Al pseudobinaries; A15 V3Al max Tc 11.7 K (abstract seen only in a WebSearch summary)",
+     "opened": false
+    },
+    {
+     "id": "doi:10.7567/jjaps.26s3.941",
+     "what": "Ishida et al. 1987: V-Al sputtered films, max Tc 13.0 K at 18.5 at% Al; A15 V3Al metastable (abstract via OpenAlex)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1103/physrevb.7.4861",
+     "what": "Fradin & Zamir 1973: V3Ga1-xSnx Tc falls from about 14 K to about 4 K (V3Sn) (abstract via OpenAlex)",
+     "opened": true
+    },
+    {
+     "id": "arXiv:1505.06393 (doi:10.1016/j.physc.2015.02.013)",
+     "what": "Stewart 2015 A15 review: V3Ga susceptibility rises 50% on cooling; no ordered magnetism in A15 superconductor phase diagrams; V3Ga 13.9 K, V3Ge 6.1 K (pages read via alphaXiv)",
+     "opened": true
+    },
+    {
+     "id": "arXiv:2111.12391 (doi:10.1007/s10853-022-07607-9)",
+     "what": "Nakahira et al.: A15 V3(Al,Si,Ga,Ge,Sn) separates into at least 5 A15 phases, Sn-rich ones larger and Al/Si-poor; Tc 6.4 K (full text via alphaXiv)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1515/zna-1969-0716",
+     "what": "Mueller 1969: A15 phases in V-Ga-Al, V-Si-Al, V-Ge-Al, V-Sb-Al (no Sn) (abstract via FastTrack/OpenAlex)",
+     "opened": true
+    },
+    {
+     "id": "OSTI biblio 4931776 / Metall (Berlin) 26 (1972)",
+     "what": "Roschel & Raub, superconductivity of ternary V A15 phases V3A-V3B (A,B = Si, Ge, Sn, Al, Ga): title only, via OpenAlex and COD",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1103/physrev.136.a8; doi:10.1103/physrevlett.46.1598",
+     "what": "Clogston 1964 and Orlando & Beasley 1981: exchange enhancement and spin fluctuations in V-A15s (abstracts seen in FastTrack search results)",
+     "opened": false
+    },
+    {
+     "id": "local: data/raw/mp-wide/mp-wide-summary.csv.gz; data/raw/mp-structures/structures.jsonl.gz",
+     "what": "MP mp-aaacrxuk: theoretical, Pm-3, E_hull 7.1 meV/atom, total magnetization 2.49 muB/cell, V-V 2.30/2.56 A (computed here with pymatgen)",
+     "opened": true
+    },
+    {
+     "id": "local: data/processed/alexandria-eph-2025 (agm003296191, agm003260587, agm003263361, agm003263788, agm003264143)",
+     "what": "Alexandria e-ph end members: A15 V3Al lambda 0.65, Tc_AD 7.3 K; V3Sn A15 unstable; V3Ge Tc_AD 18.3 K vs about 6 K measured",
+     "opened": true
+    },
+    {
+     "id": "local: data/raw/3dsc/.../Supercon_data_by_2018_Stanev.csv; data/training/external/supercon-mtg/SuperCon_MTG.csv",
+     "what": "SuperCon rows: V3Sn 4.46 K, V3Ga0.5Sn0.5 5.6 K, V3Al 12.5/16.9 K; no V-Al-Sn ternary row",
+     "opened": true
+    },
+    {
+     "id": "https://www.crystallography.net/cod/result?el1=V&el2=Al&el3=Sn&strictmin=3&strictmax=3",
+     "what": "COD query: no Al-Sn-V ternary structures",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "V6GaGe",
+   "synthesised": "No for the Materials Project cell itself. MP mp-aaacrfma is flagged theoretical, has no ICSD id, and sits 1.4 meV/atom above the hull. The cell is an 8-atom A15 superstructure with Ge at (0,0,0) and Ga at (1/2,1/2,1/2), space group Pm-3 (No. 200), a = 4.750 A, V-V 2.358/2.392 A. COD has no V-Ga-Ge ternary entry and no ordered V6GaGe was found. The disordered A15 pseudobinary V3(Ga1-xGex) exists at least on the Ga-rich side: the local SuperCon tables list V3Ga0.8Ge0.2 (13.6 K) and V3Ga0.957Ge0.043 (13.1 K). Both end members are well-known A15s: V3Ga a = 4.817 A; V3Ge a = 4.768 A (COD 1539048, Roschel & Raub 1972). Mixed V-A15 systems were studied by Otto, Z. Phys. 218, 52 (1969), doi 10.1007/bf01392578, and Roschel & Raub, Metall 26 (1972); I saw titles only. No report of the 50:50 composition was found.",
+   "ground_state": "No measurement of the 50:50 alloy was found. End members: A15 V3Ga and V3Ge are paramagnetic metals with no magnetic order (Stewart review, arXiv 1505.06393, read). V3Ga has a strongly exchange-enhanced, temperature-dependent Pauli susceptibility: it rises about 50% from 300 to 10 K (Stewart; Clogston, Phys. Rev. 136, A8 (1964)). Orlando & Beasley (PRL 46, 1598 (1981)) argue that spin fluctuations matter for V3Ga superconductivity. A D03 (non-A15) V3Ga polymorph has been reported as antiferromagnetic (arXiv 2005.14348, seen in a search result only). That polymorph is not this structure. Flag: the MP summary gives total_magnetization = 2.56 muB per 8-atom cell with ordering 'Unknown', while is_magnetic = False. So the claim that MP calls it non-magnetic is not robust. The physics is itinerant spin fluctuation, not Mott or heavy-fermion.",
+   "superconductivity": "Measured superconductors throughout the family. V3Ga Tc 13.9-15 K and V3Ge 6.0-6.6 K (Stewart 2015; Nakahira et al. 2022 measured V3Ge at 6.6 K; Li et al. 2026 table gives 6-6.3 K). Ga-rich V3(Ga,Ge): V3Ga0.8Ge0.2 13.6 K and V3Ga0.957Ge0.043 13.1 K (local SuperCon tables, records S-1369 and S-13087). No Tc for V3Ga0.5Ge0.5 was found; I searched OpenAlex, FastTrack, WebSearch and alphaXiv. Interpolating between the end members suggests a Tc of roughly 8-12 K, but this is not a measurement. The ordered Pm-3 compound has never been measured.",
+   "eph_calculations": "No published DFT electron-phonon calculation of V6GaGe or V3(Ga,Ge) alloys was found. Local Alexandria 2025.08.11 release, end members: A15 V3Ge (Ge2V6, agm003264143) lambda = 1.048, omega_log = 229 K, Allen-Dynes Tc(mu* = 0.10) = 18.3 K. That is about 3x the measured 6 K, a clear overestimate. A15 V3Ga (Ga2V6, agm003263747) has imaginary modes. A 4-atom non-A15 GaV3 (agm001828426) gives lambda = 0.51, Tc_AD 2.9 K. Classic work: Klein, Boyer & Papaconstantopoulos (PRL 42, 530 (1979)) give lambda = 1.18 for V3Si (cited in Stewart). Delaire et al. (PRL 101, 105504 (2008), abstract seen) find adiabatic electron-phonon effects in V3Ge phonons.",
+   "verdict": "not a candidate",
+   "verdict_reason": "V3(Ga,Ge) is a long-known, measured superconducting A15 pseudobinary family. Its end members are V3Ga at about 14 K and V3Ge at about 6 K, and its Ga-rich members are measured at 13.1-13.6 K. The MP cell is only a hypothetical ordering of the two B atoms, so a calculation would reproduce a known family rather than find a new superconductor. On top of that, harmonic non-spin-polarised DFPT overestimates V-A15s badly (Alexandria V3Ge 18 K vs 6 K measured), V3Ga is dynamically unstable in that dataset, and MP's own run gives about 2.6 muB per cell. At most it could serve as a benchmark, not a discovery run.",
+   "label_lead": "Measured-superconductor lead: the local SuperCon tables have V3Ga0.8Ge0.2 13.6 K and V3Ga0.957Ge0.043 13.1 K, but no x = 0.5 row. Otto, Z. Phys. 218, 52-55 (1969), doi 10.1007/bf01392578, and Roschel & Raub, Metall (Berlin) 26 (1972) / OSTI 4931776, probably contain the full V3Ga-V3Ge Tc(x) series. Pendrys & Douglass, JLTP 23, 367 (1976) may hold sputtered V3(Ga,Ge) values. Full texts were not accessible (Springer and OSTI blocked).",
+   "references": [
+    {
+     "id": "local: data/raw/3dsc/.../Supercon_data_by_2018_Stanev.csv; data/training/external/supercon-mtg/SuperCon_MTG.csv",
+     "what": "SuperCon rows: Ga0.8Ge0.2V3 13.6 K (S-1369), V3Ga0.957Ge0.043 13.1 K (S-13087), V3Ge 6.7 K (S-109)",
+     "opened": true
+    },
+    {
+     "id": "arXiv:1505.06393 (doi:10.1016/j.physc.2015.02.013)",
+     "what": "Stewart 2015 A15 review: V3Ga Tc 13.9-15 K, V3Ge 6.1 K, enhanced temperature-dependent susceptibility, no ordered magnetism (read via alphaXiv)",
+     "opened": true
+    },
+    {
+     "id": "arXiv:2111.12391 (doi:10.1007/s10853-022-07607-9)",
+     "what": "Nakahira et al.: V3Ge Tc 6.6 K; mixed-B-site V3X A15 CCA (full text read)",
+     "opened": true
+    },
+    {
+     "id": "arXiv:2602.24028 (doi:10.1007/s40843-026-4090-2)",
+     "what": "Li et al. 2026: V3Ge Tc 6-6.3 K, lambda 0.61 (table); A15 V3(Os,Si,Ge) MEAs (full text read)",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1007/bf01392578",
+     "what": "Otto 1969 Z. Phys. 218, 52: superconductivity of mixed V-based A15 systems (title and biblio only via OpenAlex/FastTrack)",
+     "opened": false
+    },
+    {
+     "id": "OSTI biblio 4931776 / Metall (Berlin) 26 (1972)",
+     "what": "Roschel & Raub, ternary V A15 phases V3A-V3B (A,B = Si, Ge, Sn, Al, Ga) (title only)",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1007/bf00116927",
+     "what": "Pendrys & Douglass 1976: sputtered pseudobinaries of V3Si/Ge/Ga/Al (abstract seen in a WebSearch summary only)",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1103/physrev.136.a8; doi:10.1103/physrevlett.46.1598",
+     "what": "Clogston 1964 (exchange-enhanced susceptibility of V3Ga) and Orlando & Beasley 1981 (spin fluctuations in V3Ga) (abstracts seen in FastTrack results)",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1103/physrevlett.101.105504",
+     "what": "Delaire et al. 2008: phonon DOS of V3Si/V3Ge, adiabatic electron-phonon effects (abstract seen in FastTrack results)",
+     "opened": false
+    },
+    {
+     "id": "arXiv:2005.14348",
+     "what": "Dual-phase V3Ga: A15 superconducting plus D03 phase reported antiferromagnetic (seen in a WebSearch result only)",
+     "opened": false
+    },
+    {
+     "id": "local: data/raw/mp-wide/mp-wide-summary.csv.gz; data/raw/mp-structures/structures.jsonl.gz",
+     "what": "MP mp-aaacrfma: theoretical, Pm-3, a = 4.750 A, E_hull 1.4 meV/atom, total magnetization 2.56 muB/cell",
+     "opened": true
+    },
+    {
+     "id": "local: data/processed/alexandria-eph-2025 (agm003264143, agm003263747, agm001828426)",
+     "what": "Alexandria e-ph: A15 V3Ge lambda 1.05, Tc_AD 18.3 K; A15 V3Ga imaginary modes; non-A15 GaV3 lambda 0.51",
+     "opened": true
+    },
+    {
+     "id": "https://www.crystallography.net/cod/result?el1=V&el2=Ga&el3=Ge&strictmin=3&strictmax=3",
+     "what": "COD query: no Ga-Ge-V ternary structures",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "formula": "Li2Ta3N5",
+   "synthesised": "Yes. Brokamp & Jacobs, J. Alloys Compd. 176, 47-60 (1991), doi 10.1016/0925-8388(91)90009-k. Made from LiNH2 + Ta3N5 in an ammonia autoclave (550 C, p(NH3) = 0.6 GPa, 5 days). Powder X-ray and neutron refinement: monoclinic C2/m, Z = 4, a = 9.812(2), b = 4.201(1), c = 9.640(2) A, beta = 90.93(1) deg. The structure is an ordered NaCl type whose Ta-N part resembles room-temperature (beta) Ti3O5. These details come from the abstract as shown in WebSearch results (zhenzhi mirror); the full text was not opened. The structure matches MP mp-aaaabqfb: icsd-40568, not theoretical, C2/m; the conventional cell standardised here is 9.821 x 4.202 x 9.640 A, beta = 91.02 deg. The formula and Z also match: the primitive cell is Li4Ta6N10. E_hull is 0.021 eV/atom. Shortest Ta-Ta distances are 2.92/2.99 A in MP versus 2.90/2.96 A measured. A 1992 follow-up by the same authors (doi 10.1016/0925-8388(92)90756-y; COD 1524102) reports other mixed-valent Li-Ta-N phases, such as rock-salt Li1.8Ta2.2N4.",
+   "ground_state": "Partly known. The compound is diamagnetic (Brokamp & Jacobs abstract, via search result), so there are no local moments and no magnetic order. Ta is mixed-valent at about +4.33 (Ta 5d^0.67, 2 d-electrons per formula unit). The authors read the short Ta-Ta distances plus the diamagnetism as Ta-Ta bonding. No resistivity, Hall or optical measurement was found, so metal versus semiconductor has not been determined experimentally. Caution: the closest analogue, beta-Ti3O5, has the same d-electron count per metal (0.67) and the same Ti3O5-type framework. It is a semiconductor because of sigma-bonded d_xy metal-metal pairs, i.e. bipolarons (PRB 90, 014303 (2014); PRB 95, 085133 (2017); abstracts via OpenAlex). Li2Ta3N5 could therefore be a small-gap bond-pair semiconductor even though MP calls it a metal (band gap 0, non-magnetic, total magnetization 1e-7 muB). Against this, Ta 5d bands are wider and the Ta-Ta pairs (2.90-2.96 A) are barely shorter than in Ta metal (2.86 A). Not a Mott, heavy-fermion or magnetic system.",
+   "superconductivity": "No low-temperature measurement found. I searched OpenAlex ('Li2Ta3N5': 7 records, none with transport or low-T data), the 37 works citing the 1991 paper (titles listed via OpenAlex: reviews and syntheses of other nitrides), FastTrack, SciSpace, alphaXiv and WebSearch. The project's earlier reader reached the same result (data/benchmarks/literature-check/made-metals.csv, case c105: no_low_temperature_data_found). The 1991 paper's magnetic-measurement temperature range is not visible in the abstract. Consensus, Elicit and Firecrawl were unavailable (quota, no API access, no credits).",
+   "eph_calculations": "No published electron-phonon calculation of Li2Ta3N5 was found. The local Alexandria 2025.08.11 electron-phonon release has no Li2Ta3N5 entry. Its nearest neighbour there is LiTa2N3 (agm005652691): lambda = 0.857, omega_log = 279 K, Allen-Dynes Tc(mu* = 0.10) = 15.8 K. The release also has LiTaN2 (agm005674746, no Tc given), Li2Ta2N4 (agm005493130, imaginary modes) and LiTa3N4 (agm045029410, imaginary modes).",
+   "verdict": "unclear",
+   "verdict_reason": "It meets most candidate criteria: it has been made, the structure matches MP exactly, it is measured diamagnetic, it has no 4f or 3d magnetism, it has never been tested at low temperature, and it is not in the Alexandria e-ph set. One question is open: is it actually a metal? No transport data exist. The same d-count and Ti3O5-type framework as semiconducting beta-Ti3O5, plus Ta-Ta pairing and diamagnetism, make a small-gap bond-pair state plausible, and in that case the network's prediction would be meaningless. Suggest a cheap check before DFPT: a hybrid-functional (HSE) or meta-GGA band structure and DOS at E_F on the MP structure. If it stays metallic with a sizeable N(E_F), promote it to candidate.",
+   "label_lead": "none (no measured superconductivity or measured null found)",
+   "references": [
+    {
+     "id": "doi:10.1016/0925-8388(91)90009-k",
+     "what": "Brokamp & Jacobs 1991: synthesis, C2/m Z = 4, a = 9.812 b = 4.201 c = 9.640 A beta = 90.93 deg, ordered NaCl / beta-Ti3O5-like, Ta-Ta 2.90/2.96 A, diamagnetic (abstract content seen only in WebSearch results from a mirror; OpenAlex record opened, no abstract; ScienceDirect blocked)",
+     "opened": false
+    },
+    {
+     "id": "doi:10.1016/0925-8388(92)90756-y",
+     "what": "Brokamp & Jacobs 1992: other mixed-valent Li/Mg-Ta nitrides; COD 1524102 Li1.8Ta2.2N4 Fm-3m (COD query opened)",
+     "opened": true
+    },
+    {
+     "id": "https://www.crystallography.net/cod/result?el1=Li&el2=Ta&el3=N&strictmin=3&strictmax=3",
+     "what": "COD Li-Ta-N query: only Li1.8Ta2.2N4 and Li4TaN3; no Li2Ta3N5 entry",
+     "opened": true
+    },
+    {
+     "id": "https://api.openalex.org/works?search=Li2Ta3N5 and ?filter=cites:W1973356074",
+     "what": "OpenAlex: 7 Li2Ta3N5 records and the 37 citing works; none report transport or low-T data",
+     "opened": true
+    },
+    {
+     "id": "doi:10.1103/physrevb.90.014303; doi:10.1103/physrevb.95.085133",
+     "what": "beta-Ti3O5 is a semiconductor; bipolaron from sigma-type d_xy bonding (analogue argument) (abstracts via OpenAlex)",
+     "opened": true
+    },
+    {
+     "id": "local: data/raw/mp-wide/mp-wide-summary.csv.gz; data/raw/mp-structures/structures.jsonl.gz",
+     "what": "MP mp-aaaabqfb: icsd-40568, C2/m, metal, gap 0, NM, E_hull 0.021 eV/atom; Ta-Ta distances computed here",
+     "opened": true
+    },
+    {
+     "id": "local: data/processed/alexandria-eph-2025 (agm005652691, agm005674746, agm005493130, agm045029410)",
+     "what": "Alexandria e-ph Li-Ta-N neighbours; LiTa2N3 lambda 0.86, Tc_AD 15.8 K; no Li2Ta3N5 entry",
+     "opened": true
+    },
+    {
+     "id": "local: data/benchmarks/literature-check/made-metals.csv (case c105)",
+     "what": "Earlier reader verdict: no_low_temperature_data_found",
+     "opened": true
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "formula": "NaVO2",
+   "claims_checked": [
+    {
+     "claim": "Synthesised by Rüdorff & Becker 1954 (10.1515/znb-1954-0911)",
+     "status": "confirmed",
+     "evidence": "Title only, in the OpenAlex record W1967460204: 'Notizen: Die Strukturen von LiVO2, NaVO2, LiCrO2 und NaCrO2' (Z. Naturforsch. B 1954). The paper body was not read."
+    },
+    {
+     "claim": "R-3m at 100 K with a = 2.9959 Å, c = 16.0996 Å; C2/m below 98 K and again below 93 K (91.5 K on cooling)",
+     "status": "confirmed",
+     "evidence": "Read the full text of Jia et al., arXiv:0904.4401 (PRB 80, 045103) via alphaXiv. Table I gives R-3m at 100 K (a = 2.9959(1), c = 16.0996(1)) and C2/m at 91.5 K and 20 K. The intro cites McQueen for both C2/m phases."
+    },
+    {
+     "claim": "Materials Project structure is R-3m, a = 2.9965 Å, c = 16.010 Å",
+     "status": "confirmed",
+     "evidence": "Local file data/raw/mp-structures/structures.jsonl.gz, entry mp-aaaabcrv. Pymatgen gives R-3m, 4 sites, conventional a = 2.9965, c = 16.0102."
+    },
+    {
+     "claim": "McQueen et al. PRL 101, 166402: second-order transition at 98 K, first-order at 93 K, long-range magnetic order of 0.98(2) muB per V3+ setting in at 93 K",
+     "status": "confirmed",
+     "evidence": "The OpenAlex abstract (W2080400224) states this verbatim. The PRL full text is closed, and doi.org and the APS site are blocked here, so the lowest measurement temperature in that paper is not verified."
+    },
+    {
+     "claim": "Onoda 2008 classes x = 1 as an insulator from transport, with superparamagnetism below the transition",
+     "status": "confirmed",
+     "evidence": "The OpenAlex abstract (10.1088/0953-8984/20/14/145205) reads: 'This composition, which is classified as being an insulator phase, exhibits superparamagnetism below the transition temperature'."
+    },
+    {
+     "claim": "LSDA gives a metal, contradicting the experimental insulator; LSDA+U (Ueff 3.6 eV) opens a gap of about 1.1 eV; 'good candidate for Mott-Hubbard insulator'",
+     "status": "confirmed",
+     "evidence": "Full text of arXiv:0904.4401, Sec. III.A: 'LSDA calculations can not reproduce the insulating nature of NaVO2 from experiment[14]' and 'NaVO2 is indeed a good candidate for Mott-Hubbard insulator'. Table III gives a gap of 1.1 eV at Ueff = 3.6 eV."
+    },
+    {
+     "claim": "Ouyang et al. PRB 83, 094417: DFT+U with Ueff 3.6 eV reproduces the monoclinic distortion and orbital order of the triangular-lattice antiferromagnet",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract W1986464408, read."
+    },
+    {
+     "claim": "Didier et al. 2011 describe O3 rhombohedral NaVO2",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1149/1.3555102 mentions the 'O'3-type monoclinic distortion of the O3' parent phase."
+    },
+    {
+     "claim": "No superconductivity measurement of NaVO2 exists",
+     "status": "confirmed",
+     "evidence": "My own searches: OpenAlex full-text 'NaVO2 superconductivity' (8 hits), 'NaVO2 resistivity' (13 hits), alphaXiv, and the web. None reports a superconductivity measurement or null on NaVO2. Whether McQueen's heat capacity went down to about 2 K could not be checked, because the full text is not reachable."
+    },
+    {
+     "claim": "No published electron-phonon (lambda/Tc) calculation",
+     "status": "confirmed",
+     "evidence": "My OpenAlex full-text search 'NaVO2 electron-phonon' gave 10 hits, none an electron-phonon calculation on NaVO2. The DFT literature I found is LSDA+U (Jia 2009, Ouyang 2011) and battery/U-sensitivity work (Wu 2020, 10.1016/j.jssc.2020.121383; Chen et al. arXiv:2105.02416)."
+    }
+   ],
+   "missed": "Nothing that changes the verdict. My extra searches (OpenAlex full text, alphaXiv, web) found no superconductivity or electron-phonon work on NaVO2. Chen, Tang, Wang & Li (arXiv:2105.02416, Phys. Rev. Materials 5, 084402 (2021); first page read via alphaXiv) find that the NaxVO2 trimer and orbital state is 'very sensitive to the onsite Coulomb repulsion value', which is further evidence that non-spin-polarised DFT cannot describe it. Gomez Alvarado et al., Nat. Mater. 2025 (arXiv:2501.04203) only cites McQueen (ref. 28); it has no new NaVO2 data. Chamberland & Porter 1988 (10.1016/0022-4596(88)90124-7) probably holds the earliest transport data, but its abstract is not in OpenAlex and the publisher host is blocked here, so it is unverified.",
+   "verdict_after_check": "not a candidate",
+   "reason": "Every load-bearing claim checks out against the opened sources. Measured: insulating (Onoda 2008); magnetically ordered below 93 K with 0.98 muB per V (McQueen 2008, neutron); a correlation-driven gap that plain LSDA misses (Jia 2009). The Materials Project non-magnetic metal is a non-spin-polarised artifact of a partly filled V t2g band, so a calculated Tc of 10-19 K is meaningless. For a training table it is a non-metal, not an explicit superconductivity null."
+  },
+  {
+   "formula": "SrRhF6",
+   "claims_checked": [
+    {
+     "claim": "Wilhelm & Hoppe 1974 synthesised SrRhF6, lemon yellow, BaSiF6 type, a = 7.157, c = 6.948 Å",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract W2028481354 (German): 'Neu dargestellt wurden BaRhF6 und SrRhF6, beide zitronengelb, (hexag.) BaSiF6-Typ [... a = 7,157, c = 6,948 Å]'."
+    },
+    {
+     "claim": "Materials Project structure is R-3m with a = 7.208, c = 6.952 Å, matching",
+     "status": "confirmed",
+     "evidence": "Local MP file, entry mp-aaaaaoru. Pymatgen gives R-3m, 8 sites, conventional a = 7.2080, c = 6.9515, within 0.7% of the 1974 cell."
+    },
+    {
+     "claim": "Bercx et al. Table A lists SrRhF6 (MPDS S1708566, sg 166); it is absent from Table B",
+     "status": "confirmed",
+     "evidence": "Local grep: data/raw/bercx-2025/Table_A.csv line 4713 is 'SrRhF6,Mpds,S1708566,166'. There is no match in Table_B.csv (4534 lines). Checked locally only, not against the online Materials Cloud record."
+    },
+    {
+     "claim": "Weise & Klemm 1953: K2RhF6, Rb2RhF6 and Cs2RhF6 are light yellow with a moment slightly above 1.73 muB",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract W2063062123: 'als hellgelbe, sehr empfindliche Verbindungen dargestellt. Das magnetische Moment beträgt etwas über 1,73 Magnetonen.'"
+    },
+    {
+     "claim": "Rossi et al. 2017: Ir(IV) fluorides are consistent with a Mott-insulating picture, with no magnetic order down to at least 20 K",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1103/PhysRevB.95.235161: 'consistent with the Mott insulating scenario' and 'do not show any magnetic ordering down to at least 20 K'. This is the 5d analogue, not SrRhF6."
+    },
+    {
+     "claim": "Jin et al. 2020: spin-polarised DFT makes X2RhF6 ferromagnetic half-metals",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1103/PhysRevB.102.195104: 'a family ferromagnetic materials X2RhF6 ... half-metal ground states'. An analogue, not SrRhF6."
+    },
+    {
+     "claim": "No transport, magnetic or low-temperature measurement of SrRhF6 itself exists",
+     "status": "confirmed",
+     "evidence": "My OpenAlex full-text search for SrRhF6 / Sr[RhF6] / strontium hexafluororhodate found exactly 2 works: the 1974 synthesis paper and the Regnault et al. 2022 Nature flat-band catalogue (a DFT database). The web search found nothing on SrRhF6."
+    },
+    {
+     "claim": "Reinen & Steffens 1978 is structural only",
+     "status": "unverifiable",
+     "evidence": "I did not open 10.1002/zaac.19784410108."
+    },
+    {
+     "claim": "No electron-phonon calculation of SrRhF6",
+     "status": "confirmed",
+     "evidence": "Same searches. The only computational mention is the flat-band catalogue (10.1038/s41586-022-04519-1, seen as a full-text hit, not opened), which is not an electron-phonon calculation."
+    }
+   ],
+   "missed": "One mention the reader did not list: Regnault et al., 'Catalogue of flat-band stoichiometric materials', Nature 2022 (10.1038/s41586-022-04519-1). It matched an OpenAlex full-text search for SrRhF6; I did not open it to see the context. It is a non-magnetic DFT catalogue entry, consistent with a very narrow Rh t2g band at the Fermi level in non-spin-polarised DFT, which is the artifact behind the prediction. No measurement of SrRhF6 below room temperature exists in OpenAlex full text or on the web.",
+   "verdict_after_check": "not a candidate",
+   "reason": "Confirmed: it was synthesised as a lemon-yellow (transparent, hence gapped) Rh(IV) fluoride salt. Rh(IV) fluorides carry about 1.73 muB, S = 1/2, local moments, and spin-polarised DFT on the analogues is magnetic. The 'non-magnetic metal' comes from non-spin-polarised DFT of a narrow half-filled t2g band in an ionic Mott/local-moment system. The insulating state is inferred from colour and analogues, not from transport; that is still strong enough to refuse a calculation. There is no superconductivity label to add; if anything it belongs in the non-metal list."
+  },
+  {
+   "formula": "CeB4",
+   "claims_checked": [
+    {
+     "claim": "Babizhetskyy, Simon & Hiebl 2007: single crystal, ThB4 type, P4/mbm, a = 7.2034(8), c = 4.1006(5) Å; magnetic and resistivity data show strong f-d hybridisation",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract W2949426099, read."
+    },
+    {
+     "claim": "Babizhetskyy 2007 body: susceptibility from 1.8 K to 800 K or more; Ce valence 3.7 to 3.4; 'prove the intermediate valence state'; metallic resistivity; non-magnetic ground state",
+     "status": "confirmed",
+     "evidence": "Partly confirmed. The PDF host (degruyter) is blocked here, so instead I probed the work's indexed full text with OpenAlex fulltext.search restricted to this DOI. These phrases matched: 'prove the intermediate valence', 'intermediate-valence', 'strong f-d hybridization', '1.8', '800 K', '3.7', '3.4', 'metallic', 'residual', 'nonmagnetic', 'ground state', '5 K', 'down to'. That shows the words occur in the paper but not their exact context."
+    },
+    {
+     "claim": "Resistivity was measured down to 4.2 K with rho/rho300 about 0.025 and no transition (implicit null, floor 4.2 K)",
+     "status": "unverifiable",
+     "evidence": "The full-text probes for '4.2', '4.2K', '4 K' and '0.025' found nothing; '5 K' and 'residual' matched. Probes for 'superconductivity' and 'superconducting' also found nothing, so the paper does not mention superconductivity. The exact low-temperature floor of the resistivity is not verified."
+    },
+    {
+     "claim": "Novikov et al. 2016 measured heat capacity of 'intermediate valence compound CeB4' from 2 to 300 K, with a large electronic term and negative thermal expansion below about 25 K",
+     "status": "confirmed",
+     "evidence": "The OpenAlex title (10.1016/j.physb.2016.11.013) is '...intermediate valence compound CeB4 at the temperatures of 2–300K'; its keywords include Fermi liquid, negative thermal expansion, crystal field and Ce3+ ions. A web-search snippet adds 'negative thermal expansion between 5 and 25 K ... crystal electric field acting on Ce3+ ions'. The abstract itself was not opened (no abstract in OpenAlex; publisher host blocked)."
+    },
+    {
+     "claim": "Panfilov et al. 2015: DFT gives Ce4+ in CeB4 with exchange-enhanced itinerant paramagnetism",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1063/1.4916067."
+    },
+    {
+     "claim": "Otani et al. 2014: floating-zone crystals, a = 0.72052 nm, c = 0.40898 nm",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.2109/jcersj2.122.192."
+    },
+    {
+     "claim": "Materials Project structure is P4/mbm, a = 7.177, c = 4.074 Å, 20 atoms",
+     "status": "confirmed",
+     "evidence": "Local MP file, entry mp-aaaaacxy. Pymatgen gives P4/mbm, 20 sites, a = 7.1768, c = 4.0740."
+    },
+    {
+     "claim": "Isostructural YB4: no superconductivity down to 0.05 K; YB6 Tc 7.5 K (Flachbart et al. 2006)",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1063/1.2354870: 'On YB4, on the other hand, no superconductivity down to 0.05 K was observed.' Locally, 3DSC_MP.csv has no YB4 row (its only B4 rows are B4C and Ta3B4), so the lead is real."
+    },
+    {
+     "claim": "Gabáni et al. 2019: superconductivity in RE borides occurs only at about 0.4 K (LuB12)",
+     "status": "confirmed",
+     "evidence": "The abstract (10.1016/j.jallcom.2019.153201) says this verbatim. Caveat: Flachbart 2006 reports YB6 at 7.5 K, so the statement covers lanthanide borides only and is weak support."
+    },
+    {
+     "claim": "No electron-phonon calculation for CeB4; DFT work is band structure and magnetism only (Yin & Pickett 2008, Panfilov 2015)",
+     "status": "confirmed",
+     "evidence": "Yin & Pickett abstract (10.1103/PhysRevB.77.035135, read via the OpenAlex API) is LDA+U bonding and 4f trends with no electron-phonon work. My OpenAlex full-text searches 'CeB4 superconductivity' (4 hits) and 'CeB4' + 'superconducting' (8 hits) found no lambda or Tc for CeB4."
+    }
+   ],
+   "missed": "One relevant DFT paper the reader missed: Kim, Kim, Choi & Min, PRB 84, 113108 (2011), 10.1103/PhysRevB.84.113108, abstract read. It finds a paramagnetic ground state with Ce 'rather close to trivalent (f1), but far from tetravalent', and delocalised 4f electrons. That contradicts Panfilov's Ce4+ and shows the Ce valence in DFT depends on the method. A non-spin-polarised calculation therefore puts a narrow 4f band at the Fermi level, which is exactly the unreliable input behind the network's prediction. My OpenAlex full-text search found no superconductivity measurement or electron-phonon calculation of CeB4.",
+   "verdict_after_check": "not a candidate",
+   "reason": "Confirmed: an intermediate-valence (Ce about 3.4 to 3.7), strongly f-d hybridised, non-magnetic metal. That is the valence-fluctuation case outside the network's training, and DFT disagrees with itself on the Ce valence (Ce4+ in Panfilov 2015, near f1 in Kim 2011). Low-temperature data show no reported transition: susceptibility to 1.8 K and resistivity to low temperature (2007), and heat capacity down to 2 K described as a Fermi-liquid state (2016, title and keywords only). That argues against a 13 K bulk superconductor, though none of these papers states an explicit null. The best label lead is isostructural YB4 (explicit null to 0.05 K, 10.1063/1.2354870), which is missing from 3DSC_MP."
+  },
+  {
+   "formula": "LaCeOs4",
+   "claims_checked": [
+    {
+     "claim": "The Materials Project entry is an ordered C15 derivative, F-43m, a = 7.666 Å, 6-atom cell",
+     "status": "confirmed",
+     "evidence": "Local MP file, entry mp-aaacrpbo. Pymatgen gives F-43m, 6 sites, a = 7.6655."
+    },
+    {
+     "claim": "No report of this ordered La/Ce structure",
+     "status": "confirmed",
+     "evidence": "My OpenAlex full-text searches for LaCeOs4, CeLaOs4, Ce0.5La0.5Os2 and La0.5Ce0.5Os2 each returned 0 works."
+    },
+    {
+     "claim": "Schlott, Schaeffer & Elschner 1986 studied intermediate-valent CexLa1-xOs2 for 0.3 <= x <= 1.0",
+     "status": "confirmed",
+     "evidence": "Title confirmed: 'Gd3+-ESR in the intermediate valent cerium compounds CexLa1-xOs2' (OpenAlex and FastTrack, 10.1007/BF01726190). The range 0.3 <= x <= 1.0 is unverifiable: no abstract in OpenAlex or FastTrack, and Springer is blocked here. Independently, I read the full text of Venegas & Netto, arXiv:cond-mat/9803030 (J. Appl. Phys., 10.1063/1.367745). It treats CexLa1-xOs2 as an intermediate-valence system, shows Gd EPR from 4.2 to 300 K for x = 0.9, 0.95 and 1, and cites Ce0.8La0.2Os2 from Ref. 4."
+    },
+    {
+     "claim": "CeOs2 shows a resistivity maximum at 270 K (Schlott)",
+     "status": "unverifiable",
+     "evidence": "The Schlott abstract could not be opened."
+    },
+    {
+     "claim": "Torikachvili et al. 1985: C14 CeOs2 Tc = 1.1 K; C15 no superconductivity above 70 mK; valence-fluctuation-like rho(T); slight exchange enhancement of chi",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1063/1.335182. I also read the scanned LANL manuscript LA-UR-84-3487 (osti.gov/servlets/purl/6215146), page 1, which adds 'Both phases exhibit a slight exchange enhancement of the susceptibility'."
+    },
+    {
+     "claim": "LaOs2: C15 Tc = 6.5 K and 8.9 K, C14 Tc = 5.9 K; high-pressure annealing turns C15 into C14 for LaOs2, CeOs2 and PrOs2",
+     "status": "confirmed",
+     "evidence": "Opened the LANL manuscript, page 2 (introduction): 'superconductivity was known only for LaOs2 (C15: Tc = 6.5 K, 8.9 K; C14: Tc = 5.9 K) and LuOs2 (C14: Tc = 3.5 K)' and 'annealing under high pressures leads to the transformation of the C15 to the C14 structure for the compounds LaOs2, CeOs2, and PrOs2'. The Cannon et al. 1973 title is confirmed in OpenAlex."
+    },
+    {
+     "claim": "Sugawara et al. 1997: C14 CeOs2 is a normal metal with stable Ce4+, C15 is valence-fluctuating, and only C14 superconducts",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of 10.1143/JPSJ.66.174."
+    },
+    {
+     "claim": "Hiebl et al. 1985: complete C15 CeRu2-xOsx solid solution; Ce moment 0.2 muB in CeOs2",
+     "status": "confirmed",
+     "evidence": "SciSpace abstract: 'ranging from 0.8 muB for CeRu2 to 0.2±(0.02) muB for CeOs2'."
+    },
+    {
+     "claim": "No superconductivity measurement exists for any (La,Ce)Os2 alloy",
+     "status": "confirmed",
+     "evidence": "My OpenAlex full-text search for CexLa1-xOs2 / La1-xCexOs2 / (La,Ce)Os2 / LaOs2 + cerium found 4 works: two Gd-EPR papers (Ochi & de Menezes 1988, 10.1016/0038-1098(88)90420-6, title only; Venegas & Netto 1998, read), the Buschow 1979 review, and an arXiv copy. SciSpace returned no Tc for the alloy. The Venegas & Netto full text never mentions superconductivity."
+    },
+    {
+     "claim": "In the local 3DSC_MP.csv, Ce1Os2 (Tc = 0) and La1Os2 (Tc = 7.575 K) are both attached to hexagonal P63/mmc (C14) structures, mp-1102302 and mp-1102043",
+     "status": "confirmed",
+     "evidence": "Local read of data/raw/3dsc/repo/superconductors_3D/data/final/MP/3DSC_MP.csv: Ce1Os2 tc 0.0, sc_class Heavy_fermion, mp-1102302, 'P 63/m m c'; La1Os2 tc 7.575, mp-1102043, 'P 63/m m c'. CeOs2 is also already at line 23 of data/training/negative_evidence.csv, with C14 Tc 1.1 K."
+    },
+    {
+     "claim": "Handbook on Rare Earths vol. 2: '(La,Ce)Os2 under pressure transform to the MgZn2 structure type'; Landolt-Börnstein gives LaOs2 C15 8.9 K, C14 5.9 K",
+     "status": "unverifiable",
+     "evidence": "Search snippets only, not opened. The LaOs2 values are independently confirmed by the LANL manuscript."
+    },
+    {
+     "claim": "No electron-phonon calculation for LaCeOs4, (La,Ce)Os2 or LaOs2",
+     "status": "confirmed",
+     "evidence": "My OpenAlex full-text search 'LaOs2 superconductivity' found 4 works (Lawson 1973, Hoenig 1975, Górnicka 2023, Buschow 1979), none a DFT electron-phonon study. The alphaXiv search returned nothing relevant."
+    }
+   ],
+   "missed": "Venegas & Netto 1998 (arXiv:cond-mat/9803030; J. Appl. Phys., 10.1063/1.367745; full text read) and Ochi & de Menezes 1988 (Solid State Commun., 10.1016/0038-1098(88)90420-6; title only) are two more CexLa1-xOs2 papers. Both treat the Ce as intermediate-valent, measure from 4.2 K up, and report no Tc. Hoenig, Baberschke & Schrittenlacher 1975, 'Superconducting properties of LaOs2' (10.1016/0038-1098(75)90182-9; title only) is another LaOs2 source. The cause of the 3DSC La1Os2 value of 7.575 K was not traced. No measured Tc exists for any La-Ce-Os alloy.",
+   "verdict_after_check": "not a candidate",
+   "reason": "Confirmed that the ordered F-43m La/Ce arrangement has never been reported. The real material is a disordered C15 (Ce,La)Os2 solid solution whose Ce is intermediate-valent (Schlott 1986 title; Venegas & Netto 1998 full text). Its Ce end member, C15 CeOs2, does not superconduct above 70 mK, while LaOs2 superconducts at 6.5 to 8.9 K. A non-spin-polarised DFPT run on a hypothetical ordering with 4f states at the Fermi level would not test anything real. One label-hygiene note holds: in 3DSC_MP, CeOs2's Tc = 0 sits on the C14 structure, which is the polymorph that superconducts at 1.1 K."
+  },
+  {
+   "formula": "La3Cr2N6 (La3(CrN3)2)",
+   "claims_checked": [
+    {
+     "claim": "Synthesised by Cheviré, Ranjan and DiSalvo (Solid State Commun. 149, 273 (2009)) from the elements in a Na/Ga melt at 900 °C in a sealed Nb tube; I4/mmm, a = 3.8525(5) Å, c = 20.508(4) Å; isostructural with R3M2N6 and La2-xSrxCaCu2O6; DFT shows conducting CrN2 layers",
+     "status": "confirmed",
+     "evidence": "Confirmed only at abstract level. The abstract text (synthesis route, I4/mmm, a and c, isostructural families, 'CrN2 conducting layers') appeared in a WebSearch result. Bibliographic record: OpenAlex for doi 10.1016/j.ssc.2008.12.004 (opened via API). The full text at hal.science/hal-00862142 could not be opened: the host is blocked from this session for both WebFetch and curl."
+    },
+    {
+     "claim": "Product was only a few thin black metallic plates; most of the yield was La3Cr10-xN11 octahedra",
+     "status": "unverifiable",
+     "evidence": "This is in the full text only, and the HAL PDF was unreachable (hal.science blocked). Not in the abstract."
+    },
+    {
+     "claim": "The paper reports no resistivity, susceptibility or heat-capacity data, and no later measurement exists (11 citing works checked)",
+     "status": "unverifiable",
+     "evidence": "I could not open the full text, so the 'no measurement in the paper' part is unverifiable. The second half is confirmed: OpenAlex filter cites:W2015068376 (opened) returns exactly 11 citing works. They are reviews, Pr3Cr10-xN11, Ce2[CrN3], a CrB2 high-pressure paper and others. None measures La3Cr2N6. I read the CrB2 citation in arXiv:2109.15213 (opened). It is a mis-citation, used as ref. 12 for CrB2's T_N, and has no data on La3Cr2N6."
+    },
+    {
+     "claim": "The Materials Project record gives I4/mmm, CrN5 square pyramids, Cr +4.5",
+     "status": "confirmed",
+     "evidence": "OpenAlex record of the dataset doi 10.17188/1275157 (opened via API). Its description says: 'La3Cr2N6 crystallizes in the tetragonal I4/mmm space group ... Cr+4.50+ is bonded to five N3- atoms to form corner-sharing CrN5 square pyramids'."
+    },
+    {
+     "claim": "La3Cr10-xN11 is a bulk superconductor at 4.6 K (Li et al., EPL 128, 67002)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1209/0295-5075/128/67002, opened via API). It gives Tc 4.6 K from resistivity, with bulk superconductivity confirmed by magnetization and specific heat, and Hc2 about 12.2 T."
+    },
+    {
+     "claim": "μSR suggests unconventional pairing in La3Cr10-xN11 (Zou et al., Chin. Phys. B 2025)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1088/1674-1056/ae001a, opened via API). TF-μSR suggests s+s or p-wave pairing and rules out single s-wave; there is no significant TRSB."
+    },
+    {
+     "claim": "Pr3Cr10-xN11 superconducts at 5.25 K with γ = 170 mJ/mol K² (Wu et al., Natl. Sci. Rev. 7, 21)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1093/nsr/nwz129, opened via API)."
+    },
+    {
+     "claim": "The isotype La3V2N6 has a 'magnetic properties' paper (title only)",
+     "status": "confirmed",
+     "evidence": "I saw the abstract in a SciSpace search result (Gal, Cario, DiSalvo 2003, doi 10.1016/s1293-2558(03)00135-3). It says 'LAPW band structure calculations show that Ln3V2N6 contains VN2 conducting layers. However, magnetic measurements show that La3V2N6 is not a high Tc superconductor.' The abstract does not give the temperature floor."
+    }
+   ],
+   "missed": "(1) Marchand and Lemarchand, J. Less-Common Met. 80, 157-163 (1981), doi 10.1016/0022-5088(81)90088-6, 'Préparation et caractéristiques d'un nitrure ternaire de lanthane et de chrome supraconducteur'. A superconducting La–Cr–N ternary nitride was reported in 1981, made from LaN + CrN, or from La2O3/Cr2O3 with Ca3N2. Sources: OpenAlex record and ChemInform abstract doi 10.1002/chin.198202034, both opened via the API. The composition and Tc are not in any abstract I could open. The paper is cited by the La3Cr2N6 paper itself and by the Landolt-Börnstein superconductivity volume (doi 10.1007/10332996_108). Landolt-Börnstein also has an entry titled 'La2Cr7N7.67' (doi 10.1007/10920459_495), which is probably the same cubic phase later written La3Cr10-xN11, but I have not confirmed that. It is a label lead, and a second reason any Tc measured on La3Cr2N6 plates must be checked against the cubic phase. (2) The isotype La3V2N6 is a measured non-superconductor by magnetization (above), floor unknown. (3) Independent searches found no measurement of La3Cr2N6 itself: OpenAlex 'La3Cr2N6', 'La3(CrN3)2', 'Ln3Cr2N6', 'R3M2N6 nitride'; FastTrack semantic search; WebSearch.",
+   "verdict_after_check": "candidate",
+   "reason": "Conditional candidate; I agree with the reader. It has been made (single crystal, I4/mmm, matching MP). DFT says it is a metal with conducting CrN2 layers, and no measurement has ever been made on it, so there is no magnetic or insulating evidence against it. The one open question is whether the Cr d1.5 layers order magnetically. Run a cheap spin-polarised SCF (FM and checkerboard AFM) before the phonon job, and drop the compound if either state is clearly lower than non-magnetic. I could not verify the full-text details (trace yield, no property data) because HAL is blocked here. The abstract-level facts are confirmed. Any lab follow-up must separate it from the 4.6 K La3Cr10-xN11 phase, and La–Cr–N superconductivity already dates to 1981."
+  },
+  {
+   "formula": "Ce2CrN3 (Ce2[CrN3])",
+   "claims_checked": [
+    {
+     "claim": "Broll and Jeitschko 1995: made from CeN + CrN, crystals from a Li3N flux; U2CrN3 type, Immm, a = 3.790, b = 3.404, c = 12.517 Å; written (Ce4+)2[CrN3]8-; square-planar CrN4 in corner-sharing chains",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1515/znb-1995-0612, opened via API) and a SciSpace search result."
+    },
+    {
+     "claim": "Bräunling and Niewa 2011: single-phase powder, Immm a = 378.56, b = 340.88, c = 1251.27 pm; susceptibility and XAS indicate Ce4+ (4f0), so Cr(+1)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1002/zaac.201100237, opened via API) and a SciSpace search result."
+    },
+    {
+     "claim": "The Bräunling thesis (TUM 2010) used Ce L-III spectroscopy and susceptibility and assigns Ce(IV)",
+     "status": "confirmed",
+     "evidence": "The thesis abstract ('Neue ternäre Nitride – strukturchemische und physikalische Eigenschaften') appeared in a SciSpace search result. mediatum was not opened."
+    },
+    {
+     "claim": "The Pauli-paramagnetism sentence in Broll and Jeitschko refers to La3Cr10-xN11, not Ce2CrN3",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi 10.1515/znb-1995-0612. The sentence 'Cr–Cr bonds, which allow to rationalize the Pauli paramagnetism of the compound' follows the La3Cr9.24N11 structure description."
+    },
+    {
+     "claim": "Isotype Ce2MnN3 is metallic by susceptibility and resistivity (Niewa et al. 1998)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1515/znb-1998-0113, opened via API): 'measurements of the magnetic susceptibility, as well as of the electrical resistivity suggest metallic behavior'."
+    },
+    {
+     "claim": "Matar and Kfoury 2016 (GGA, ASW): Cr Stoner product 2.09, spin-polarised state 0.53 eV below non-magnetic, FM ground state with Cr 1.94 μB and Ce 0.14 μB, FM below AFM by 0.23 eV per 2 f.u.",
+     "status": "confirmed",
+     "evidence": "Full text of arXiv:1606.04066, which I downloaded and read. Table 2a gives I·nCr(EF) = 2.091 and I·nCe(EF) = 0.927. Table 2b gives M(Cr) = 1.94 and M(Ce) = 0.14 μB. The text says 'SP configuration was found stabilized versus NSP by -0.53 eV for the cerium compound' and 'E(SP-F – SP-AF) = -0.23 eV / 2 formula units'. Nuance: the authors say the Ce Stoner product below 1 'rather agrees with a tetravalent state' and attribute the Ce moment mainly to induction by Cr. Intermediate valence is mentioned only as a possibility they 'cannot discard'."
+    },
+    {
+     "claim": "No resistivity or superconductivity measurement of Ce2CrN3 exists",
+     "status": "confirmed",
+     "evidence": "Searched and not found. The OpenAlex citing lists for Bräunling 2011 (5 works) and Broll 1995 (47 works) contain no Ce2CrN3 transport or low-temperature measurement. OpenAlex searches 'Ce2CrN3' (8 hits) and 'Ce2[CrN3]' (4 hits), WebSearch and SciSpace also found none."
+    }
+   ],
+   "missed": "Nothing decisive found. One lead: Broll and Jeitschko 1995 is cited by the Landolt-Börnstein volumes on magnetic properties of nitrides (e.g. doi 10.1007/10884163_32, 'Ternary compounds of various type'; 10.1007/10884163_7, figures 73i-86i). The 1995 full text therefore probably contains magnetic data, perhaps including Ce2CrN3 susceptibility, which the reader did not see. The full text is paywalled and the host is blocked here, so this is unverifiable. Wiley Scholar Gateway (for the ZAAC full text), Consensus and Elicit were all out of quota in this session, so I could not get the 2011 susceptibility curve.",
+   "verdict_after_check": "unclear",
+   "reason": "It has been made, the structure matches, and it has never been tested for resistivity or superconductivity. The evidence on magnetism conflicts. One ASW-GGA calculation gives robust Cr ferromagnetism (1.94 μB, 0.53 eV gain). But MP's own spin-polarised workflow lands non-magnetic, and the experimental susceptibility was clean enough to assign Ce4+. That would be hard if Cr carried about 2 μB, though I could not see the χ(T) curve. The isotype Ce2MnN3 is measured metallic. Ce 4f states at E_F in a non-spin-polarised PBEsol calculation are a known source of spurious DOS that the network could be keying on. I would not call it 'not a candidate' on one DFT paper. Gate it: a spin-polarised SCF in our setup must converge non-magnetic, and ideally the Bräunling–Niewa χ(T) should show a small, temperature-independent susceptibility. Otherwise drop it."
+  },
+  {
+   "formula": "Cr2GeC (211 MAX phase)",
+   "claims_checked": [
+    {
+     "claim": "Bulk synthesis by Amini et al., J. Mater. Res. 2008",
+     "status": "confirmed",
+     "evidence": "OpenAlex record doi 10.1557/jmr.2008.0262, 'Synthesis and elastic and mechanical properties of Cr2GeC' (title and metadata opened via API)."
+    },
+    {
+     "claim": "Mondal et al. 2025: a = 2.954 Å, c = 12.107 Å, printed as 'P63/mcm, no. 193'; M(T) at 100 Oe small, positive and flat for x = 0 from 2 K; M(H) at 2 K linear; RRR about 45; Fe doping (2.5% and 5%) induces weak itinerant FM",
+     "status": "confirmed",
+     "evidence": "Full text of arXiv:2504.02378, read here. Table I gives x = 0.00 at 2.954 / 12.107. The paper prints 'space group P 63/mcm, no. 193'. Magnetization was measured 2-380 K (MPMS3), and the parent M at 100 Oe is 'small and positive ... with an insignificant T-dependence'. The 2 K M(H) is linear. RRR = ρ(300K)/ρ(5K) = 45. Caveat: the methods give resistivity at 5-300 K, although the results text says 2-300 K. Heat capacity was measured only on the x = 0.1 sample."
+    },
+    {
+     "claim": "Liu et al. 2014: Cr2GeC is spin-unpolarised, Mn doping gives FM at once, so it sits near an FM QCP",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1103/PhysRevB.89.054435, opened via API)."
+    },
+    {
+     "claim": "Liu et al. 2017: Pauli paramagnetic down to the lowest temperature; ρ0, A, γ = 25-26, χ0 = 5.5e-4 emu/mol; 'no phase transition 3-1500 K'",
+     "status": "unverifiable",
+     "evidence": "The abstract (OpenAlex, doi 10.1088/1742-6596/868/1/012016) confirms 'Pauli paramagnetic down to the lowest temperature' and the Kadowaki-Woods and Wilson ratio analysis. The numbers and the 'no phase transition 3-1500 K' sentence are in the full text, and iopscience is blocked here."
+    },
+    {
+     "claim": "Drulis et al. 2008: heat capacity 3-1500 K, γ = 26.12 mJ/mol K², a MAX-phase record",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1063/1.2956511, opened via API). It reports cp of Cr2GeC over 3-1500 K, electronic below 10 K, with γ = 26.12, 'a record for this family'. It does not explicitly say 'no transition', but a linear γ fit up to 10 K from 3 K is incompatible with a bulk jump above 3 K."
+    },
+    {
+     "claim": "Scabarozi et al. 2011: resistivity etc. 4-300 K, no transition",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1111/j.1551-2916.2011.04886.x). It reports 4-300 K resistivity, MR, Hall, Seebeck and heat capacity, and calls it a compensated conductor; no superconductivity is mentioned."
+    },
+    {
+     "claim": "Eklund et al. 2011: epitaxial films, ρ(T) 15-295 K, electron-phonon coupling important and anisotropic",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1103/physrevb.84.075424)."
+    },
+    {
+     "claim": "XMCD finds tiny Cr moments (Jaouen 2014; Magnuson and Mattesini 2020, m_s about 6e-3 μB/Cr at 44 K and 0.2 T)",
+     "status": "confirmed",
+     "evidence": "Jaouen abstract via OpenAlex (doi 10.1088/0953-8984/26/17/176002). Magnuson and Mattesini full text arXiv:2001.06396, read here: in-plane 'ms =(6.4±1.0)·10−3 µB/atom' at 44 K and 0.2 T, out of plane 3.6e-4."
+    },
+    {
+     "claim": "GGA+U gives a compensated AFM ground state (Mattesini and Magnuson 2013)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1088/0953-8984/25/3/035601)."
+    },
+    {
+     "claim": "MP lists Cr2GeC as P63/mmc",
+     "status": "confirmed",
+     "evidence": "OpenAlex record of the MP dataset doi 10.17188/1195019: 'crystallizes in the hexagonal P6_3/mmc space group'."
+    }
+   ],
+   "missed": "No superconductivity report found. Searched OpenAlex ('Cr2GeC superconductivity', 'electron-phonon', 'phonon', 'low temperature specific heat') and WebSearch. More low-temperature data the reader did not list, all consistent with a normal metal: Lin et al., J. Alloys Compd. 2016, doi 10.1016/j.jallcom.2016.04.197 (Cr2-xMxGeC transport, magnetic and thermal, title only); Tarasov et al., Processes 2023, doi 10.3390/pr11082236 (films, metallic); an APS March Meeting 2009 abstract 'Thermal measurements of the MAX-phase material Cr2GeC' (search result only). No published DFT λ or Tc found.",
+   "verdict_after_check": "not a candidate",
+   "reason": "I agree with the reader. Heat capacity from 3 K, resistivity from 4-5 K (RRR 45) and magnetization at 2 K show no transition, so bulk superconductivity near the predicted 10-19 K is ruled out experimentally. It is also an exchange-enhanced Pauli paramagnet next to a ferromagnetic QCP (a 2.5% dopant makes it FM), and GGA+U gives a magnetic ground state. Label lead: a measured non-superconductor above about 3-4 K (Drulis 2008 heat capacity; Scabarozi 2011 resistivity). Use about 4 K as the conservative floor; the explicit 3 K 'no transition' sentence in Liu 2017 is unverified here."
+  },
+  {
+   "formula": "Cr3IrN (IrNCr3, antiperovskite)",
+   "claims_checked": [
+    {
+     "claim": "Synthesis reported by Nardin, Lorthioir, Barberon, Madar, Fruchart and Fruchart, C. R. Acad. Sci. 1972, 'five new MCr3N perovskite nitrides'",
+     "status": "unverifiable",
+     "evidence": "The OpenAlex record W3174304796 exists, with that title and authors (opened via API), but it has no abstract and no compound list. Supporting evidence: the Singh et al. 2018 SI, which I opened as a PDF via api.figshare.com/v2/file/download/13176437, has a Table S1 captioned 'experimentally reported antiperovskites in the Pm3m space group'. It lists Cr3IrN with experimental a = 3.843 Å (citation 59) and calculated a = 3.81 Å. Correction to the reader: the '59' is a reference superscript, not extra digits, so the value is 3.843 Å, not 3.84359 Å. Synthesis is likely but not seen first-hand."
+    },
+    {
+     "claim": "Singh et al. 2018 SI: Cr3IrN 0.42 μB/f.u., 0.007 eV/atom above the hull; Cr3RhN, Cr3PdN, Cr3GaN non-magnetic; Cr3PtN 1.46 μB",
+     "status": "confirmed",
+     "evidence": "Same SI PDF, Table S1 rows, read here."
+    },
+    {
+     "claim": "Singh et al. 2021 compared Γ4g, Γ5g, FM, PM (DLM) and NM and found the non-collinear Γ4g state lowest for Cr3IrN; MAE 2.19 meV; AHC 414.6 S/cm; 0.082 μB/f.u. net moment under 1% strain; they call Cr3IrN 'unreported' and say no neutron data exist",
+     "status": "confirmed",
+     "evidence": "Full text of arXiv:2009.06440, read here. Methods: 'comparing the total energies of five configurations ... Γ4g, Γ5g, FM, PM ... and NM'. Table I: Cr3IrN Γ4g, MAE 2.187. Text: 'AHC of Cr3IrN and Cr3PtN are 414.6 and 278.6 S/cm' and '|ΔAHC| and net magnetization of Cr3IrN are 278.5 S/cm ... and 0.082 µB/f.u.'. Also 'three unreported Cr-based APVs are stable' and 'there is no experimental neutron diffraction measurement available'. The Γ4g−NM energy difference is only in the SI, which I did not see."
+    },
+    {
+     "claim": "IrNCr3 is absent from the Hoffmann et al. 2022 Materials Cloud archive (2022.49); the only N–Cr3 entries are AlNCr3, GaNCr3 and HgNCr3",
+     "status": "confirmed",
+     "evidence": "I streamed and listed all 8 tarballs of archive.materialscloud.org record 2hg1p-63427. The N–Cr3 directories are GaNCr3 (LDA_TRAINING, LDA_QPT8, PBE_DONE, PBE_QPT8), AlNCr3 (LDA_VALIDATION) and HgNCr3 (LDA_VALIDATION_IMAG). There is no IrNCr3 and no RhNCr3. The reader's claim that the authors 'filtered out magnetic compounds' is not in the abstract or README I read, so that part is unverified."
+    },
+    {
+     "claim": "Analogue Cr3RhN has DFT λ = 1.03, ωln = 255 K, Tc about 17 K (Tütüncü and Srivastava 2012)",
+     "status": "confirmed",
+     "evidence": "Abstract via OpenAlex (doi 10.1063/1.4764916, opened via API)."
+    },
+    {
+     "claim": "Shao et al. 2013 has no Cr3IrN; ZnNCr3 λ = 0.67",
+     "status": "confirmed",
+     "evidence": "Full text of arXiv:1311.4240, read here. Its table row is 'ZnNCr3 ... 0.67 260.27', and there is no IrNCr3."
+    },
+    {
+     "claim": "MP mp-505628 is Cr3IrN, cubic Pm-3m",
+     "status": "unverifiable",
+     "evidence": "The MP host could not be reached from this session (materialsproject.org returned nothing; the MP MCP server timed out)."
+    }
+   ],
+   "missed": "An important miss: the isoelectronic analogue Cr3RhN (written RhNCr3) has been synthesised and found NOT superconducting. Source: Hosono et al., Sci. Technol. Adv. Mater. 16, 033503 (2015), doi 10.1088/1468-6996/16/3/033503 (arXiv:1505.02240, full text opened). Table 2(b), 'Materials which exhibited no superconductivity', lists RhNCr3 under 'anti-Perovskite structure'. Its cell has the yellow shading that the legend defines as 'possible to obtain the target phase'; I checked the page images. The table gives no temperature floor for the entry. This is the compound the reader used as the supporting analogue (DFT λ = 1.03, Tc about 17 K), so DFT electron-phonon theory has already over-predicted in exactly this family. It is also a label lead: Cr3RhN is a measured non-superconductor. Independent searches for Cr3IrN itself found no measurement: OpenAlex 'Cr3IrN', 'IrNCr3', 'IrCr3N' (0 hits each), WebSearch and alphaXiv. The Nardin 1972 record has only 2 citing works in OpenAlex.",
+   "verdict_after_check": "not a candidate",
+   "reason": "I am stricter than the reader. Three points add up. (a) Synthesis rests on one 1972 note plus a lattice constant tabulated as experimental. (b) The only published DFT that explicitly compared NM, FM, DLM-PM and non-collinear states puts a non-collinear Γ4g antiferromagnet lowest. A non-spin-polarised network prediction, and a non-magnetic QE phonon run, would describe the wrong ground state. (c) The closest analogue, isoelectronic Cr3RhN, is non-magnetic in DFT and had a DFT prediction of λ about 1 and Tc about 17 K, yet it was made and measured non-superconducting (Hosono et al. 2015). That suggests spin fluctuations or other physics outside conventional DFT electron-phonon theory suppress pairing in Cr3MN antiperovskites. Do not spend supercomputer time on it. Reconsider only if a spin-polarised check in our setup makes Γ4g/FM collapse to NM and someone measures the compound."
+  },
+  {
+   "formula": "ScTaN2",
+   "claims_checked": [
+    {
+     "claim": "Made in bulk by Niewa et al., Inorg. Chem. 43, 6188 (2004): grey powder from delta-ScN and Ta3N5 at 1770 K; P6_3/mmc (No. 194), a = 3.0534 Å, c = 10.5685 Å, Z = 2, refined from X-ray and neutron powder data; about 5% Sc/Ta antisites.",
+     "status": "confirmed",
+     "evidence": "OpenAlex record for doi:10.1021/ic040027+ (abstract read): 'P6(3)/mmc, No. 194, a = 305.34(3) pm, c = 1056.85(9) pm, Z = 2 ... X-ray and neutron powder diffraction ... anti-site defects (about 5%)'. Abstract only. The record lists no open-access copy, and pubs.acs.org was refused by this session's proxy (HTTP 403), so I could not open the full text either."
+    },
+    {
+     "claim": "Earlier bulk report: Lengauer and Ettmayer, 'The crystal structure of ScTaN1-x', J. Less-Common Met. (1988).",
+     "status": "confirmed",
+     "evidence": "OpenAlex record for doi:10.1016/0022-5088(88)90220-2 confirms the title, the authors and J. Less-Common Met. 141(1), 157. I saw no abstract, so what the paper contains is unverifiable."
+    },
+    {
+     "claim": "Thin films (Julien et al., Phys. Rev. Materials 2025): annealed 20 min at 1200 °C, form cation-ordered P6_3/mmc ScTaN2. The published abstract gives order parameter 0.86 (7% antisites); the arXiv text gives 13.6%.",
+     "status": "confirmed",
+     "evidence": "Published abstract via OpenAlex for doi:10.1103/1clz-gwtx: 'long-range order parameter in near-stoichiometric films to be 0.86, corresponding to a fraction of Sc/Ta antisites of 7%'. Full text of arXiv:2503.22857 read via alphaXiv: '1200 °C for 20 min', '13.6% antisite defects'. The Structural Dynamics abstract (doi:10.1063/4.0000524, via OpenAlex) confirms the cation-ordered P6_3/mmc phase."
+    },
+    {
+     "claim": "Materials Project mp-aaacquke (old id mp-1208952): P6_3/mmc, a = 3.063 Å, c = 10.623 Å, Sc on 2a (octahedral), Ta on 2c (trigonal prismatic), band gap 0, non-magnetic, energy above hull 0, theoretical: true, only a Pauling File id (pf-15317). Cell 0.3% and 0.5% larger than experiment.",
+     "status": "confirmed",
+     "evidence": "I queried https://api.materialsproject.org/materials/summary/?material_ids=mp-1208952 myself. It returns mp-aaacquke, No. 194, a = 3.0631 Å, c = 10.6231 Å, Sc at (0,0,0) and (0,0,1/2), Ta at (1/3,2/3,1/4), band_gap 0.0, is_metal true, is_magnetic false (ordering 'Unknown'), e_above_hull 0, theoretical true, database_IDs pauling pf-15317. Ratios to experiment are 1.0032 and 1.0052. The OSTI page doi:10.17188/1698922 (opened) confirms P6_3/mmc and ScN6 octahedra."
+    },
+    {
+     "claim": "Bulk measured ground state: 'a diamagnetic small gap semiconductor or a semimetal, as inferred from magnetization and electrical resistivity measurements'. The temperature range is not known.",
+     "status": "confirmed",
+     "evidence": "Sentence is verbatim in the Niewa 2004 abstract (OpenAlex). The temperature range and any low-temperature floor are unverifiable, because the full text could not be opened here."
+    },
+    {
+     "claim": "Film transport (PPMS, 2-300 K, film about 140 nm thick): resistivity 0.51 mOhm cm at 300 K; rho(300 K)/rho(100 K) = 1.08; resistivity falls from 300 to 100 K and rises from 100 K down to 2 K; hole density about 1e21 cm^-3; mobility 9.5 cm^2/Vs at 2 K; magnetoresistance at most 1.6%; weak-antilocalization cusp at 2 K; Seebeck +19 µV/K; authors conclude 'semimetal or narrow bandgap semiconductor'.",
+     "status": "confirmed",
+     "evidence": "arXiv:2503.22857 full text (alphaXiv): 'PPMS in the 2 – 300 K temperature range ... (~140 nm thick)'; 'below 100 K, the resistivity increases while cooling down to 2 K'; '0.51 mΩ.cm ... = 1.08'; 'hole-like carrier density n around 10^21 cm^-3'; '9.5 cm2V-1s-1 at 2 K'; 'maximum of 1.6% at 100 K'; WAL 'best captured at 2 K'. The +19 µV/K Seebeck value is not in the arXiv text I read. It is in the published PRM abstract (OpenAlex): 'small positive Seebeck coefficient of +19 µV/K'."
+    },
+    {
+     "claim": "Independent DFT finds a small gap: Pilemalm et al., Condens. Matter 4, 36 (2019), 'semiconductors with small band gaps'; Julien et al. quote a calculated gap of 0.139 eV.",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.3390/condmat4020036 (Pilemalm, Pourovskii, Mosyagin, Simak, Eklund): 'all are semiconductors with small band gaps'. arXiv:2503.22857 text: 'calculated bandgap of 0.139 eV'. The abstract of Condens. Matter 4, 70 (doi:10.3390/condmat4030070) also says 'narrow-bandgap semiconductors'."
+    },
+    {
+     "claim": "No superconductivity down to 2 K in the films. This is read from the rho(T) data and is not stated in the paper.",
+     "status": "confirmed",
+     "evidence": "The arXiv:2503.22857 text describes resistivity rising monotonically from 100 K down to the 2 K floor. A grep of the full text for 'superconduct' finds it only in the introduction and the reference list (CaTaN2 and others), never for ScTaN2. The null rests on this description, read from the text and not from the figure. It is a film null, on a sample with 7-14% antisites."
+    },
+    {
+     "claim": "No published DFT electron-phonon (lambda or Tc) calculation of ScTaN2 exists.",
+     "status": "refuted",
+     "evidence": "Li, Tu, Lv, Liu, Shao, Sun and Lu, 'Machine learning accelerated search for superconductors in B-C-N based compounds and R3Ni2O7-type nickelates', Phys. Rev. B 113, 054521 (2026), doi:10.1103/wn98-9yc7, arXiv:2509.03081 (full text read via alphaXiv). Supplementary Table SI, row 58: mp-1208952 ScTaN2, P6_3/mmc, 8 sites, m = 0, E_form -1.82 eV/atom, ML Tc 13.4 K, DFT Tc 0.0 K. Method: QE DFPT with norm-conserving pseudopotentials, PBE, Allen-Dynes at mu* = 0.10. Their ML model, like this project's network, predicted about 13 K, and their DFT gave zero. Row 38 is a different Sc-Ta-N phase: mp-1219257, P-3m1, 6 sites, DFT Tc 0.7 K; its subscripts were lost in the text extraction."
+    },
+    {
+     "claim": "The project's Alexandria entry for ScTaN2 is flagged unreliable (lambda > 5 or omega_log < 100 K), a soft-mode or pseudogap artefact.",
+     "status": "refuted",
+     "evidence": "The repository's slim copy of Alexandria pbesol_ph 2025.08.11 (data/processed/alexandria-eph-2025/part-*.jsonl.gz) has two dynamically stable ScTaN2 entries, neither flagged by those rules. agm003263170: 8 sites, space group 194 per the Alexandria OPTIMADE API (a = 3.047 Å, c = 10.524 Å), imag false, lambda 0.0666, omega_log 536 K, Allen-Dynes Tc null. agm005121635: 4 sites, lambda 0.0539, omega_log 511 K, Tc null. A null Tc here means lambda is below the Allen-Dynes threshold at mu* = 0.10 (about 0.107), so physically Tc is about 0, not unreliable. The 'flagged' label in docs/eph-surrogate.md line 257 comes from scripts/eph_read.py, alexandria_value(), lines 63-68. An entry whose tc_allen_dynes_mu010 is null fails the truthiness test and falls through to 'flagged'. That is a labelling bug, not a physics flag."
+    }
+   ],
+   "missed": "(1) A published DFT electron-phonon calculation of this exact MP structure: Li et al., Phys. Rev. B 113, 054521 (2026), doi:10.1103/wn98-9yc7 (arXiv:2509.03081, Table SI row 58). It gives DFT Tc = 0.0 K for mp-1208952 ScTaN2 against an ML prediction of 13.4 K. I found it through an OpenAlex full-text search (filter=fulltext.search:ScTaN2, and the same with 'superconducting'). (2) Alexandria's own PBEsol DFPT result, the method this project's network imitates, for the P6_3/mmc structure: lambda = 0.067, omega_log = 536 K, Tc about 0 (agm003263170). The reader called this entry 'flagged unreliable', which is false. (3) Side finding for the pipeline, my inference from checking the repository: docs/eph-surrogate.md lines 33-35 say training rows are 'dynamically stable entries with a Tc'. In the repository's Alexandria copy, 449 dynamically stable rows have lambda but a null Tc (lambda at most 0.107; these are the zero-Tc compounds), and they appear to be left out of training. The same null-Tc case is mislabelled 'flagged' in scripts/eph_read.py. The network may therefore have seen few true near-zero-coupling semimetals, which could push predictions like ScTaN2's 12.8 K upward. Worth checking before the reordering. My other independent searches turned up no superconductivity or magnetism measurement the reader missed: OpenAlex 'ScTaN2' (16 hits, same set), OpenAlex 'scandium tantalum nitride', FastTrack 'ScTaN2 layered nitride superconductivity low temperature resistivity' (1 hit, FeMN2 films), WebSearch 'ScTaN2 superconductivity OR superconducting OR electron-phonon'. Not searched: the Niewa 2004 full text (pubs.acs.org refused by proxy) for its temperature floor. Firecrawl was out of credits.",
+   "verdict_after_check": "not a candidate",
+   "reason": "Every independent line of evidence says ScTaN2 is not a metal with meaningful electron-phonon coupling. Bulk magnetization and resistivity show a diamagnetic semimetal or small-gap semiconductor (Niewa 2004). Ordered films over 2-300 K show defect-dominated hole conduction, rising resistivity below 100 K, and no transition down to 2 K (Julien et al. 2025). Two other DFT works give a small gap. Two separate DFPT calculations of this structure give essentially zero coupling: Alexandria PBEsol, lambda 0.067 with no Allen-Dynes Tc, and Li et al. PRB 2026, PBE, Tc(DFT) 0.0 K. The network's 12.8 K is contradicted by its own training source. A Hazel run would repeat a calculation that has been done twice. Label leads: a measured non-superconductor, weak, at Tc < 2 K in films (Julien et al., doi:10.1103/1clz-gwtx), inferred from rho(T) and not stated; and a calculated non-superconductor (Li et al., doi:10.1103/wn98-9yc7; Alexandria agm003263170)."
+  },
+  {
+   "formula": "LiRuN",
+   "claims_checked": [
+    {
+     "claim": "No experimental report of any Li-Ru-N ternary phase (searched and not found).",
+     "status": "confirmed",
+     "evidence": "My independent searches also found nothing. OpenAlex: search 'LiRuN' and fulltext 'LiRuN' (216 hits, all unrelated words such as 'Lirung'); 'lithium ruthenium nitride' (top hits are RuN films, Li-RuN electrochemistry and molecular Ru nitrido complexes, no solid ternary); fulltext '\"Li-Ru-N\"' (5 irrelevant hits); title/abstract 'nitridoruthenate' (0); '\"ternary nitride\" ruthenium' (3 irrelevant). FastTrack 'ternary lithium ruthenium nitride synthesis' (20 hits, none a Li-Ru-N phase). SciSpace (20 hits: Li3-xMxN with M = Co, Ni or Cu, LiMoN2, Li6WN4, Li2[(Li1-xMx)N], no Ru). alphaXiv (nothing relevant). WebSearch '\"LiRuN\" nitride' (only the OSTI Materials Project dataset). Absence of evidence only: the 2012 Tapia-Ruiz review (doi:10.1016/j.ccr.2012.11.008) was not opened by me either."
+    },
+    {
+     "claim": "Materials Project mp-aaacgoop (old id mp-1029251): Pnma, a = 2.953 Å, b = 4.748 Å, c = 9.726 Å, 12 sites, theoretical, no ICSD or other database id, energy above hull 0, formation energy -0.365 eV/atom, non-magnetic, band gap 0.",
+     "status": "confirmed",
+     "evidence": "I queried the MP API for mp-1029251 myself. It returns mp-aaacgoop: Pnma (No. 62), a = 2.9531, b = 4.7476, c = 9.7260 Å, 12 sites, theoretical true, database_IDs {} (empty), e_above_hull 0.0, formation energy -0.3654 eV/atom, ordering NM, total magnetization 2.6e-6, band_gap 0.0, is_metal true."
+    },
+    {
+     "claim": "OSTI record: Ru2+ in distorted trigonal-planar coordination by N, with Ru-N 1.93 and 2.00 Å; Li+ in a trigonal non-coplanar site.",
+     "status": "confirmed",
+     "evidence": "WebFetch of https://www.osti.gov/dataexplorer/biblio/dataset/1738706: 'Ru2+ is bonded in a distorted trigonal planar geometry to three equivalent N3- atoms ... one shorter (1.93 Å) and two longer (2.00 Å)'; Li1+ 'distorted trigonal non-coplanar'. My own neighbour calculation from the MP structure gives Ru-N 1.928, 2.002 and 2.002 Å, plus four Ru-Ru contacts at 2.798 Å."
+    },
+    {
+     "claim": "Sun et al., 'A Map of the Inorganic Ternary Metal Nitrides' (arXiv:1809.09202), lists Ru-Li under 'This Work Predicted (Stable Only)', and says Ir, Ru, Re and Os ternary nitrides with alkali and alkaline-earth metals 'await experimental discovery'. The composition is not stated.",
+     "status": "confirmed",
+     "evidence": "Full text via alphaXiv. Lines 362-364: 'we predict the precious metals Ir, Ru, Re, Os to form stable ternary nitrides when synthesized with most alkali and alkaline earth metals ... await experimental discovery'. The 'This Work Predicted (Stable Only)' list includes 'Ru-Li'. No composition is given in that list."
+    },
+    {
+     "claim": "MP's non-magnetic result comes from a spin-polarised calculation started ferromagnetic, so antiferromagnetic states were not tested.",
+     "status": "unverifiable",
+     "evidence": "The summary record shows only ordering NM and total magnetization about 0. How the calculation was started, and whether antiferromagnetic orderings were tried, is not in the record I opened. The claim is plausible as general MP practice but was not checked."
+    },
+    {
+     "claim": "Analogue caution: the low-valent nitridometalates Li2[(Li1-xMx)N] (M = Cu, Ni) have moments that depend on x (Niewa et al. 2003).",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.1002/zaac.200300120: 'The magnetic moment of M strongly depends on x ... A decrease of µeff with x to µeff(x = 1) → 0'. This is an analogy, not evidence about LiRuN."
+    },
+    {
+     "claim": "Side label lead: RuN thin films superconduct at 0.77-1.29 K depending on substrate (Phys. Rev. Materials 8, 074801 (2024)).",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.1103/physrevmaterials.8.074801: 'critical temperature ... ranging from 0.77 K to 1.29 K'. The films are rock-salt with a rhombohedral distortion, a = 4.536-4.559 Å."
+    },
+    {
+     "claim": "No published DFT electron-phonon or electronic-structure calculation of LiRuN; only database entries.",
+     "status": "confirmed",
+     "evidence": "Searched and not found by me (searches as above). Li et al. PRB 2026 (arXiv:2509.03081) screened N-containing MP metals but ran DFT only for cells of 8 sites or fewer. LiRuN (12 sites) is not in their Table SI, which I read in full. The repository's Alexandria pbesol_ph copy has no Li:Ru:N = 1:1:1 entry, consistent with 'Alexandria: none' in docs/eph-surrogate.md."
+    }
+   ],
+   "missed": "Nothing found on LiRuN itself: no synthesis, measurement or calculation beyond Materials Project. One context item for the network's prediction, from the repository's Alexandria copy (a calculation, not literature): the same Li-Ru-N chemical system has a dynamically stable LiRuN2 entry (agm002849859, Li2N4Ru2, 8 sites) with lambda 0.89, omega_log 308 K and Allen-Dynes Tc (mu* = 0.10) 18.7 K. It also has dynamically unstable LiRuN2 and LiRuN3 cells, and Li2Ru with lambda 0.48 and Tc 1.9 K. If the Li-N-Ru element set fell in the network's fit split, a high-Tc sibling of a different composition may be what lifts the LiRuN prediction. This is my inference, not checked against the split. Firecrawl was out of credits and was not used.",
+   "verdict_after_check": "unclear",
+   "reason": "LiRuN is a hypothetical compound. I found no synthesis, no ICSD entry and no measurement of any kind, and confirmed that MP marks it theoretical with no database ids. So nothing measured can rule it in or out: no magnetism, insulating state, superconductivity or null exists to cite. Its 'non-magnetic metal' status rests on one MP DFT calculation, for a formally Ru2+ nitride in an unusual three-fold planar coordination, and how far that calculation searched for magnetic order is unverifiable. A Hazel run would give a Tc that no experiment can check until someone makes the compound. The project's own shortlist notes already classed it 'not found as made' (docs/rung4-shortlist2.md). If Hazel time is limited to made compounds, it does not qualify. If unmade, DFT-stable compounds are allowed, it is admissible at low priority, after a spin-polarised check of ferromagnetic and antiferromagnetic orderings and a phonon-stability check. No label lead for LiRuN. The side lead (RuN films, Tc 0.77-1.29 K, doi:10.1103/physrevmaterials.8.074801) is confirmed."
+  },
+  {
+   "formula": "AlV6Sn",
+   "claims_checked": [
+    {
+     "claim": "MP mp-aaacrxuk is theoretical, has no ICSD id, is Pm-3 (No. 200), a = 4.865 A, E_hull 7.1 meV/atom, total_magnetization 2.49 muB/cell, ordering 'Unknown', is_magnetic False",
+     "status": "confirmed",
+     "evidence": "Re-read the local data/raw/mp-wide/mp-wide-summary.csv.gz row: theoretical=True, icsd_ids empty, Pm-3, volume 115.148 A^3 (a = 4.865 A), E_hull 0.00708 eV/atom, total_magnetization 2.4937 muB, ordering Unknown, is_magnetic False."
+    },
+    {
+     "claim": "Ordered cell: Sn at (0,0,0), Al at (1/2,1/2,1/2); V chains dimerised, V-V 2.30 and 2.56 A",
+     "status": "confirmed",
+     "evidence": "Recomputed with pymatgen from the local data/raw/mp-structures/structures.jsonl.gz: Al (0.5,0.5,0.5), Sn (0,0,0), V at x = 0.2634/0.7366; V-V 2.302 and 2.563 A."
+    },
+    {
+     "claim": "COD has no Al-Sn-V ternary structure",
+     "status": "confirmed",
+     "evidence": "Ran the COD query https://www.crystallography.net/cod/result?el1=V&el2=Al&el3=Sn&strictmin=3&strictmax=3&format=csv myself: zero rows."
+    },
+    {
+     "claim": "Uchida & Horiuchi, Teion Kogaku 6, 22 (1971), doi:10.2221/jcsj.6.22, measured Tc and lattice parameters of V3Al-V3Si/Ga/Ge/Sn/Sb pseudobinaries and extrapolated a(A15 V3Al) = 4.84(2) A",
+     "status": "confirmed",
+     "evidence": "Read the abstract through the OpenAlex API (W2314924028). Not mentioned by the reader: the abstract treats the V3Al end as bcc and says the Tc of A15 V3Al 'is not certainly determined'. The Tc(x) values for the Sn series are not in the abstract. J-STAGE was blocked by the proxy."
+    },
+    {
+     "claim": "Asada, Horiuchi & Uchida, JJAP 8, 958 (1969), doi:10.1143/jjap.8.958, reports Tc for V3Al-V3Sn",
+     "status": "unverifiable",
+     "evidence": "The OpenAlex record W2038109372 confirms the paper exists, with title 'Superconducting Transition Temperature in the Pseudo-Binaries V3Al-V3X'. It has no abstract, and IOP was blocked, so whether V3Sn is one of the X partners cannot be checked."
+    },
+    {
+     "claim": "Pendrys & Douglass, JLTP 23, 367 (1976), doi:10.1007/bf00116927: sputtered A15 V3Al has a maximum Tc of 11.7 K",
+     "status": "unverifiable",
+     "evidence": "I saw this only in a WebSearch summary of the Springer page. OpenAlex W2074002598 has no abstract, and link.springer.com and scilit.net do not resolve in this session."
+    },
+    {
+     "claim": "Ishida et al., JJAP Suppl. 26-3, 941 (1987): V-Al films reach Tc 13.0 K at 18.5 at% Al, and A15 V3Al is metastable",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.7567/jjaps.26s3.941 (opened): maximum Tc midpoint 13.0 K at 18.5 at% Al; gold suppresses the stable bcc phase and stabilises the metastable A15 phase."
+    },
+    {
+     "claim": "Fradin & Zamir, PRB 7, 4861 (1973): Tc of V3Ga1-xSnx falls from about 14 K to about 4 K",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.1103/physrevb.7.4861 (opened)."
+    },
+    {
+     "claim": "A15 V3Sn is COD 1541177, a = 4.958 A, from Roschel & Raub, Metall (Berlin)",
+     "status": "confirmed",
+     "evidence": "Fetched https://www.crystallography.net/cod/1541177.cif: Sn V3, space group 223, a = 4.958, journal 'Metall (Berlin)'."
+    },
+    {
+     "claim": "Stewart's review (arXiv:1505.06393) says A15 superconductor phase diagrams have no ordered magnetism, and V3Ga susceptibility rises 50% on cooling",
+     "status": "confirmed",
+     "evidence": "Read the full text via alphaXiv: 'there is in general no ordered magnetic behavior in the A15 compound superconductor phase diagrams'; chi of V3Ga 'increases by 50% upon cooling from 300 to 10 K'."
+    },
+    {
+     "claim": "Clogston 1964 (exchange-enhanced susceptibility) and Orlando & Beasley 1981 (spin fluctuations) in V-A15s",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstracts of doi:10.1103/physrev.136.a8 and doi:10.1103/physrevlett.46.1598 (opened)."
+    },
+    {
+     "claim": "MP's 2.49 muB per cell means the entry is 'not cleanly non-magnetic' and counts against the compound",
+     "status": "refuted",
+     "evidence": "The same local MP summary gives similar or larger moments for A15 compounds that are measured to be non-magnetic superconductors: V3Ga mp-aaaabhka 3.81 muB, V3Si mp-aaaadut 1.58, V3Ge mp-aaaaabuz 1.25, A15 AlV3 mp-aaaaacbj 3.85 (all ordering 'Unknown'). The moment is a generic GGA feature of V-A15s and does not separate this cell from known non-magnetic superconductors. The real physics (exchange-enhanced paramagnetism) is confirmed above."
+    },
+    {
+     "claim": "Alexandria e-ph: A15 Al2V6 agm003296191 lambda 0.65, omega_log 247 K, Tc_AD(0.10) 7.3 K; agm003260587 imaginary; both Sn2V6 imaginary; Ge2V6 agm003264143 Tc_AD 18.3 K",
+     "status": "confirmed",
+     "evidence": "Re-read the local data/processed/alexandria-eph-2025/table.csv.gz: lambda 0.6502, wlog 247.26 K, Tc 7.346 K; imag=True for agm003260587, agm003263361 and agm003263788; Ge2V6 lambda 1.0482, Tc 18.254 K."
+    },
+    {
+     "claim": "Harmonic non-spin-polarised DFPT overestimates V-A15 Tc by about 3x",
+     "status": "refuted",
+     "evidence": "The size of the overestimate depends on the compound, so a single factor of 3 does not hold. In the same local Alexandria table, A15 Si2V6 (agm003263789) gives Tc_AD 20.7 K against about 17 K measured, only 1.2x. Local JARVIS-EPC JVASP-14960 (V3Si) gives lambda 0.99 and Tc 17.6 K. V3Ge (about 3x) and V3Pt are overestimated: Bercx et al. arXiv:2503.10943, local parsed SI table, V3Pt lambda 1.00, Tc_AD 14.9 K against 3.0 K measured."
+    },
+    {
+     "claim": "No published DFT electron-phonon calculation of AlV6Sn or V3(Al,Sn)",
+     "status": "confirmed",
+     "evidence": "My own searches found none: OpenAlex REST, FastTrack, alphaXiv, WebSearch. The local Bercx-2025 tables, JARVIS-EPC (1058 entries) and Alexandria have no V-Al-Sn ternary. Published end-member calculations do exist (see 'missed')."
+    },
+    {
+     "claim": "Local SuperCon: V3Sn 4.46 K, V3Ga0.5Sn0.5 5.6 K, V3Al 12.5 K (NIMS, S-8750) / 16.9 K (Stanev); no V-Al-Sn row",
+     "status": "confirmed",
+     "evidence": "Grepped Supercon_data_by_2018_Stanev.csv and SuperCon_MTG.csv: Sn1V3 4.4625, V3Ga0.5Sn0.5 5.6, Al0.25V0.75 16.9 (Stanev) and 12.5 (S-8750); no Al-Sn-V row."
+    },
+    {
+     "claim": "Nakahira et al. (arXiv:2111.12391): V3(Al,Si,Ga,Ge,Sn) splits into at least five A15 phases; Sn-rich phases are larger and poorer in Si/Al; Tc 6.4 K",
+     "status": "confirmed",
+     "evidence": "Read the full text via alphaXiv: five A15 phases; 'With increasing lattice parameter, the occupancy of Si and Al decreased, and that of Sn increased'; Tc 6.4 K."
+    },
+    {
+     "claim": "Mueller 1969 (doi:10.1515/zna-1969-0716): A15 phases in V-Ga-Al, V-Si-Al, V-Ge-Al, V-Sb-Al, no Sn",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract (opened) lists only those four systems."
+    }
+   ],
+   "missed": "(1) The reader says no e-ph calculation exists. That holds for the ternary, but the end members have one: Klein, Boyer & Papaconstantopoulos, PRL 42, 530 (1979), doi:10.1103/physrevlett.42.530, give band-structure lambda and Tc for V3X with X = Al, Ga, Si, Ge, Sn. I opened the OpenAlex abstract; the numbers are not in it. The reader cites this paper only for V3Si. (2) MP's moment is not specific to this cell: A15 V3Ga, V3Si, V3Ge and V3Al all carry 1.2 to 3.9 muB per cell in the local MP summary. (3) The DFPT calibration is mixed (V3Si close; V3Ge and V3Pt 3-5x high), as detailed above. (4) More leads for the measured Tc(x), titles only, abstracts not available: Hatt, Page & Rivlin, J. Low Temp. Phys. 10 (1973), doi:10.1007/bf00654909, 'The structure and superconducting transitions of some pseudobinary beta-W alloys'; Hartsough & Hammond, Solid State Commun. 1971, doi:10.1016/0038-1098(71)90505-9 (first A15 V3Al, made by co-condensation); Pendrys & Douglass, Solid State Commun. 1976, doi:10.1016/0038-1098(76)91448-4, 'Superconductivity of V3Al'. (5) The Uchida abstract treats V3Al as bcc and leaves its A15 Tc undetermined, so the Al-rich half of the series may not be single-phase A15. Nobody has shown that V3Al0.5Sn0.5 forms as a single A15 phase. My own searches (OpenAlex, FastTrack, alphaXiv, WebSearch, the local SuperCon/SuperCon2/NIMS/Pogue tables) found no measured superconductivity or magnetism for an ordered or 50:50 V-Al-Sn A15 beyond what the reader lists. Consensus, Elicit, Wiley and Firecrawl were unavailable (quota, no API access, no credits). J-STAGE, IOP, Springer, ScienceDirect and scilit were blocked by the proxy.",
+   "verdict_after_check": "not a candidate",
+   "reason": "I keep the verdict, but for narrower reasons. The ordered Pm-3 cell is a hypothetical B-site ordering. The disordered V3Al-V3Sn A15 pseudobinary series was already made and measured for Tc (Uchida & Horiuchi 1971; Asada et al. 1969), and every end member or neighbour is a known superconductor of about 4-13 K. A calculation would not find a new superconductor. It would only produce a number for an artificial ordering, and that ordering has a strong V-chain dimerisation (2.30/2.56 A) that the real alloy does not have. Two of the reader's supporting arguments should be dropped or softened. MP's moment is a generic GGA artifact that V3Si and V3Ga share. The '3x overestimate' holds for V3Ge, not for V3Si. The cell could serve as a benchmark only after the Tc near x = 0.5 has been extracted from the 1969-1973 papers."
+  },
+  {
+   "formula": "V6GaGe",
+   "claims_checked": [
+    {
+     "claim": "MP mp-aaacrfma is theoretical, Pm-3, a = 4.750 A, E_hull 1.4 meV/atom, total magnetization 2.56 muB/cell, ordering 'Unknown', is_magnetic False",
+     "status": "confirmed",
+     "evidence": "Re-read the local mp-wide-summary.csv.gz row: theoretical=True, no ICSD, Pm-3, volume 107.187 A^3 (a = 4.750 A), E_hull 0.0014 eV/atom, 2.5621 muB, Unknown, is_magnetic False."
+    },
+    {
+     "claim": "Ge at (0,0,0), Ga at (1/2,1/2,1/2), V-V 2.358/2.392 A",
+     "status": "confirmed",
+     "evidence": "Recomputed from the local structures.jsonl.gz with pymatgen: V-V 2.358 and 2.392 A."
+    },
+    {
+     "claim": "COD has no V-Ga-Ge ternary; V3Ge COD 1539048 a = 4.768 A",
+     "status": "confirmed",
+     "evidence": "The COD query ...el1=V&el2=Ga&el3=Ge&strictmin=3&strictmax=3&format=csv returned zero rows; fetched https://www.crystallography.net/cod/1539048.cif: Ge V3, a = 4.768."
+    },
+    {
+     "claim": "Local SuperCon: V3Ga0.8Ge0.2 13.6 K (S-1369) and V3Ga0.957Ge0.043 13.1 K (S-13087); no x = 0.5 row",
+     "status": "confirmed",
+     "evidence": "Grepped Supercon_data_by_2018_Stanev.csv and SuperCon_MTG.csv: S-1369 Ga0.8Ge0.2V3 13.6; S-13087 V3Ga0.957Ge0.043 13.1; no V-Ga-Ge row near 50:50."
+    },
+    {
+     "claim": "V3Ga Tc 13.9-15 K and V3Ge 6.1 K, with no ordered magnetism (Stewart 2015)",
+     "status": "confirmed",
+     "evidence": "Stewart full text via alphaXiv (arXiv:1505.06393): 'V3Ga (Tc=13.9 K) and V3Ge (Tc=6.1 K)', 'Tc 15 K' in the susceptibility passage, and the no-ordered-magnetism statement."
+    },
+    {
+     "claim": "Nakahira et al. measured V3Ge Tc = 6.6 K",
+     "status": "confirmed",
+     "evidence": "Full text via alphaXiv (arXiv:2111.12391): susceptibility onset 6.6 K, resistive onset 6.3 K."
+    },
+    {
+     "claim": "Li et al. 2026 (arXiv:2602.24028) table: V3Ge Tc 6-6.3 K, lambda 0.61",
+     "status": "confirmed",
+     "evidence": "Read the full text via alphaXiv. Table 1: V3Ge Tc '6 ~ 6.3', lambda_ep 0.61. That lambda is a McMillan estimate from the measured Tc and Theta_D."
+    },
+    {
+     "claim": "Alexandria: A15 V3Ge (agm003264143) lambda 1.048, omega_log 229 K, Tc_AD 18.3 K; A15 V3Ga (agm003263747) imaginary; 4-atom GaV3 (agm001828426) lambda 0.51, Tc_AD 2.9 K",
+     "status": "confirmed",
+     "evidence": "Local table.csv.gz: 1.0482 / 228.93 K / 18.254 K; agm003263747 imag=True; agm001828426 0.5145 / 2.887 K."
+    },
+    {
+     "claim": "Otto, Z. Phys. 218, 52 (1969), doi:10.1007/bf01392578, studied mixed V-based A15 systems that probably include V3Ga-V3Ge",
+     "status": "unverifiable",
+     "evidence": "The OpenAlex record W4253854859 confirms the title 'Zur Supraleitung einiger Mischsysteme von Verbindungen mit A15-Struktur auf Vanadiumbasis'. No abstract; Springer is blocked. The systems covered are not known."
+    },
+    {
+     "claim": "Klein, Boyer & Papaconstantopoulos (PRL 42, 530 (1979)) give lambda = 1.18 for V3Si",
+     "status": "unverifiable",
+     "evidence": "The OpenAlex abstract of doi:10.1103/physrevlett.42.530 (opened) confirms lambda and Tc calculations for V3X and Nb3X with X = Al, Ga, Si, Ge, Sn. The value 1.18 is not in the abstract."
+    },
+    {
+     "claim": "Delaire et al. 2008: adiabatic electron-phonon effects in V3Si/V3Ge phonons",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstract of doi:10.1103/physrevlett.101.105504 (opened)."
+    },
+    {
+     "claim": "A D03 (non-A15) V3Ga polymorph is antiferromagnetic (arXiv:2005.14348)",
+     "status": "unverifiable",
+     "evidence": "I did not open it, and it is not load-bearing: it concerns a different polymorph."
+    },
+    {
+     "claim": "MP's 2.56 muB per cell makes the 'non-magnetic' label not robust and counts against the compound",
+     "status": "refuted",
+     "evidence": "Local MP summary: experimentally non-magnetic A15 V3Ga (mp-aaaabhka) carries 3.81 muB and V3Ge (mp-aaaaabuz) 1.25 muB. The moment does not separate this cell from the measured paramagnetic parents. A15 V3Ga is in Bercx et al.'s Table A (experimental structures) but not in their Table B (non-magnetic metals), which fits the same spurious GGA moment; their tables do not state why it was dropped."
+    }
+   ],
+   "missed": "(1) The overestimate is in lambda as well as in Tc: Alexandria DFPT gives lambda 1.05 for V3Ge, against an experimental McMillan lambda of 0.61 (Li et al. 2026, Table 1, opened). JARVIS-EPC (local) flags V3Ge as unstable (JVASP-91617), and Bercx et al. put V3Ge into their EPW stage (Table D) but list no final value. (2) Klein et al. 1979 (doi:10.1103/physrevlett.42.530, abstract opened) is a published electron-phonon calculation of both end members, V3Ga and V3Ge. (3) A further Tc(x) lead, title only: Hatt, Page & Rivlin, J. Low Temp. Phys. 10 (1973), doi:10.1007/bf00654909, pseudobinary beta-W alloys. Li et al. 2026 cite it as JLTP 10, 285-298. (4) The MP moment artifact is described above. My searches (OpenAlex REST, FastTrack, alphaXiv, WebSearch, local SuperCon/SuperCon2/NIMS tables) found no measured Tc for V3Ga0.5Ge0.5, no magnetic order anywhere in the V3(Ga,Ge) A15 series, and no calculation of the ordered cell. Consensus, Elicit, Wiley and Firecrawl were unavailable, and Springer and IOP were blocked.",
+   "verdict_after_check": "not a candidate",
+   "reason": "I agree with the reader. V3(Ga,Ge) is a measured superconducting A15 family: V3Ga at about 14-15 K, V3Ge at about 6 K, and Ga-rich members at 13.1-13.6 K. The Pm-3 cell is only a hypothetical B-site ordering of it, so a calculation would at best reproduce a family value of about 8-12 K, not find a new superconductor. Supporting points: the same method overestimates lambda for V3Ge (1.05 against 0.61 from experiment), and the A15 V3Ga parent is dynamically unstable in Alexandria. The MP-moment argument should be dropped, because the paramagnetic parents carry the same artifact."
+  },
+  {
+   "formula": "Li2Ta3N5",
+   "claims_checked": [
+    {
+     "claim": "Synthesised by Brokamp & Jacobs, J. Alloys Compd. 176, 47 (1991), doi:10.1016/0925-8388(91)90009-k",
+     "status": "confirmed",
+     "evidence": "OpenAlex/FastTrack record W1973356074 (opened): 'Synthese und Kristallstruktur eines gemischtvalenten Lithium-Tantalnitrids Li2Ta3N5', Brokamp & Jacobs, 1991. The MP entry is experimental (theoretical=False, icsd-40568) in the local summary."
+    },
+    {
+     "claim": "Reported cell C2/m, Z = 4, a = 9.812, b = 4.201, c = 9.640 A, beta = 90.93 deg, ordered NaCl type with a Ti3O5-like Ta-N part, and it matches MP",
+     "status": "confirmed",
+     "evidence": "I saw the abstract quoted verbatim only in WebSearch results (zhenzhi mirror); the page itself and ScienceDirect would not resolve. Independent check: I standardised MP mp-aaaabqfb with pymatgen and got C2/m, a = 9.821, b = 4.202, c = 9.640 A, beta = 91.02 deg, Li8Ta12N20 (Z = 4), within 0.1% of the quoted cell. MP derives from ICSD 40568."
+    },
+    {
+     "claim": "Li2Ta3N5 is diamagnetic (no local moments)",
+     "status": "unverifiable",
+     "evidence": "This appears only in WebSearch summaries of the abstract, the same in two separate searches. I could not open the abstract page, ScienceDirect or the ChemInform record (doi:10.1002/chin.199202004), and Wiley Scholar Gateway was out of quota. The temperature range is unknown."
+    },
+    {
+     "claim": "Ta-Ta distances: 2.90/2.96 A measured, 2.92/2.99 A in MP",
+     "status": "confirmed",
+     "evidence": "MP part recomputed from the local structure: 2.922, 2.993 A (then 3.01-3.10 A). The measured values come only from the search-result quote of the abstract."
+    },
+    {
+     "claim": "The Ta-Ta pairs (2.90-2.96 A) are barely shorter than in Ta metal (2.86 A)",
+     "status": "refuted",
+     "evidence": "They are longer, not shorter: bcc Ta COD 1541266 (https://www.crystallography.net/cod/result?el1=Ta&strictmin=1&strictmax=1) has a = 3.30256 A, so the nearest-neighbour distance is 2.860 A. That makes the Ta 'pairs' weaker than the reader implies and the beta-Ti3O5-type pairing analogy weaker still."
+    },
+    {
+     "claim": "beta-Ti3O5, the analogue, is a semiconductor with a bipolaron from sigma-type d_xy bonding",
+     "status": "confirmed",
+     "evidence": "OpenAlex abstracts (opened): doi:10.1103/physrevb.90.014303 ('photoinduced semiconductor-to-metal transition (beta phase to lambda phase)') and doi:10.1103/physrevb.95.085133 (bipolaron from sigma-type d_xy bonding in beta-Ti3O5, 'previously predicted by ab initio calculations')."
+    },
+    {
+     "claim": "MP: metal, band gap 0, non-magnetic, magnetization 1e-7 muB, E_hull 0.021 eV/atom",
+     "status": "confirmed",
+     "evidence": "Local mp-wide-summary.csv.gz row mp-aaaabqfb."
+    },
+    {
+     "claim": "No low-temperature (resistivity, susceptibility or superconductivity) measurement exists",
+     "status": "confirmed",
+     "evidence": "Searched and not found, by me independently: OpenAlex full-text search 'Li2Ta3N5' (7 records: MP dataset, the 1991 paper, ChemInform, the 1992 follow-up, two reviews/theses); all 34 works OpenAlex lists as citing W1973356074 (titles only; 4 mention 'superconduct' in their full text, all reviews or theses about synthesis); FastTrack (2 records); SciSpace; alphaXiv; WebSearch (standard and extended). Consensus, Elicit, Wiley and Firecrawl were unavailable."
+    },
+    {
+     "claim": "No published electron-phonon calculation; the local Alexandria release has no Li2Ta3N5; neighbour LiTa2N3 agm005652691 lambda 0.857, omega_log 279 K, Tc_AD 15.8 K",
+     "status": "confirmed",
+     "evidence": "Local Alexandria table: the Li-Ta-N entries are agm005674746, agm045029410, agm005493130, agm005652691 (0.8565, 278.6 K, 15.82 K) and agm063660551 (imaginary), with no Li2Ta3N5. I also checked the local Bercx et al. 2025 tables (arXiv:2503.10943): Li2Ta3N5 is absent even from Table A. JARVIS-EPC has no Li-Ta-N entry. Literature searches found no calculation."
+    },
+    {
+     "claim": "The 1992 follow-up (doi:10.1016/0925-8388(92)90756-y) reports rock-salt Li1.8Ta2.2N4 (COD 1524102); COD has no Li2Ta3N5 entry",
+     "status": "confirmed",
+     "evidence": "Ran the COD Li-Ta-N query (format=csv) myself: only 1524102 (Li1.8Ta2.2N4, Fm-3m, a = 4.3073) and 1535987 (Li4TaN3). The OpenAlex record of the 1992 paper was opened."
+    }
+   ],
+   "missed": "(1) A metallic analogue, opened: Clarke & DiSalvo, J. Solid State Chem. 1997, doi:10.1006/jssc.1997.7481. This paper cites the 1991 Li2Ta3N5 paper. Na-inserted Ta3N5, with mixed-valent Ta, is 'a metallic conductor': small, weakly temperature-dependent susceptibility (6.5e-4 emu/mol at 300 K) and moderate pellet conductivity. Na2Ta3N5, the same 2:3:5 stoichiometry, forms as a poorly crystalline disordered rock salt. (2) A cautionary analogue, opened: Niewa et al., Inorg. Chem. 2004, doi:10.1021/ic040027+. ScTaN2, with covalent Ta-Ta bonding, is 'a diamagnetic small-gap semiconductor or a semimetal' by magnetisation and resistivity. Diamagnetism plus Ta-Ta bonding can therefore go with a near-gapped state. (3) The Materiae topological database (cmpdc.iphy.ac.cn) lists Li2Ta3N5 among non-SOC 'high-symmetry-line semimetals'. I saw this only in a WebSearch result; the host was blocked. It is a second DFT result with no gap, but it hints at a low N(E_F). (4) A WebSearch summary of the 1992 Brokamp & Jacobs paper describes Li2-xTa2+xN4 (x about 0.4) as a high-temperature disordered form of Li2Ta3N5, so real samples may carry Li/Ta antisite disorder. (5) A reasoning point, not literature: DFT reproduces the beta-Ti3O5 bipolaron gap (PRB 95, 085133 says ab initio calculations predicted it), yet MP's DFT gives no gap for Li2Ta3N5, and its Ta-Ta distances are longer than in Ta metal. Both argue against a beta-Ti3O5-type pair gap here. A net diamagnetism only bounds the Pauli term below the core diamagnetism; it cannot tell a low-N(E_F) metal from a semiconductor. I found no measured superconductivity or null result.",
+   "verdict_after_check": "candidate",
+   "reason": "I upgrade the reader's 'unclear' to a conditional candidate. The compound has been made (ICSD 40568), the structure matches MP to 0.1%, and it is reported diamagnetic, with no 3d/4f moments, no Mott or heavy-fermion physics, no low-temperature measurement and no published e-ph calculation. The reader's only objection is an analogy to beta-Ti3O5, and it is weaker than stated. The Ta-Ta distances are longer than in Ta metal, not shorter. DFT, which does reproduce the beta-Ti3O5 pair gap, finds no gap here. The closest chemical analogue, Na_xTa3N5, is metallic. Metallicity is still unmeasured, ScTaN2 shows Ta-Ta-bonded nitrides can be near-gapped, and Materiae's semimetal tag suggests a low N(E_F). So: run a cheap PBEsol/HSE DOS check before the DFPT run, and expect the network's 10-19 K to be optimistic. No label lead."
+  }
+ ]
+}

@@ -64,6 +64,12 @@ def main() -> int:
                 and float(e["lambda"]) <= 5 and float(e["wlog_k"]) >= 100]
         if good:
             return float(good[0]["tc_allen_dynes_mu010"]), "calculated"
+        # Corrected 2026-11-28 after the literature check: a stable entry whose lambda is too small for the
+        # Allen-Dynes formula to give a Tc (447 entries, all lambda <= 0.11) is a calculated Tc of 0 K, not a flag.
+        weak = [e for e in entries if e["imag"] == "False" and e["lambda"] and not e["tc_allen_dynes_mu010"]
+                and float(e["lambda"]) <= 0.2]
+        if weak:
+            return 0.0, f"calculated, lambda {float(weak[0]['lambda']):.3f}, no Tc"
         if entries:
             return None, "imaginary mode" if all(e["imag"] == "True" for e in entries) else "flagged"
         return None, ""

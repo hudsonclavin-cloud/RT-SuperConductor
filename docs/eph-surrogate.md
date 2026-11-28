@@ -297,3 +297,31 @@ in the same perovskite-hydride family as H3AlK (87.6 K).
    for what is already known, comes before any of them is proposed.
 3. The Alexandria high-Tc entries are the next thing to compare with a
    Hazel run, once the benchmark has run on Hazel.
+
+### Correction and a gap, 2026-11-28 (after the literature reading)
+
+Found by `docs/eph-candidate-reading.md`.
+- **ScTaN2 was mislabelled above.** The queue table calls its Alexandria
+  entry "flagged unreliable". It is not.
+  - Alexandria has two dynamically stable ScTaN2 entries with λ = 0.05 and
+    0.07, too small for the Allen–Dynes formula to give a Tc: a calculated
+    Tc of about 0 K.
+  - A published DFPT run agrees (Li et al., PRB 2026, Tc 0.0 K).
+  - Experiment finds a semiconductor or semimetal.
+  - So the network's 12.8 K for ScTaN2 is simply wrong.
+  - `scripts/eph_read.py` now reads such entries as 0 K. No count in the
+    funnel changes.
+  - The transfer check becomes 587 compositions: Spearman 0.835, error
+    0.86 K against 1.70 K for the median, AUC 0.954.
+- **The training rows had a hole at the weakest coupling.**
+  - 447 dynamically stable entries (λ ≤ 0.11) have no Allen–Dynes Tc, and
+    `cmd_export` dropped them. The network never saw a Tc = 0 metal or
+    semimetal, and the test rows left them out too.
+  - [Speculative] The effect on the reported AUC is small (1.7% of stable
+    entries), but it is not measured.
+  - Either a next run includes them at Tc = 0, or the saved networks are
+    scored on them as a reported-only check.
+- **Of the 13 compounds read, 2 survive as conditional candidates**
+  (La3Cr2N6, Li2Ta3N5). The network's errors sit where its training could
+  not reach: magnetism, insulators that Materials Project calls metals, weak
+  coupling, and hypothetical orderings.
