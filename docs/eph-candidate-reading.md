@@ -164,3 +164,77 @@ then `dos.x`.
   threads shared 4 cores. Each self-consistent cycle took about 13 minutes.
 - The queue now sets one thread per rank. Settings, rules and predictions are
   unchanged.
+
+## Gate result: Li2Ta3N5 passes, 2026-11-29
+
+**Main idea:** in plain PBE, Li2Ta3N5 is clearly a metal. It passes the
+rule fixed above, so it goes on to packaging. Whether the real material is a
+metal has not been tested by experiment. That is the main risk to record
+beside the pass.
+
+| Measure (per formula unit, both spins) | Result | Rule |
+| --- | --- | --- |
+| Density of states at the Fermi level | 1.64 states/eV | Pass at 0.5 or more |
+| Lowest value within ±50 meV | 1.55 states/eV | A gap fails |
+| Lowest value within ±0.5 eV | 1.40 states/eV | (not in the rule) |
+
+- **Run:** self-consistent run on 8×8×3 points, converged to 2×10⁻¹⁰ Ry
+  across three windows. Then a 12×12×5 tetrahedron run (199 points), then
+  `dos.x`. The numbers are in `docs/gate-checks.json`.
+- **Reading per spin:** the rule does not say whether the density of states
+  counts both spins. Per spin the value is 0.82, which still passes.
+- **Prediction:** 60% that it passes. It passed.
+
+**Three independent checks before recording:** numerics, setup fidelity, and
+physics with literature. Each was asked to refute the pass. None could.
+- [Certain] Every number reproduces:
+  - the cell holds 2 formula units and 140 electrons;
+  - the integrated density of states reaches 140 at the Fermi level, so the
+    `dos.x` curve already counts both spins;
+  - the Fermi energies agree (15.198 eV, and 15.214 eV in the smeared
+    self-consistent run).
+- [Certain] From the eigenvalues, five bands cross the Fermi level and
+  there is no gap within ±0.5 eV. The nearest gap is the N 2p to Ta 5d gap,
+  1.6–1.8 eV below the Fermi level. 90 bands reach 4.6 eV above it.
+- [Certain] What ran matches the plan and both amendments:
+  - the structure is mp-aaaabqfb to every digit;
+  - the restarts joined up correctly.
+- [Likely] A rough estimate from the raw eigenvalues gives 1.8–2.0, about
+  15% above the tetrahedron value. Only one mesh was run, but the margin over
+  0.5 is more than three times.
+- [Likely] An independent DFT catalogue agrees that Li2Ta3N5 has more than
+  0.5 states/eV per cell at the Fermi level: Zhang et al., Nature 566, 475
+  (2019), arXiv:1807.08756, Table III, space group 12, opened.
+
+**Caveats for the real material:** these do not overturn the PBE rule, but
+they go with the pass.
+1. [Likely] Ta–Ta pairing could open a small gap that PBE misses.
+   - Brokamp and Jacobs 1991 (10.1016/0925-8388(91)90009-K; abstract read,
+     full text paywalled) report Ta–Ta distances of 2.90 and 2.96 Å and
+     diamagnetism. They say the Ta–N framework resembles room-temperature
+     Ti3O5.
+   - β-Ti3O5 has the same d-electron count and is a semiconductor.
+   - The electron count exactly fills one Ta–Ta bonding orbital per formula
+     unit.
+   - [Speculative] The reader put a true metal or semimetal at about 50–60%.
+2. [Likely] The reported diamagnetism does not tell metal from
+   semiconductor here. The core diamagnetism is larger than the PBE Pauli
+   term. [Certain] No transport, optical or colour data were found.
+3. [Likely] Disorder is possible. A cation-disordered rock-salt phase,
+   Li2−xTa2+xN4, exists as its high-temperature form (Brokamp and Jacobs
+   1992, 10.1016/0925-8388(92)90756-Y). The calculated cell is fully
+   ordered.
+4. The input Ta–Ta pairs are 0.02–0.03 Å longer than the measured ones.
+   There is no spin–orbit coupling. Neither can close a band overlap of
+   about 2 eV.
+
+**Next, by the rule:**
+- A package entry `li2ta3n5` in `scripts/prepare_phonon_candidate.py`.
+  It is the largest so far at 20 atoms, so it has a coarse q mesh of 2×2×1.
+- Its relaxation is queued here after the La3Cr2N6 orders and the two
+  high-pressure relaxations.
+- Whether the Hazel time is worth the dimer-gap risk is the owner's call.
+  - A measured resistivity or optical gap would settle the risk more
+    cheaply than any calculation.
+  - [Speculative] A relaxation that shortens the Ta–Ta pairs could also
+    show it.

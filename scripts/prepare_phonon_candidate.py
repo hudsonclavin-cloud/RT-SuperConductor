@@ -69,6 +69,10 @@ CANDIDATES = {
                "smoke_k": (6, 6, 6), "smoke_q": (2, 2, 2), "matdyn_k": (24, 24, 24), "ph_time": "24:00:00"},
     "kinh3": {"alexandria_id": "agm002490653", "formula": "KInH3", "k": (12, 12, 12), "q": (4, 4, 4),
               "smoke_k": (6, 6, 6), "smoke_q": (2, 2, 2), "matdyn_k": (24, 24, 24), "ph_time": "24:00:00"},
+    # Passed its metallicity gate (docs/eph-candidate-reading.md, "Gate checks"). 20 atoms, the largest package so
+    # far: k spacing about 0.16 per angstrom, and a coarse q mesh (2, 2, 1) to keep the phonons affordable.
+    "li2ta3n5": {"mp_id": "mp-aaaabqfb", "formula": "Li2Ta3N5", "k": (10, 10, 4), "q": (2, 2, 1),
+                 "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "48:00:00"},
 }
 
 # Starting structures that are not in the Materials Project snapshot: the Alexandria PBE database

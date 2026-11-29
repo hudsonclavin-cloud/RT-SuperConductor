@@ -920,3 +920,10 @@ stays private under `data/raw/hazel/` with the results (AGENTS.md).
   root), leaving empty outputs.
 - They are now queued, at 500 and 400 kbar, after the two gate checks in
   `docs/eph-candidate-reading.md` (`scripts/gate_checks.py`).
+
+**Gate result, 2026-11-29: Li2Ta3N5 passes its metallicity gate.**
+- Density of states at the Fermi level: 1.64 states/eV per formula unit in
+  PBE, against 0.5 needed. Details and caveats: `docs/eph-candidate-reading.md`.
+- Main caveat: Ta–Ta pairing could open a small gap in the real material.
+- The package relaxation is queued.
+- La3Cr2N6's gate is running.

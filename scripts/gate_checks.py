@@ -159,7 +159,8 @@ def cmd_build() -> None:
     mpi = f"{QE}/mpirun --allow-run-as-root --oversubscribe -np 4 {QE}/pw.x -nk 4"
     steps = [(f"{WORK}/li2ta3n5", "scf"), (f"{WORK}/li2ta3n5", "nscf"), (f"{WORK}/li2ta3n5", "dos"),
              (f"{WORK}/la3cr2n6", "nm"), (f"{WORK}/la3cr2n6", "fm"), (f"{WORK}/la3cr2n6", "afm_bilayer"),
-             (f"{WORK}/la3cr2n6", "afm_checker"), (f"{RELAX}/mg2rhh6", "relax"), (f"{RELAX}/srb3c3", "relax")]
+             (f"{WORK}/la3cr2n6", "afm_checker"), (f"{RELAX}/mg2rhh6", "relax"), (f"{RELAX}/srb3c3", "relax"),
+             (f"{RELAX}/li2ta3n5", "relax")]  # the package relaxation after its gate passed (2026-11-29)
     # One call of this script uses at most WINDOW seconds (the session's background jobs are stopped at 2 h): each
     # pw.x run gets max_seconds for what is left, stops cleanly when it runs out, and resumes with restart_mode on the
     # next call. Finished steps ('JOB DONE' without 'Maximum CPU time exceeded') are skipped.
@@ -196,6 +197,10 @@ def last(pattern: str, text: str):
     return found[-1] if found else None
 
 
+def num(text: str | None) -> float | None:
+    return float(text) if text else None                         # None, not NaN: the JSON stays valid
+
+
 def cmd_summarize() -> dict:
     out: dict = {"plan": "docs/eph-candidate-reading.md (Gate checks)", "la3cr2n6": {}, "li2ta3n5": {}}
     d = WORK / "la3cr2n6"
@@ -210,8 +215,8 @@ def cmd_summarize() -> dict:
         moments = [float(m) for m in re.findall(r"atom\s+\d+ \(R=[^)]*\)\s+charge=\s*[-\d.]+\s+magn=\s*(-?[\d.]+)", t)]
         out["la3cr2n6"][step] = {"done": "JOB DONE" in t, "atoms": nat,
                                  "energy_ry": float(energy) if energy else None,
-                                 "total_magnetization": float(last(r"total magnetization\s+=\s+(-?[\d.]+)", t) or "nan"),
-                                 "absolute_magnetization": float(last(r"absolute magnetization\s+=\s+(-?[\d.]+)", t) or "nan"),
+                                 "total_magnetization": num(last(r"total magnetization\s+=\s+(-?[\d.]+)", t)),
+                                 "absolute_magnetization": num(last(r"absolute magnetization\s+=\s+(-?[\d.]+)", t)),
                                  "largest_site_moment": max((abs(m) for m in moments[-nat:]), default=None) if nat else None}
         out["la3cr2n6"][step]["n_cr"] = n_cr
     nm = out["la3cr2n6"].get("nm", {})
@@ -230,6 +235,10 @@ def cmd_summarize() -> dict:
         out["li2ta3n5"] = {"fermi_ev": ef, "dos_at_ef_per_ev_per_fu": round(float(np.interp(ef, e, g)) / formula_units, 3),
                            "min_dos_within_50mev_per_fu": round(float(g[near].min()) / formula_units, 4),
                            "formula_units_in_cell": formula_units}
+        r = out["li2ta3n5"]                                          # the pre-registered rule; "gap" = DOS below 0.01
+        gap = r["min_dos_within_50mev_per_fu"] < 0.01
+        r["verdict"] = ("fail" if gap or r["dos_at_ef_per_ev_per_fu"] < 0.2 else
+                        "pass" if r["dos_at_ef_per_ev_per_fu"] >= 0.5 else "marginal: the owner decides")
     OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
     return out
