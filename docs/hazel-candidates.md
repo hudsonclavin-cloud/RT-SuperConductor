@@ -936,3 +936,15 @@ the queue.**
 - Li2Ta3N5 now leads the gated list. LiRuN, third, is non-magnetic in the
   Materials Project record but still needs its own spin-polarised check
   before packaging.
+
+**Room-temperature track, 2026-11-29: the two calibration packages are built.**
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `mg2rhh6` (500 kbar) | Fm-3m, 9 atoms; primitive a = 4.177 Å (conventional 5.907 Å), 51.5 Å³ | 6 BFGS steps; residual 499.8 kbar against the 500 target | built |
+| `srb3c3` (400 kbar) | Pm-3n, 14 atoms; a = 4.660 Å, 101.2 Å³ | 4 BFGS steps; residual 400.0 kbar | built |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: Mg2RhH6
+  k 8×8×8 and q 4×4×4; SrB3C3 k 8×8×8 and q 2×2×2.
+- As with the other room-temperature packages, no local pre-check or smoke
+  rehearsal has been run on these two yet.
