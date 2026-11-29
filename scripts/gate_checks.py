@@ -163,7 +163,8 @@ def cmd_build() -> None:
     # One call of this script uses at most WINDOW seconds (the session's background jobs are stopped at 2 h): each
     # pw.x run gets max_seconds for what is left, stops cleanly when it runs out, and resumes with restart_mode on the
     # next call. Finished steps ('JOB DONE' without 'Maximum CPU time exceeded') are skipped.
-    script = ["#!/bin/bash", "WINDOW=${WINDOW:-6600}; START=$(date +%s)",
+    script = ["#!/bin/bash", "export OMP_NUM_THREADS=1  # one thread per MPI rank: 4 ranks on 4 cores",
+              "WINDOW=${WINDOW:-6600}; START=$(date +%s)",
               f"for d in {WORK}/la3cr2n6 {WORK}/li2ta3n5; do ln -sfn ../pp $d/pp; done",
               "log() { echo \"$(date -u +%FT%TZ) $*\" >> " + str(WORK) + "/queue.log; }",
               "run() {  # folder step executable",

@@ -158,3 +158,9 @@ then `dos.x`.
     is still 20 above the 70 occupied.
   - Four k-point pools instead of two.
 - None of this changes a result. The rules and predictions above stand.
+
+**Second amendment before any result (2026-11-29).**
+- The first two windows ran 4 MPI ranks with 4 OpenMP threads each, so 16
+  threads shared 4 cores. Each self-consistent cycle took about 13 minutes.
+- The queue now sets one thread per rank. Settings, rules and predictions are
+  unchanged.
