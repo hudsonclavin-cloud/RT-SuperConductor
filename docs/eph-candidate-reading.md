@@ -238,3 +238,17 @@ they go with the pass.
     cheaply than any calculation.
   - [Speculative] A relaxation that shortens the Ta–Ta pairs could also
     show it.
+
+**Queue note, 2026-11-29, after the first La3Cr2N6 result.**
+- The session disk filled at 08:13 UTC, as the La3Cr2N6 ferromagnetic run
+  was saving its files. Its self-consistent result had already converged and
+  printed. It is kept as `fm.out.diskfull`, and a clean rerun is queued.
+- The cause was the wavefunction files of the Li2Ta3N5 run on 199 k-points.
+  The queue now:
+  - deletes wavefunctions after each finished step;
+  - stops on a failed step, instead of carrying on and logging that all
+    steps finished.
+- The three relaxations (Mg2RhH6, SrB3C3, Li2Ta3N5) now run before the
+  remaining La3Cr2N6 orders. Under the "any order" rule those orders cannot
+  change the verdict on their own. The rules are unchanged; the La3Cr2N6
+  verdict will be written up after an independent check.

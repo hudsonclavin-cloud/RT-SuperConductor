@@ -158,9 +158,11 @@ def cmd_build() -> None:
                               "    fildos = 'lt.dos'\n /\n")
     mpi = f"{QE}/mpirun --allow-run-as-root --oversubscribe -np 4 {QE}/pw.x -nk 4"
     steps = [(f"{WORK}/li2ta3n5", "scf"), (f"{WORK}/li2ta3n5", "nscf"), (f"{WORK}/li2ta3n5", "dos"),
-             (f"{WORK}/la3cr2n6", "nm"), (f"{WORK}/la3cr2n6", "fm"), (f"{WORK}/la3cr2n6", "afm_bilayer"),
-             (f"{WORK}/la3cr2n6", "afm_checker"), (f"{RELAX}/mg2rhh6", "relax"), (f"{RELAX}/srb3c3", "relax"),
-             (f"{RELAX}/li2ta3n5", "relax")]  # the package relaxation after its gate passed (2026-11-29)
+             (f"{WORK}/la3cr2n6", "nm"),
+             # After the first ferromagnetic result decided the La3Cr2N6 gate (2026-11-29), the relaxations go first.
+             (f"{RELAX}/mg2rhh6", "relax"), (f"{RELAX}/srb3c3", "relax"),
+             (f"{RELAX}/li2ta3n5", "relax"),  # the package relaxation after its gate passed (2026-11-29)
+             (f"{WORK}/la3cr2n6", "fm"), (f"{WORK}/la3cr2n6", "afm_bilayer"), (f"{WORK}/la3cr2n6", "afm_checker")]
     # One call of this script uses at most WINDOW seconds (the session's background jobs are stopped at 2 h): each
     # pw.x run gets max_seconds for what is left, stops cleanly when it runs out, and resumes with restart_mode on the
     # next call. Finished steps ('JOB DONE' without 'Maximum CPU time exceeded') are skipped.
@@ -181,7 +183,9 @@ def cmd_build() -> None:
               "  log \"$1/$2 start (max_seconds $left${restart:+, restart})\"",
               f"  {mpi} -in \"$2.run.in\" > \"$2.out\" 2>\"$2.err\"",
               "  if grep -q 'Maximum CPU time exceeded' \"$2.out\"; then log \"$1/$2 paused at the window\"; exit 3; fi",
-              "  log \"$1/$2 ended: $(grep -c 'JOB DONE' $2.out) JOB DONE\"",
+              "  if ! grep -q 'JOB DONE' \"$2.out\"; then log \"$1/$2 FAILED (no JOB DONE): queue stopped\"; exit 1; fi",
+              "  rm -f ./tmp/*.wfc* ./tmp/*.mix* ./tmp/*.save/wfc*  # wavefunctions are not needed afterwards; the disk is small",
+              "  log \"$1/$2 ended: JOB DONE\"",
               "}"]
     for folder, step in steps:
         script.append(f"run {folder} {step} {'dos' if step == 'dos' else 'pw'}")
