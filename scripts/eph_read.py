@@ -34,7 +34,10 @@ RUN = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/benchmarks/local-
 EPH = ROOT / "data/processed/alexandria-eph-2025/table.csv.gz"
 MP = ROOT / "data/candidates/mp-candidates.csv.gz"
 POOL = ROOT / "data/benchmarks/rung4/shortlist3-ranked.csv"
-OUT_JSON, OUT_CSV = ROOT / "docs/eph-surrogate.json", ROOT / "docs/eph-surrogate-candidates.csv"
+# The first reading (2026-11-28) stays in docs/eph-surrogate.json and docs/eph-surrogate-candidates.csv. This version,
+# with the corrected magnetic flag, writes dated files so the first record is kept.
+OUT_JSON = ROOT / "docs/eph-surrogate-2026-11-29.json"
+OUT_CSV = ROOT / "docs/eph-surrogate-candidates-2026-11-29.csv"
 MIN_ELEMENT_CELLS, SPREAD_QUANTILE = 20, 0.90
 QUEUE = ["LiGaIr", "SbTe2", "CsIr2P2", "NaMgPb2", "Nb2GeC", "ScTaN2", "V2GaN", "LiRuN", "TaNbRe2", "SrAl3Ag", "Re3Ir"]
 
@@ -130,7 +133,11 @@ def main() -> int:
             # so the network has never seen an insulator and its output for one is meaningless.
             if m["is_metal"] != "True":
                 flags.append("not metallic in Materials Project")
-            if m["is_magnetic"] == "True":
+            # Corrected 2026-11-29 after the La3Cr2N6 gate: is_magnetic is False for every row whose ordering is
+            # "Unknown", even with a calculated moment (La3Cr2N6: 2.69 muB per cell). A nonzero moment now counts too,
+            # with the threshold scripts/build_untested_pool.py already uses.
+            moment = m.get("total_magnetization_mub") or ""
+            if m["is_magnetic"] == "True" or (moment not in ("", "nan") and abs(float(moment)) > 1e-3):
                 flags.append("magnetic in Materials Project")
             a_tc, a_status = alexandria_value(comp)
             p = pool.get(str(mid), {})

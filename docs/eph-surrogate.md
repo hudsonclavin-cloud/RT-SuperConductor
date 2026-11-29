@@ -358,3 +358,42 @@ Found by `docs/eph-candidate-reading.md`.
 | Median predicted Tc of the 442 below 1 K | 70% |
 | Under 5% of them predicted at 10 K or more | 65% |
 | AUC with the 52 added falls by less than 0.01 | 70% |
+
+### Correction, 2026-11-29: the "magnetic in Materials Project" flag missed calculated moments
+
+**Main idea:** the flag read only Materials Project's `is_magnetic` field.
+That field is False for every row whose ordering is "Unknown", even when
+the calculation found a moment. La3(CrN3)2 has 2.69 μB per cell and was not
+flagged. Its gate check then found it ferromagnetic in PBE
+(`docs/eph-candidate-reading.md`).
+
+- **Change:** `scripts/eph_read.py` now also flags a total moment above
+  10⁻³ μB per cell. That is the threshold `scripts/build_untested_pool.py`
+  already uses.
+- **Files:** the corrected reading is in `docs/eph-surrogate-2026-11-29.json`
+  and `docs/eph-surrogate-candidates-2026-11-29.csv`. The first reading's
+  files are kept unchanged.
+- **Effect on the funnel table above**, which is kept as it was:
+
+| Funnel | Before | After |
+| --- | --- | --- |
+| Magnetic in Materials Project | 3,793 | 9,769 |
+| Flagged by any rule (overlapping) | 14,070 | 17,408 |
+| **New and unflagged** | 9,185 | 6,437 |
+| of those: predicted at least 10 K | 12 | **4** |
+| Highest new unflagged prediction | 19.0 K | 13.0 K |
+
+- **The 4 that remain at 10 K or more:** CeB4 (13.0 K), Li2Ta3N5 (12.0),
+  LaCeOs4 (10.7) and LiRuN (10.5).
+- **The 8 now flagged** carry Materials Project moments: La3(CrN3)2, NaVO2,
+  SrRhF6, Ce2CrN3, AlV6Sn, Cr2GeC, V6GaGe and Cr3IrN. The literature reading
+  had already set aside 7 of them, for magnetism or other reasons. The eighth,
+  La3(CrN3)2, failed its gate.
+- **Threshold sensitivity:** of the rows not marked `is_magnetic`, 6,544 have
+  a moment above 10⁻³ μB per cell, and 4,339 have one above 0.1. Some of
+  the smallest moments may be numerical noise. A flag is a warning, not an
+  exclusion.
+- **[Likely] Lesson:** a network trained only on non-magnetic calculations
+  ranks compounds with a high d density of states at the Fermi level near
+  the top. Those are the compounds most likely to be magnetic. The moment
+  flag should be checked before any reading or gate.

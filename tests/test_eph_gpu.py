@@ -44,12 +44,13 @@ def test_a_sleep_is_charged_as_one_usual_epoch():
 def test_recorded_reading_matches_the_run_it_reads():
     import json
     root = Path(__file__).resolve().parents[1]
-    reading = json.loads((root / "docs/eph-surrogate.json").read_text())
-    run = json.loads((root / reading["run"] / "result.json").read_text())["test"]
-    rule = reading["rule"]
-    assert rule["auc_tc_at_least_10k"] == run["auc_tc_at_least_10k"] and rule["tc_mae_k"] == run["tc_mae_k"]
-    assert rule["needs_at_most"] == round(0.7 * run["tc_mae_k_fit_median_baseline"], 3)
-    assert rule["ensemble_used"] == (run["auc_tc_at_least_10k"] >= 0.85 and run["tc_mae_k"] <= rule["needs_at_most"])
+    for name in ("docs/eph-surrogate.json", "docs/eph-surrogate-2026-11-29.json"):  # first and corrected readings
+        reading = json.loads((root / name).read_text())
+        run = json.loads((root / reading["run"] / "result.json").read_text())["test"]
+        rule = reading["rule"]
+        assert rule["auc_tc_at_least_10k"] == run["auc_tc_at_least_10k"] and rule["tc_mae_k"] == run["tc_mae_k"]
+        assert rule["needs_at_most"] == round(0.7 * run["tc_mae_k_fit_median_baseline"], 3)
+        assert rule["ensemble_used"] == (run["auc_tc_at_least_10k"] >= 0.85 and run["tc_mae_k"] <= rule["needs_at_most"])
 
 
 def test_glob_scaling_matches_the_training_graphs():
