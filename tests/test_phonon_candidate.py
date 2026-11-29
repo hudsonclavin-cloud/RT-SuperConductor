@@ -337,3 +337,119 @@ def test_the_tetragonal_namgpb2_keeps_its_symmetry_when_symmetrised():
     cell, sites = P.symmetrise(*P.initial_structure(P.CANDIDATES["namgpb2tet"]))
     structure = Structure(Lattice(cell), [s for s, _ in sites], [xyz for _, xyz in sites])
     assert SpacegroupAnalyzer(structure, symprec=1e-3).get_space_group_symbol() == "P4/mmm"
+
+
+# la2F: only the fit run may set it (docs/hazel-candidates.md, correction of 2026-11-29). pw.x writes
+# <prefix>.a2Fsave whenever la2F is set, so a coarse scf.in with it overwrites the fit mesh's file, and ph.x
+# then takes the coupling from the coarse mesh without any error.
+LA2F = "    la2F        = .true."
+PACKAGES = sorted(p for p in (ROOT / "data/benchmarks/candidates").iterdir() if (p / "chain.conf").is_file())
+
+
+def test_every_package_sets_la2f_in_the_fit_run_only():
+    assert len(PACKAGES) >= 14
+    for package in PACKAGES:
+        assert LA2F in (package / "run/scf_fit.in").read_text(encoding="utf-8"), package.name
+        assert "la2f" not in (package / "run/scf.in").read_text(encoding="utf-8").lower(), package.name
+
+
+def test_the_generator_sets_la2f_in_the_fit_run_only(tmp_path, monkeypatch):
+    pytest.importorskip("pymatgen")
+    relax = tmp_path / "relax.out"
+    relax.write_text(RELAX, encoding="utf-8")
+    monkeypatch.setattr(P, "OUT", tmp_path / "out")
+    P.cmd_package("re3ir", relax)
+    run = tmp_path / "out/re3ir/run"
+    assert LA2F in (run / "scf_fit.in").read_text(encoding="utf-8")
+    assert "la2F" not in (run / "scf.in").read_text(encoding="utf-8")
+
+
+def test_the_generator_writes_larger_time_limits_only_where_set(tmp_path, monkeypatch):
+    pytest.importorskip("pymatgen")
+    relax = tmp_path / "relax.out"
+    relax.write_text(RELAX, encoding="utf-8")
+    monkeypatch.setattr(P, "OUT", tmp_path / "out")
+    monkeypatch.setitem(P.CANDIDATES, "re3ir", {**P.CANDIDATES["re3ir"], "fit_time": "06:00:00"})
+    P.cmd_package("re3ir", relax)
+    conf = (tmp_path / "out/re3ir/chain.conf").read_text(encoding="utf-8")
+    assert "FIT_TIME=06:00:00" in conf and "SMOKE_PH_TIME" not in conf and "SCF_TIME" not in conf
+
+
+def _chain(tmp_path, package, mode="full", **extra):
+    import subprocess
+
+    env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home"), "DRY_RUN": "1", "CHAIN_MODE": mode, **extra}
+    return subprocess.run([str(ROOT / "scripts/hpc/submit_phonon_chain.sh"), str(package), str(tmp_path / "run"),
+                           "compute", "normal", "16"], env=env, capture_output=True, text=True)
+
+
+def test_the_chain_refuses_a_package_whose_coarse_scf_sets_la2f(tmp_path):
+    import shutil
+
+    package = tmp_path / "pkg"
+    shutil.copytree(ROOT / "data/benchmarks/candidates/sbte2", package)
+    scf = package / "run/scf.in"
+    scf.write_text(scf.read_text(encoding="utf-8").replace("    degauss", "    la2F = .TRUE.\n    degauss"), encoding="utf-8")
+    for mode in ("full", "smoke"):
+        refused = _chain(tmp_path, package, mode)
+        assert refused.returncode == 7 and "scf.in sets la2F" in refused.stderr
+    fit = package / "run/scf_fit.in"
+    scf.write_text((ROOT / "data/benchmarks/candidates/sbte2/run/scf.in").read_text(encoding="utf-8"), encoding="utf-8")
+    fit.write_text(fit.read_text(encoding="utf-8").replace(LA2F + "\n", ""), encoding="utf-8")
+    refused = _chain(tmp_path, package)
+    assert refused.returncode == 7 and "scf_fit.in must set la2F" in refused.stderr
+
+
+def test_the_chain_reads_larger_time_limits_from_chain_conf(tmp_path):
+    full = _chain(tmp_path, ROOT / "data/benchmarks/candidates/li2ta3n5")
+    assert full.returncode == 0
+    assert "rtsc-li2ta3n5-scf-fit --time=06:00:00" in full.stderr.replace("--partition=compute --qos=normal --nodes=1 --ntasks=16 ", "")
+    assert "--time=96:00:00" in full.stderr and "--time=01:00:00" in full.stderr
+    smoke = _chain(tmp_path, ROOT / "data/benchmarks/candidates/li2ta3n5", "smoke")
+    assert smoke.returncode == 0 and "--time=08:00:00" in smoke.stderr
+    assert "--time=12:00:00" in _chain(tmp_path, ROOT / "data/benchmarks/candidates/li2ta3n5", PH_TIME="12:00:00").stderr
+    plain = _chain(tmp_path, ROOT / "data/benchmarks/candidates/sbte2")
+    default_ph = [line.split("=")[1] for line in (ROOT / "data/benchmarks/candidates/sbte2/chain.conf").read_text().splitlines()
+                  if line.startswith("FULL_PH_TIME=")][0]
+    assert plain.returncode == 0 and plain.stderr.count("--time=01:50:00") == 1 and f"--time={default_ph}" in plain.stderr
+    assert _chain(tmp_path, ROOT / "data/benchmarks/candidates/sbte2", "smoke").stderr.count("--time=01:50:00") == 2
+
+
+def _a2fsave(nbnd, nks, mesh, wrap=4, repeat=False):
+    values = [f"{0.1 * i:.6f}" for i in range(nbnd * nks)] + ["0.0"] * (3 * nks) + [f"{2.0 / nks:.6f}"] * nks
+    if repeat:                                   # Intel Fortran writes repeated values as a count, e.g. 3*0.0
+        values = values[:nbnd * nks] + [f"{3 * nks}*0.0"] + values[nbnd * nks + 3 * nks:]
+    lines = [f"{nbnd:12d}{nks:12d}"] + [" ".join(values[i:i + wrap]) for i in range(0, len(values), wrap)]
+    return "\n".join(lines + ["".join(f"{m:12d}" for m in mesh), "  8", "  1 0 0 0 1 0 0 0 1"]) + "\n"
+
+
+@pytest.mark.parametrize("wrap, repeat", [(10**6, False), (4, False), (3, True)])
+def test_the_a2fsave_mesh_is_read_however_the_lines_wrap(tmp_path, wrap, repeat):
+    path = tmp_path / "x.a2Fsave"
+    path.write_text(_a2fsave(5, 7, (6, 6, 4), wrap, repeat), encoding="utf-8")
+    assert R.a2fsave_mesh(path) == [6, 6, 4]
+    assert R.a2fsave_mesh(tmp_path / "missing") is None
+
+
+def _full_run(tmp_path, saved_mesh):
+    run = tmp_path / "run"
+    (run / "tmp").mkdir(parents=True)
+    (tmp_path / "package.json").write_text('{"name": "x", "formula": "X"}', encoding="utf-8")
+    (tmp_path / "CHAIN_MODE.txt").write_text("mode=full\n", encoding="utf-8")
+    (run / "x.dyn0").write_text("", encoding="utf-8")
+    (run / "x.dyn1").write_text("     freq (    1) =       3.00 [THz] =     100.07 [cm-1]\n", encoding="utf-8")
+    (run / "lambda").write_text(LAMBDA_FILE, encoding="utf-8")
+    (run / "scf_fit.in").write_text("K_POINTS automatic\n 12 12 8 0 0 0\n", encoding="utf-8")
+    (run / "tmp/x.a2Fsave").write_text(_a2fsave(5, 7, saved_mesh), encoding="utf-8")
+    return R.report(run)
+
+
+def test_a_report_whose_coupling_used_the_coarse_mesh_is_marked_invalid(tmp_path):
+    out = _full_run(tmp_path, (6, 6, 4))
+    assert out["coupling_fit_mesh"] == {"a2fsave_mesh": [6, 6, 4], "scf_fit_mesh": [12, 12, 8], "matches": False}
+    assert out["verdict"].startswith("invalid coupling")
+
+
+def test_a_report_whose_coupling_used_the_fit_mesh_keeps_its_verdict(tmp_path):
+    out = _full_run(tmp_path, (12, 12, 8))
+    assert out["coupling_fit_mesh"]["matches"] is True and out["verdict"].startswith("passes")

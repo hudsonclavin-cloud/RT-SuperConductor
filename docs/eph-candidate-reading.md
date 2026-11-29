@@ -354,3 +354,66 @@ was weak, though, and it does not answer the dimer-gap question above.
   an imaginary mode, at a q-point that the run samples.
 - Independent checks of the package, and a new search for measured data
   on Li2Ta3N5, are running. Their results will be added below.
+
+## Correction to the Ta–Ta section above, and the literature search, 2026-11-29
+
+An independent check of the relaxation refuted two sentences in the section
+above. They are corrected here and left in place.
+
+**Corrections [Certain, from the relaxation outputs].**
+- "The shortest pair grew with it" is wrong.
+  - The shortest pair grew 1.16%. The lattice grew 0.32% in length, the
+    cube root of the 0.95% volume growth.
+  - Only the second pair (2.993 to 3.004 Å) and the Ta–N bonds simply
+    followed the cell.
+  - Two longer Ta–Ta contacts got slightly shorter.
+  - So PBE evened out the Ta network.
+- "This test could only ever come out negative here" was overstated. It
+  also contradicts the next bullet.
+  - A pairing that keeps the C2/m symmetry could have shown up as shorter
+    pairs. It did not.
+  - Only a pairing that breaks the symmetry was out of reach.
+  - BFGS also cannot reach a more strongly paired C2/m state that sits
+    behind an energy barrier.
+- "No sign of pairing" was the wrong reading.
+  - The C2/m structure keeps a distinct pair: 2.956 Å against 3.004 Å for
+    the next contact.
+  - PBE lengthens it to 1.5–1.9% above the measured 2.90 and 2.96 Å.
+  - [Likely] That fits the risk being tested, that PBE under-describes the
+    pairing, rather than evidence against it. It is a PBE test of a
+    suspected PBE failure.
+
+**Literature search [Certain about what was searched; three search modes and
+an adjudicator, 22 unique works resolved by DOI].**
+- **No measurement exists** in anything reachable on whether Li2Ta3N5 is
+  a metal or a semiconductor. There is no resistivity, optical gap,
+  Seebeck, specific heat or Knight shift, and no superconductivity test.
+- **One new fact:** the Niewa and Jacobs review (Chem. Rev. 96, 2053,
+  1996, 10.1021/cr9405157) calls it "reduced, black" with Ta–Ta metal–metal
+  bonds.
+  - [Certain] The quote came through a full-text extraction tool, twice. It
+    was not read on the publisher's page.
+  - [Likely] Black fits a small-gap paired semiconductor as well as a metal.
+- **Computed only:**
+  - Alexandria PBE and PBEsol (agm003224064): zero gap, non-magnetic,
+    4.5–12 meV per atom above the hull.
+  - The same topological catalogue as Zhang et al. 2019 lists it as a
+    semimetal.
+  - None of these is independent of the PBE concern.
+- The 1991 abstract already says the structure came from X-ray and
+  neutron powder diffraction.
+- **Best unread source:** Brokamp's dissertation, "Darstellung und
+  Charakterisierung einiger ternärer Tantalnitride mit Lithium, Magnesium
+  oder Calcium" (Universität Dortmund, 1991, 168 pages).
+  - Only its contents page is online.
+  - It is the likeliest place for the raw susceptibility curve and any
+    remark on conductivity or colour.
+  - A paper copy could come by interlibrary loan from the DNB or TU
+    Dortmund.
+- **Reviews not read:**
+  - Niewa and DiSalvo 1998 (10.1021/cm980137c);
+  - Gregory 1999 (10.1039/a807732k);
+  - Tapia-Ruiz, Segales and Gregory 2013 (10.1016/j.ccr.2012.11.008).
+  - Several open-access hosts were blocked from this session.
+- [Speculative] The 50–60% for a true metal or semimetal stands. Nothing
+  found moves it.

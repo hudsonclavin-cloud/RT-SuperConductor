@@ -969,3 +969,118 @@ the queue.**
 - Each self-consistent step took about 25 minutes on 4 cores here. That
   makes it the costliest package so far.
 - No local pre-check or smoke rehearsal has been run on it yet.
+
+## Correction, 2026-11-29: the coarse ground state overwrote the fit mesh's coupling file
+
+**Main idea:** in every package, λ would have come from the coarse k mesh,
+not the fit mesh. No error would have shown. The fix is in place for all
+14 packages, including the Zr6Ga2Ni benchmark. No Hazel run has used the old
+inputs.
+
+**What was wrong.**
+- Both `run/scf_fit.in` and `run/scf.in` set `la2F = .true.`
+  (`scripts/prepare_phonon_candidate.py`).
+- pw.x writes `<prefix>.a2Fsave`, the eigenvalues that ph.x interpolates
+  the coupling onto, whenever `la2F` is set.
+- The chain runs the fit run first and the coarse run second, in the same
+  folder. So the coarse run overwrote the fit mesh's file.
+- ph.x with `electron_phonon = 'interpolated'` then read the coarse mesh as
+  its fit mesh. It raises no error, because the coarse mesh is also a
+  multiple of the q mesh.
+- So the fit run was wasted, and `fit_k_mesh` in `package.json` misstated
+  the mesh that λ used.
+- Quantum ESPRESSO's own example (PHonon example03) sets `la2F` in the fit
+  run only.
+
+**Evidence [Certain].**
+- In the LiGaIr smoke rehearsal, the file `ligair.a2Fsave` holds 21
+  k-points on a 6×6×4 mesh. That is the coarse run (21 points). The fit run
+  had 95 points on 12×12×8.
+- The file's time stamp is the moment the coarse run finished, before ph.x
+  started.
+- After the fix, the Re3Ir smoke inputs were run here: fit run (12×12×12,
+  84 points), then coarse run (6×6×6, 20 points). The file still holds the
+  12×12×12 mesh.
+
+**What it affected.**
+- Every package's planned λ and Tc. None has been computed on Hazel.
+- The λ of every local smoke rehearsal, such as Zr6Ga2Ni's smoke λ of 1.03
+  above. Smoke values were never results under rule 3, and they stay
+  unquoted for the candidates.
+- Not the phonon frequencies, and so not the pre-checks or any imaginary-mode
+  verdict. `la2F` only writes an extra file of eigenvalues.
+
+**The fix.**
+- The generator now sets `la2F` in the fit run only. The line was removed
+  from all 14 packages' `run/scf.in`. Regenerating `li2ta3n5` from its
+  relaxation gives the same file byte for byte.
+- `scripts/hpc/submit_phonon_chain.sh` refuses, with exit code 7, any
+  package whose `scf.in` sets `la2F` or whose `scf_fit.in` does not.
+- `scripts/phonon_chain_report.py` now records `coupling_fit_mesh`: the
+  mesh inside `tmp/<prefix>.a2Fsave` against the one in `scf_fit.in`. A
+  full run where they differ gets the verdict "invalid coupling". Its
+  frequencies still stand.
+  - On the old LiGaIr rehearsal it reads 6×6×4 against 12×12×8, a mismatch.
+  - On the fixed Re3Ir run it reads 12×12×12 against 12×12×12, a match.
+- Tests: `tests/test_phonon_candidate.py`.
+- **For the owner:** any copy of the packages made before this commit should
+  be replaced from the repository before a Hazel run. The chain would refuse
+  an old copy anyway, if it is run with the new script.
+
+**How it was found:** two of the independent checks of the Li2Ta3N5
+package found it separately (package fidelity and Hazel cost). The smoke
+rehearsals could not show it: they checked that every step ran, not which
+mesh λ used.
+
+## Li2Ta3N5 package: independent checks, cost, and status, 2026-11-29
+
+**Main idea:** the package copies the relaxed structure faithfully. But it
+is far costlier than any other package, and the 2×2×1 q mesh cannot settle
+the dimer-gap risk. It is not queued. It has no local pre-check, which the
+rule above requires ("passes the local pre-check, it goes ahead").
+
+**What the three checks confirmed [Certain].**
+- The lattice rows match the relaxation's final block character for
+  character. The positions agree to 5×10⁻¹⁰, rounded to 9 decimals.
+- The pseudopotential checksums match `package.json` and the files the
+  relaxation used. The cell is right-handed.
+- Each smoke edit matches exactly once.
+- The relaxation is one trajectory across its four windows. Its last step
+  meets all the original thresholds. The final run with a fresh basis gives
+  0.01 kbar.
+
+**Cost, from this machine's timings [Likely, scaled; Hazel's cores assumed
+as fast as these].**
+
+| Step | Estimate on 16 cores | Limit now |
+| --- | --- | --- |
+| Fit run (852 irreducible k-points against 117) | 1.2–2.4 h | 6 h (was a fixed 1 h 50 min) |
+| Phonons: 3 irreducible q-points, 60 modes each | 56–230 h, central about 120 h | 96 h, the normal QOS maximum (was 48 h) |
+| Smoke run (Γ only, 4×4×2) | 3–5 h | 8 h (was 1 h 50 min) |
+
+- So even at 96 hours, expect one or two resubmissions with `START_AT=ph`.
+  `recover = .true.` makes that safe. After a timeout, the chain's waiting
+  q2r, matdyn and report jobs must be cancelled by hand.
+- [Speculative] Memory: about 45–55 GB per node at 16 processes, mostly
+  the fit run's wavefunctions and ph.x's coupling matrix. MEM=16G would
+  fail. The Hazel node's memory should be checked first.
+- For scale: LiGaIr's phonon step was estimated at 12 to 24 hours.
+  Li2Ta3N5 is roughly 5 to 10 times costlier.
+- The new time limits are package settings (`fit_time`, `smoke_ph_time`
+  and `ph_time` in `scripts/prepare_phonon_candidate.py`), read from
+  `chain.conf`. The other packages keep the old defaults.
+
+**What the phonon run can and cannot show.**
+- The 2×2×1 mesh samples Γ and two zone-boundary points in the a–b
+  plane, and nothing along c.
+- It would catch an unstable mode there. It cannot see a pairing that
+  modulates along c, that doubles a single axis, or that is incommensurate.
+- So a clean result would not clear the dimer-gap risk.
+
+**Status: not queued. The owner's call.**
+- The rule needs a local pre-check first. At the zone centre at full
+  settings, 60 modes on 117 k-points, that is about 41 hours on this
+  machine's 4 cores [Speculative, scaled from the LiGaIr pre-check]. That
+  is about 23 of this machine's 110-minute windows.
+- The literature search found no measurement that would settle the
+  metal-or-semiconductor question (`docs/eph-candidate-reading.md`).

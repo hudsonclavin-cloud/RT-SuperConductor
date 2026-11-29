@@ -71,8 +71,12 @@ CANDIDATES = {
               "smoke_k": (6, 6, 6), "smoke_q": (2, 2, 2), "matdyn_k": (24, 24, 24), "ph_time": "24:00:00"},
     # Passed its metallicity gate (docs/eph-candidate-reading.md, "Gate checks"). 20 atoms, the largest package so
     # far: k spacing about 0.16 per angstrom, and a coarse q mesh (2, 2, 1) to keep the phonons affordable.
+    # Its jobs outgrow the chain's default limits (estimates in docs/hazel-candidates.md, 2026-11-29): the fit
+    # run has 852 k-points, and the phonon step is estimated at 56-230 hours on 16 cores, so 96 hours (the
+    # normal QOS maximum) still expects resubmissions with START_AT=ph.
     "li2ta3n5": {"mp_id": "mp-aaaabqfb", "formula": "Li2Ta3N5", "k": (10, 10, 4), "q": (2, 2, 1),
-                 "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "48:00:00"},
+                 "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "96:00:00",
+                 "fit_time": "06:00:00", "smoke_ph_time": "08:00:00"},
 }
 
 # Starting structures that are not in the Materials Project snapshot: the Alexandria PBE database
@@ -279,8 +283,11 @@ def cmd_package(name: str, relax_out: Path) -> None:
     (package / "run").mkdir(parents=True, exist_ok=True)
     fit = tuple(2 * k for k in spec["k"])
     smoke_fit = tuple(2 * k for k in spec["smoke_k"])
+    # Only the fit run sets la2F. pw.x writes prefix.a2Fsave whenever la2F is set, so a coarse scf.in with it
+    # overwrites the fit mesh's file, and ph.x then takes the coupling from the coarse mesh without any error
+    # (as in Quantum ESPRESSO's PHonon example03; docs/hazel-candidates.md, correction of 2026-11-29).
     files = {"run/scf_fit.in": pw_input(name, "scf", cell, sites, fit, la2f=True),
-             "run/scf.in": pw_input(name, "scf", cell, sites, spec["k"], la2f=True),
+             "run/scf.in": pw_input(name, "scf", cell, sites, spec["k"], la2f=False),
              "run/ph.in": ph_input(name, spec["q"]), "run/q2r.in": q2r_input(name),
              "run/matdyn.in": matdyn_input(name, spec["matdyn_k"])}
     for relative, text in files.items():
@@ -300,7 +307,9 @@ def cmd_package(name: str, relax_out: Path) -> None:
     (package / "chain.conf").write_text("\n".join([
         "# Read by scripts/hpc/submit_phonon_chain.sh. Paths are relative to this directory.",
         f"CHAIN_NAME={name}", f"PREFIX={name}", "RUN_DIR=run", 'COPY_ITEMS="../pp run"',
-        f"FULL_PH_TIME={spec['ph_time']}", ""]), encoding="utf-8")
+        f"FULL_PH_TIME={spec['ph_time']}"]
+        + [f"{key.upper()}={spec[key]}" for key in ("fit_time", "scf_time", "smoke_ph_time") if key in spec]
+        + [""]), encoding="utf-8")
     source = "Materials Project" if "mp_id" in spec else "Alexandria"
     meta = {"name": name, "formula": spec["formula"], **source_fields(spec),
             **({"target_pressure_kbar": spec["press_kbar"]} if spec.get("press_kbar") else {}), "atoms": len(sites),

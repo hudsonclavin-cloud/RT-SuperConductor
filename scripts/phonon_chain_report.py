@@ -179,6 +179,45 @@ def programs(run: Path) -> dict:
             "all_finished": len(present) == len(CHAIN_OUTPUTS) and all(entry["finished"] for entry in present)}
 
 
+def fortran_tokens(text: str) -> list[str]:
+    """List-directed Fortran output as tokens, with repeat counts such as 3*0.0 written out."""
+    tokens: list[str] = []
+    for token in text.replace(",", " ").split():
+        count, star, value = token.partition("*")
+        tokens += [value] * int(count) if star and count.isdigit() else [token]
+    return tokens
+
+
+def a2fsave_mesh(path: Path) -> list[int] | None:
+    """The k mesh a <prefix>.a2Fsave holds. pw.x writes nbnd and nks, then the eigenvalues, the k-points and their
+    weights, then nk1 nk2 nk3. It is read as tokens, so how the compiler wraps lines does not matter."""
+    if not path.is_file():
+        return None
+    tokens = fortran_tokens(path.read_text(encoding="utf-8", errors="replace"))
+    try:
+        nbnd, nks = int(tokens[0]), int(tokens[1])
+        start = 2 + nbnd * nks + 3 * nks + nks
+        return [int(t) for t in tokens[start:start + 3]]
+    except (IndexError, ValueError):
+        return None
+
+
+def input_mesh(path: Path) -> list[int] | None:
+    """The automatic k mesh of a pw.x input (the three numbers after K_POINTS automatic)."""
+    if not path.is_file():
+        return None
+    match = re.search(r"K_POINTS\s*\{?\(?automatic\)?\}?\s*\n\s*(\d+)\s+(\d+)\s+(\d+)", path.read_text(encoding="utf-8"), re.I)
+    return [int(match.group(i)) for i in (1, 2, 3)] if match else None
+
+
+def fit_mesh_check(run: Path, prefix: str) -> dict:
+    """Did the coupling use the fit mesh? ph.x reads the dense eigenvalues from tmp/<prefix>.a2Fsave, which the
+    last pw.x run with la2F wrote. If the coarse scf.in also set la2F, that file holds the coarse mesh instead."""
+    saved, fit = a2fsave_mesh(run / "tmp" / f"{prefix}.a2Fsave"), input_mesh(run / "scf_fit.in")
+    return {"a2fsave_mesh": saved, "scf_fit_mesh": fit,
+            "matches": None if saved is None or fit is None else saved == fit}
+
+
 def report(run: Path) -> dict:
     run = run.resolve()  # the job passes ".", whose parent would otherwise be "." again
     package = json.loads((run.parent / "package.json").read_text(encoding="utf-8")) if (run.parent / "package.json").is_file() else {}
@@ -213,12 +252,15 @@ def report(run: Path) -> dict:
     out["scf_pressure_kbar"] = float(pressure[-1]) if pressure else None
     out["scf_total_force_ry_bohr"] = float(force[-1]) if force else None
     out["quantum_espresso"] = programs(run)
+    out["coupling_fit_mesh"] = fit_mesh_check(run, prefix)
     if out["mode"] != "full":
         out["verdict"] = "smoke run: checks the tools only, no verdict"
     elif out["imaginary_mode"] is None or "headline" not in out:
         out["verdict"] = "incomplete"
     elif out["imaginary_mode"]:
         out["verdict"] = "fails: imaginary phonon mode"
+    elif out["coupling_fit_mesh"]["matches"] is False:   # the frequencies stand; lambda and Tc do not
+        out["verdict"] = "invalid coupling: lambda was not computed on the fit mesh (see coupling_fit_mesh)"
     elif out["headline"]["tc_allen_dynes_k_mu_0.13"] >= TC_RULE_K:
         out["verdict"] = "passes the rung 4 rule (no imaginary mode, Tc at least 2 K at mu* = 0.13); read Tc as an upper bound"
     else:

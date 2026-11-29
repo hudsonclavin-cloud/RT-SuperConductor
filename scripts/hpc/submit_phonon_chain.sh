@@ -23,6 +23,15 @@
 #
 # MEM=16G adds --mem=16G to every job (Slurm's default memory is used if unset).
 #
+# chain.conf may also set FIT_TIME, SCF_TIME and SMOKE_PH_TIME (defaults 01:50:00,
+# 01:00:00 and 01:50:00) for packages too large for the defaults. PH_TIME, when
+# set, still overrides the phonon job's limit in either mode.
+#
+# Only scf_fit.in may set la2F. A coarse scf.in that sets it overwrites the fit
+# mesh's <prefix>.a2Fsave, and ph.x then takes the coupling from the coarse mesh
+# without any error, so such a package is refused (docs/hazel-candidates.md,
+# correction of 2026-11-29).
+#
 # ph.in sets recover = .true., so a phonon job that hits its time limit, or is
 # preempted on partner nodes, can be resubmitted with START_AT=ph and continues
 # where it stopped.
@@ -38,6 +47,9 @@ repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 [ -f "$package/chain.conf" ] || { echo "not a candidate package (no chain.conf): $package" >&2; exit 2; }
 package="$(cd "$package" && pwd)"
 FULL_PH_TIME="24:00:00"
+FIT_TIME="01:50:00"
+SCF_TIME="01:00:00"
+SMOKE_PH_TIME="01:50:00"
 # shellcheck source=/dev/null
 . "$package/chain.conf"
 : "${CHAIN_NAME:?chain.conf must set CHAIN_NAME}" "${PREFIX:?chain.conf must set PREFIX}"
@@ -46,7 +58,7 @@ dry_run="${DRY_RUN:-0}"
 local_run="${LOCAL:-0}"
 mode="${CHAIN_MODE:-smoke}"
 case "$mode" in
-  smoke) ph_time="${PH_TIME:-01:50:00}" ;;
+  smoke) ph_time="${PH_TIME:-$SMOKE_PH_TIME}" ;;
   full)  ph_time="${PH_TIME:-$FULL_PH_TIME}" ;;
   *) echo "CHAIN_MODE must be smoke or full, not '$mode'" >&2; exit 2 ;;
 esac
@@ -67,6 +79,15 @@ if [ -f "$package/PRECHECK_FAILED.txt" ]; then
   fi
   echo "note: this candidate failed its stability pre-check (see PRECHECK_FAILED.txt)" >&2
 fi
+
+la2f_set='^[[:space:]]*la2f[[:space:]]*=[[:space:]]*\.true\.'
+if grep -qiE "$la2f_set" "$package/$RUN_DIR/scf.in"; then
+  echo "refusing: $RUN_DIR/scf.in sets la2F, which would overwrite the fit mesh's $PREFIX.a2Fsave;" >&2
+  echo "  only scf_fit.in may set it (docs/hazel-candidates.md, correction of 2026-11-29)" >&2
+  exit 7
+fi
+grep -qiE "$la2f_set" "$package/$RUN_DIR/scf_fit.in" || {
+  echo "refusing: $RUN_DIR/scf_fit.in must set la2F = .true. for the interpolated coupling" >&2; exit 7; }
 
 case "$run_dir" in
   "$HOME"|"$HOME"/*) echo "refusing: run_dir is under \$HOME; use the work area" >&2; exit 3 ;;
@@ -147,8 +168,8 @@ submit() {  # submit <name> <ntasks> <time> <command>
   echo "$name $previous"
 }
 
-submit scf-fit "$ntasks" 01:50:00 "srun pw.x -in scf_fit.in > scf_fit.out"
-submit scf     "$ntasks" 01:00:00 "srun pw.x -in scf.in > scf.out"
+submit scf-fit "$ntasks" "$FIT_TIME" "srun pw.x -in scf_fit.in > scf_fit.out"
+submit scf     "$ntasks" "$SCF_TIME" "srun pw.x -in scf.in > scf.out"
 submit ph      "$ntasks" "$ph_time" "srun ph.x -in ph.in > ph.out"
 submit q2r     1         00:20:00 "q2r.x -in q2r.in > q2r.out"
 submit matdyn  1         00:50:00 "matdyn.x -in matdyn.in > matdyn.out"
