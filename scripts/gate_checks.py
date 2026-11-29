@@ -2,7 +2,7 @@
 """Cheap checks before two compounds get a Hazel package (plan: docs/eph-candidate-reading.md, "Gate checks").
 
     python scripts/gate_checks.py build      # inputs and pseudopotentials into data/raw/gate-checks/ (git-ignored)
-    bash data/raw/gate-checks/queue.sh       # runs every step in order; safe to rerun, finished steps are skipped
+    bash data/raw/gate-checks/queue.sh       # runs steps in order within a 110-minute window; rerun to continue
     python scripts/gate_checks.py summarize  # docs/gate-checks.json
 
 La3Cr2N6 (mp-aaabgkoj): is the non-magnetic state the ground state? Total energies, plain PBE, of four orders:
@@ -153,21 +153,37 @@ def cmd_build() -> None:
     d.mkdir(exist_ok=True)
     (d / "scf.in").write_text(pw_text("lt", "scf", litan, plain, None, kmesh(litan, 0.22)))
     (d / "nscf.in").write_text(pw_text("lt", "nscf", litan, plain, None, kmesh(litan, 0.14),
-                                       extra_system=("    occupations = 'tetrahedra_opt'",), nbnd=160))
+                                       extra_system=("    occupations = 'tetrahedra_opt'",), nbnd=90))
     (d / "dos.in").write_text(" &dos\n    prefix = 'lt'\n    outdir = './tmp'\n    DeltaE = 0.01\n"
                               "    fildos = 'lt.dos'\n /\n")
-    mpi = f"{QE}/mpirun --allow-run-as-root --oversubscribe -np 4 {QE}/pw.x -nk 2"
-    steps = [("li2ta3n5", "scf"), ("li2ta3n5", "nscf"), ("li2ta3n5", "dos"),
-             ("la3cr2n6", "nm"), ("la3cr2n6", "fm"), ("la3cr2n6", "afm_bilayer"), ("la3cr2n6", "afm_checker")]
-    script = ["#!/bin/bash", "# Runs each step once, in order; a step with 'JOB DONE' in its output is skipped.",
-              f"cd {WORK}", "for d in la3cr2n6 li2ta3n5; do ln -sfn ../pp $d/pp; done"]
+    mpi = f"{QE}/mpirun --allow-run-as-root --oversubscribe -np 4 {QE}/pw.x -nk 4"
+    steps = [(f"{WORK}/li2ta3n5", "scf"), (f"{WORK}/li2ta3n5", "nscf"), (f"{WORK}/li2ta3n5", "dos"),
+             (f"{WORK}/la3cr2n6", "nm"), (f"{WORK}/la3cr2n6", "fm"), (f"{WORK}/la3cr2n6", "afm_bilayer"),
+             (f"{WORK}/la3cr2n6", "afm_checker"), (f"{RELAX}/mg2rhh6", "relax"), (f"{RELAX}/srb3c3", "relax")]
+    # One call of this script uses at most WINDOW seconds (the session's background jobs are stopped at 2 h): each
+    # pw.x run gets max_seconds for what is left, stops cleanly when it runs out, and resumes with restart_mode on the
+    # next call. Finished steps ('JOB DONE' without 'Maximum CPU time exceeded') are skipped.
+    script = ["#!/bin/bash", "WINDOW=${WINDOW:-6600}; START=$(date +%s)",
+              f"for d in {WORK}/la3cr2n6 {WORK}/li2ta3n5; do ln -sfn ../pp $d/pp; done",
+              "log() { echo \"$(date -u +%FT%TZ) $*\" >> " + str(WORK) + "/queue.log; }",
+              "run() {  # folder step executable",
+              "  cd \"$1\" || return 1",
+              "  if [ -f \"$2.out\" ] && grep -q 'JOB DONE' \"$2.out\" && ! grep -q 'Maximum CPU time exceeded' \"$2.out\"; then return 0; fi",
+              "  left=$(( WINDOW - $(date +%s) + START - 300 ))",
+              "  if [ $left -lt 900 ]; then log \"window used up before $1/$2\"; exit 3; fi",
+              "  if [ \"$3\" = dos ]; then " + f"{QE}/dos.x" + " -in \"$2.in\" > \"$2.out\" 2>&1; log \"$1/$2 done\"; return 0; fi",
+              "  restart=''",
+              "  if [ -f \"$2.out\" ] && grep -q 'Maximum CPU time exceeded' \"$2.out\" && [ \"$2\" != nscf ]; then",
+              "    restart=\"    restart_mode = 'restart'\"; mv \"$2.out\" \"$2.out.$(ls $2.out.* 2>/dev/null | wc -l)\"; fi",
+              "  awk -v ms=\"    max_seconds = $left\" -v rs=\"$restart\" '/calculation *=/{print; print ms; if (rs!=\"\") print rs; next} /max_seconds|restart_mode/{next} {print}' \"$2.in\" > \"$2.run.in\"",
+              "  log \"$1/$2 start (max_seconds $left${restart:+, restart})\"",
+              f"  {mpi} -in \"$2.run.in\" > \"$2.out\" 2>\"$2.err\"",
+              "  if grep -q 'Maximum CPU time exceeded' \"$2.out\"; then log \"$1/$2 paused at the window\"; exit 3; fi",
+              "  log \"$1/$2 ended: $(grep -c 'JOB DONE' $2.out) JOB DONE\"",
+              "}"]
     for folder, step in steps:
-        exe = f"{QE}/dos.x" if step == "dos" else mpi
-        script.append(f"(cd {folder} && grep -q 'JOB DONE' {step}.out 2>/dev/null || {exe} -in {step}.in > {step}.out 2>&1)"
-                      f"; echo \"$(date -u +%FT%TZ) {folder}/{step} $(grep -c 'JOB DONE' {folder}/{step}.out)\" >> queue.log")
-    for name in ("mg2rhh6", "srb3c3"):                       # the two room-temperature relaxations, never run until now
-        script.append(f"(cd {RELAX}/{name} && grep -q 'JOB DONE' relax.out 2>/dev/null || {mpi} -in relax.in > relax.out 2> relax.err)"
-                      f"; echo \"$(date -u +%FT%TZ) relax/{name} $(grep -c 'JOB DONE' {RELAX}/{name}/relax.out)\" >> queue.log")
+        script.append(f"run {folder} {step} {'dos' if step == 'dos' else 'pw'}")
+    script.append("log 'all steps finished'")
     (WORK / "queue.sh").write_text("\n".join(script) + "\n")
     print(json.dumps({"la3cr2n6_sites": len(lacrn), "checker_sites": len(board), "la3cr2n6_k": k,
                       "li2ta3n5_sites": len(litan), "li2ta3n5_k_scf": kmesh(litan, 0.22),

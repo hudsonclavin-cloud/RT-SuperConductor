@@ -913,3 +913,10 @@ stays private under `data/raw/hazel/` with the results (AGENTS.md).
 | La3Cr2N6 | 0.92 | 290 | 19.0 | 0.24 |
 | Li2Ta3N5 | 0.74 | 290 | 12.0 | 0.14 |
 | LiRuN | 0.79 | 271 | 10.5 | 0.32 |
+
+**Correction, 2026-11-29: the two room-temperature relaxations had not run.**
+- The 2026-11-27 table above says `mg2rhh6` and `srb3c3` were "relaxing".
+  They were not: both launches failed at once (`mpirun` refused to run as
+  root), leaving empty outputs.
+- They are now queued, at 500 and 400 kbar, after the two gate checks in
+  `docs/eph-candidate-reading.md` (`scripts/gate_checks.py`).

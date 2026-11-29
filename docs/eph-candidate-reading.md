@@ -146,3 +146,15 @@ then `dos.x`.
 | --- | --- |
 | La3Cr2N6 passes | 45% |
 | Li2Ta3N5 passes | 60% |
+
+**Amendment before any result (2026-11-29).**
+- The first queue was stopped when this machine restarted while idle, 40
+  minutes into the first step. No step had finished.
+- The queue now runs in windows of at most 110 minutes. Each `pw.x` run
+  stops cleanly before the window ends and resumes from its own restart
+  files.
+- Also changed:
+  - Li2Ta3N5's non-self-consistent run uses 90 bands instead of 160. That
+    is still 20 above the 70 occupied.
+  - Four k-point pools instead of two.
+- None of this changes a result. The rules and predictions above stand.
