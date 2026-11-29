@@ -1157,3 +1157,55 @@ gaps they found were in the safeguards around it, and those are now closed.
 mesh to the end. The Re3Ir smoke run here is in its phonon step. When it
 finishes, its report will be checked for `matches: true`. Its λ will not be
 quoted.
+
+**Closed, 2026-11-29: a run with the fixed inputs has taken the coupling
+through the fit mesh to the end.** This was the Re3Ir smoke run here, in QE
+7.6, on one core. Re3Ir failed its stability pre-check, so the run tests the
+tools only.
+- Its inputs have the fix: `scf.in` has no `la2F`, and `scf_fit.in` has it.
+  The run folder and its smoke edits were made by a chain dry run
+  (`DRY_RUN=1`) at 16:30 UTC.
+- All five steps finished: scf_fit, scf, ph, q2r and matdyn.
+- Most steps ran by hand, outside the chain.
+  - The two ground-state runs were run by hand, 16:30 to 16:38.
+  - The chain (`LOCAL=1 START_AT=ph`) then started ph.x at 16:38. It ran
+    the version of the script committed six minutes later as a45627d
+    (16:44), without the resume check and the run-folder checks that the
+    hardening added (5e52e70, 17:14).
+    So those checks did not guard this run. They were run on its files
+    afterwards (below).
+  - ph.x was stopped once, after 2 hours, by the limit on background
+    commands in this session. It was on the third of its four q-points
+    (representation 4 of 9). It was resumed by hand from its saved state
+    (`recover`), finished that q-point and computed the fourth.
+  - q2r.x, matdyn.x and the report were then run by hand.
+- The report's `coupling_fit_mesh` reads `a2fsave_mesh` [12, 12, 12] and
+  `scf_fit_mesh` [12, 12, 12], so `matches` is true.
+  - The report reads the file itself: `tmp/re3ir.a2Fsave` holds 84
+    k-points, the fit run's count.
+  - The coarse scf (6×6×6, 20 k-points) ran after the fit run (12×12×12,
+    84 k-points) and did not write the file. The file's time stamp is the
+    fit run's end, before the coarse run started.
+  - The LiGaIr rehearsal, made before the fix, reads [6, 6, 4] against
+    [12, 12, 8], so `matches` is false.
+- The current chain's resume check, run afterwards as a dry run
+  (`DRY_RUN=1`) on a copy of this run's inputs and `a2Fsave`:
+  - with the real `re3ir.a2Fsave`, `START_AT=ph` and `START_AT=report`
+    pass (exit 0);
+  - with the LiGaIr coarse file in its place, `START_AT=ph` refuses with
+    exit 7: "holds the mesh [6, 6, 4], not the fit mesh [12, 12, 12]".
+- The verdict reads "smoke run: checks the tools only, no verdict", the
+  fixed text for any smoke run. Its λ and phonon results stay out of the
+  repository, under the 2026-11-19 rule.
+- What this does not show [Certain]:
+  - A full-mode run on Hazel. ph.x and the report's mesh check are the same
+    code, but the meshes are larger. No full-mode run has been made here
+    or recorded from Hazel since the fix.
+  - The Slurm chain. Its jobs, their dependencies and a resubmission with
+    `START_AT=ph` after a time-out were not exercised; the Slurm path is
+    still not rehearsed (see above).
+  - The full-mode verdicts. A smoke report's verdict does not depend on
+    `matches`, so no real full-mode run has produced the "invalid coupling"
+    or "coupling unverified" verdicts. They have run only in the tests and,
+    for "invalid coupling", in one reviewer's check on LiGaIr files
+    relabelled as full mode.
