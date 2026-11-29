@@ -948,3 +948,24 @@ the queue.**
   k 8×8×8 and q 4×4×4; SrB3C3 k 8×8×8 and q 2×2×2.
 - As with the other room-temperature packages, no local pre-check or smoke
   rehearsal has been run on these two yet.
+
+**Li2Ta3N5 package built, 2026-11-29 15:36 UTC.**
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `li2ta3n5` | C2/m, 20 atoms; conventional a = 9.857, b = 4.214, c = 9.668 Å, β = 90.99°; 200.77 Å³ per primitive cell, 0.95% above the Materials Project input | 11 BFGS steps across four 110-minute windows; final pressure 0.01 kbar | built; independent checks running |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: k 10×10×4,
+  q 2×2×1, fit mesh 20×20×8.
+- **One threshold was changed during the run, and is recorded here.**
+  - In the fourth window the pressure threshold went from 0.1 kbar to
+    0.5 kbar, the Quantum ESPRESSO default.
+  - The reason: for five steps the remaining pressure error had swung
+    between 0.25 and 0.46 kbar while energy and forces were already
+    converged.
+  - [Certain] It made no difference. The converged step's pressure error
+    was 0.083 kbar, inside the original 0.1.
+  - The original input is kept next to the run as `relax.in.thr0.1`.
+- Each self-consistent step took about 25 minutes on 4 cores here. That
+  makes it the costliest package so far.
+- No local pre-check or smoke rehearsal has been run on it yet.

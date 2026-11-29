@@ -330,3 +330,27 @@ on non-magnetic calculations.
 - Its lab caution stays: the only synthesis also gives La3Cr10-xN11, which
   superconducts at 4.6 K.
 - The La PAW potential is no longer needed for a package.
+
+## Li2Ta3N5 relaxation: the Ta–Ta pairs, 2026-11-29
+
+**Main idea:** the relaxation does not shorten the Ta–Ta pairs. The test
+was weak, though, and it does not answer the dimer-gap question above.
+
+| Ta–Ta distance (Å) | Materials Project input | Relaxed here (PBE) | Measured (Brokamp and Jacobs 1991) |
+| --- | --- | --- | --- |
+| Shortest | 2.922 | 2.956 | 2.90 |
+| Second | 2.993 | 3.004 | 2.96 |
+
+- [Certain] The cell grew 0.95%, as PBE usually does, and the shortest
+  pair grew with it. The relaxed structure stays C2/m at tolerances from
+  0.001 to 0.1 Å.
+- [Certain] This test could only ever come out negative here.
+  - The relaxation keeps the crystal's symmetry, so it cannot form pairs
+    that break that symmetry.
+  - A pairing that keeps the symmetry would have shown up as shorter
+    pairs. None did.
+- [Likely] The dimer-gap risk therefore stands as written above. A
+  symmetry-breaking instability would show up in a phonon calculation, as
+  an imaginary mode, at a q-point that the run samples.
+- Independent checks of the package, and a new search for measured data
+  on Li2Ta3N5, are running. Their results will be added below.
