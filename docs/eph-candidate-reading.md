@@ -264,6 +264,14 @@ The prediction was 45% that it passes; it failed.
 | Ferromagnetic | 56.3 meV per Cr (58.9 using the internal energy) | 0.89 μB in QE's small sphere; 1.11 μB per Cr from the cell total | Fails at more than 2 meV and 0.2 μB |
 | Two antiferromagnetic orders | not yet run (queued last) | | They cannot turn a fail into a pass |
 
+**Update, 2026-11-29 21:22 UTC:** both antiferromagnetic orders have run.
+The layer-alternating antiferromagnet is 17.7 meV per Cr below the
+ferromagnet, in the same cell and on the same mesh. So "La3Cr2N6 is a
+ferromagnet" in the main idea above no longer holds: the lowest of the
+orders tried is antiferromagnetic. The fail stands. See
+[La3Cr2N6: all four orders, 2026-11-29](#la3cr2n6-all-four-orders-2026-11-29)
+below.
+
 - **The run.**
   - Same cell, cutoffs, 9×9×4 mesh (163 points), smearing and potentials as
     the non-magnetic run, which was non-spin-polarised.
@@ -434,3 +442,98 @@ an adjudicator, 22 unique works resolved by DOI].**
   - The 3.096 Å contact grew 0.48%.
 - "1.5–1.9% above the measured" means: the shortest pair, 2.956 Å, is 1.9%
   above 2.90 Å. The second pair, 3.004 Å, is 1.5% above 2.96 Å.
+
+## La3Cr2N6: all four orders, 2026-11-29
+
+**Main idea:** all three magnetic orders sit far below the non-magnetic
+state. The lowest is a layer-alternating antiferromagnet: each Cr layer
+points opposite to the layers above and below it. The fail verdict stands;
+under the "any order" rule it could not change. This corrects the earlier
+main idea above, which called La3Cr2N6 a ferromagnet.
+
+| Order | Cell | k-points | Below non-magnetic, per Cr | Cr moment | Cell moment, total / absolute |
+| --- | --- | --- | --- | --- | --- |
+| Ferromagnetic | 11 atoms | 9×9×4 (163) | 56.3 meV (58.9 internal energy) | 0.89 μB | 2.22 / 2.94 μB |
+| Layer-alternating ("bilayer") antiferromagnet | 11 atoms | 9×9×4 (163) | **74.0 meV** (77.0) | ±0.83 μB | 0.00 / 2.75 μB |
+| Checkerboard, layers opposite | 22 atoms | 6×6×4 (52) | 39.3 meV (43.1) | ±0.71 μB | 0.00 / 4.21 μB |
+
+- Cr moments are QE's, in its small atomic sphere (1.43 bohr in every
+  cell). The checkerboard cell holds two formula units.
+- **What the "bilayer" order is.** The plan above calls it "the two Cr
+  layers of a bilayer opposite". The 11-atom cell is the primitive
+  body-centred cell and holds one bilayer, and every other bilayer is a
+  copy of it. So this order also puts the facing layers of neighbouring
+  bilayers opposite.
+  - Inside a bilayer the two Cr are 4.10 Å apart, stacked along c, with no
+    N between them.
+  - Between bilayers, each Cr has four Cr of the next bilayer at 6.52 Å,
+    across the La–N slab.
+- **Layer-alternating against ferromagnet:** 17.7 meV per Cr lower, in the
+  same cell, on the same mesh, with the same settings. [Likely] Some
+  coupling between Cr layers is antiferromagnetic in PBE.
+  - These runs cannot tell whether it acts inside a bilayer or between
+    bilayers. A simple exchange model fits all three energies either way.
+  - Separating the two needs the 22-atom conventional cell with the
+    orders (↑↓)(↓↑) and (↑↑)(↓↓). Their result cannot affect the fail.
+- **Checkerboard:** 17.0 meV per Cr above the ferromagnet and 34.7 above
+  the layer-alternating order. [Likely] Neighbours in the same Cr layer
+  prefer to be parallel.
+  - Neither comparison isolates the in-plane neighbours. Against the
+    ferromagnet, the checkerboard also flips the 4.10 Å pair inside a
+    bilayer and half the contacts between bilayers. Against the
+    layer-alternating order, it also flips the diagonal pairs inside a
+    bilayer and the same half of the contacts.
+  - The ferromagnet comparison is the stronger support. Its extra flips go
+    to antiparallel, which the layer-alternating result favours, yet the
+    checkerboard still lies higher.
+  - The Cr moment also drops, from 0.83 to 0.71 μB, so these differences
+    give the sign of the coupling, not its size.
+- **Mesh:** the checkerboard cell is √2×√2 larger in-plane, and its
+  6×6×4 mesh does not exactly match the 9×9×4 one. Its k-point density is
+  0.89 times the primitive mesh's, about 8.5×8.5×4 in primitive terms.
+  - Two reviewers re-summed the stored eigenvalues on coarser sub-meshes.
+    At 3×3 in-plane points the band energy moves by 11–22 meV per Cr.
+    Extrapolated, the checkerboard mesh's error is roughly 2–12 meV per Cr,
+    probably in the direction that raises its energy.
+  - So the 35 meV gap to the layer-alternating order is safe. The 17 meV
+    gap to the ferromagnet keeps its sign, but its size is uncertain by up
+    to about half [Likely].
+- **Clean ferromagnetic rerun:** the same total energy to every digit
+  (−1856.03195928 Ry), the same cell moments (2.22 and 2.94 μB), the same
+  Cr moment (0.8872 μB) and the same Fermi energy as the run stopped by the
+  full disk. The internal energy differs by 2×10⁻⁸ Ry. The numbers
+  recorded above stand.
+- **Convergence:** every run met `conv_thr` = 10⁻⁹ Ry. The
+  layer-alternating run and the clean ferromagnetic rerun each needed one
+  restart across the queue's 110-minute windows, and the checkerboard two.
+  Each restart read the saved density.
+- **Untried orders.** Three collinear orders were tried. Others could lie
+  lower: the two named above, an in-plane checkerboard with the two layers
+  of a bilayer parallel, stripes, or a non-collinear order. That would only
+  deepen the fail.
+- **Checks before recording.** Three independent reviews (numbers and
+  geometry, physics and literature, repository rules) tried to refute an
+  earlier draft of this section, and a fourth re-checked the rewrite.
+  - None could refute the energies, the moments or the fail.
+  - They found that the draft read the "bilayer" result as coupling inside
+    a bilayer only, and that it left the earlier "is a ferromagnet"
+    uncorrected. Both are fixed above.
+  - The literature search found no magnetic, transport or neutron
+    measurement and no spin-polarised calculation of La3Cr2N6. Its only
+    records are Cheviré, Ranjan and DiSalvo 2009 (synthesis, crystal and
+    electronic structure) and the Materials Project calculation. The works
+    citing the isostructural La3V2N6 paper (Gál, Cario and DiSalvo 2003)
+    add none. The reviewers could not open the 2009 paper's full text.
+- **What it changes:** nothing for the queue, since La3Cr2N6 is already off
+  it. The caveats above about PBE overstating magnetism apply unchanged.
+  - [Speculative] A layer-alternating order below the ferromagnet fits a
+    Stoner picture in which the staggered channel is more unstable than
+    the uniform one. In that channel the two Cr of the cell are opposite;
+    the wavevector is still zero. The earlier estimate of about 54 meV per
+    Cr covered the ferromagnet only, and still matches its 56.3 meV.
+- **Numbers:** `docs/gate-checks-2026-11-29-all-orders.json`.
+  - `docs/gate-checks.json` is kept as it was, with the ferromagnetic run
+    marked not done and the two antiferromagnetic orders not yet run.
+  - `scripts/gate_checks.py summarize` had written to that path. It now
+    refuses to replace an earlier summary and takes a new path instead
+    (`tests/test_gate_checks.py`).

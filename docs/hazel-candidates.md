@@ -938,6 +938,9 @@ stays private under `data/raw/hazel/` with the results (AGENTS.md).
 the queue.**
 - PBE puts the ferromagnetic state 56 meV per Cr below the non-magnetic one,
   with Cr moments of about 0.9–1.1 μB.
+  - Update, 2026-11-29 21:22 UTC: a layer-alternating antiferromagnet lies
+    lower still, 74 meV per Cr below the non-magnetic state. The fail
+    stands.
 - Details and caveats: `docs/eph-candidate-reading.md`.
 - Li2Ta3N5 now leads the gated list. LiRuN, third, is non-magnetic in the
   Materials Project record but still needs its own spin-polarised check

@@ -3,7 +3,7 @@
 
     python scripts/gate_checks.py build      # inputs and pseudopotentials into data/raw/gate-checks/ (git-ignored)
     bash data/raw/gate-checks/queue.sh       # runs steps in order within a 110-minute window; rerun to continue
-    python scripts/gate_checks.py summarize  # docs/gate-checks.json
+    python scripts/gate_checks.py summarize [out.json]  # default docs/gate-checks.json; never replaces a different file
 
 La3Cr2N6 (mp-aaabgkoj): is the non-magnetic state the ground state? Total energies, plain PBE, of four orders:
 non-magnetic, ferromagnetic, the two Cr layers of a bilayer opposite (primitive cell), and an in-plane checkerboard with
@@ -205,7 +205,7 @@ def num(text: str | None) -> float | None:
     return float(text) if text else None                         # None, not NaN: the JSON stays valid
 
 
-def cmd_summarize() -> dict:
+def cmd_summarize(out_path: str | Path | None = None) -> dict:
     out: dict = {"plan": "docs/eph-candidate-reading.md (Gate checks)", "la3cr2n6": {}, "li2ta3n5": {}}
     d = WORK / "la3cr2n6"
     for step in ("nm", "fm", "afm_bilayer", "afm_checker"):
@@ -247,10 +247,25 @@ def cmd_summarize() -> dict:
         gap = r["min_dos_within_50mev_per_fu"] < 0.01
         r["verdict"] = ("fail" if gap or r["dos_at_ef_per_ev_per_fu"] < 0.2 else
                         "pass" if r["dos_at_ef_per_ev_per_fu"] >= 0.5 else "marginal: the owner decides")
-    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    data = (json.dumps(out, indent=1) + "\n").encode("utf-8")
+    target = Path(out_path) if out_path else OUT                     # a given path is relative to the current folder
+    if target.is_file():
+        if target.read_bytes() != data:
+            # docs/ is append-only (AGENTS.md): an earlier summary stays as it was, and a new one gets a new name.
+            sys.exit(f"refusing to replace {target}, which holds an earlier summary; "
+                     f"pass a new path, e.g. docs/gate-checks-<date>.json")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    print(data.decode("utf-8"), end="")
     return out
 
 
 if __name__ == "__main__":
-    {"build": cmd_build, "summarize": cmd_summarize}[sys.argv[1] if len(sys.argv) > 1 else "build"]()
+    args = sys.argv[1:] or ["build"]
+    if args == ["build"]:
+        cmd_build()
+    elif args[0] == "summarize" and len(args) <= 2 and all(args[1:]):
+        cmd_summarize(args[1] if len(args) == 2 else None)
+    else:
+        sys.exit("usage: gate_checks.py [build | summarize [out.json]]")
