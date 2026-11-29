@@ -2,8 +2,37 @@
  "plan": "docs/eph-candidate-reading.md (Gate checks)",
  "la3cr2n6": {
   "nm": {
+   "done": true,
+   "atoms": 11,
+   "energy_ry": -1856.02367699,
+   "total_magnetization": null,
+   "absolute_magnetization": null,
+   "largest_site_moment": null,
+   "n_cr": 2
+  },
+  "fm": {
    "done": false,
    "atoms": 11,
+   "energy_ry": -1856.03195928,
+   "total_magnetization": 2.22,
+   "absolute_magnetization": 2.94,
+   "largest_site_moment": 0.8872,
+   "n_cr": 2,
+   "minus_nm_mev_per_cr": -56.34,
+   "fails_gate": true
+  },
+  "afm_bilayer": {
+   "done": false,
+   "atoms": 0,
+   "energy_ry": null,
+   "total_magnetization": null,
+   "absolute_magnetization": null,
+   "largest_site_moment": null,
+   "n_cr": null
+  },
+  "afm_checker": {
+   "done": false,
+   "atoms": 0,
    "energy_ry": null,
    "total_magnetization": null,
    "absolute_magnetization": null,
@@ -17,5 +46,6 @@
   "min_dos_within_50mev_per_fu": 1.5505,
   "formula_units_in_cell": 2.0,
   "verdict": "pass"
- }
+ },
+ "la3cr2n6_verdict": "fail: an order has a Cr moment of 0.2 muB or more, more than 2 meV/Cr below NM"
 }

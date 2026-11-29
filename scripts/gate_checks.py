@@ -214,7 +214,7 @@ def cmd_summarize() -> dict:
             continue
         t = f.read_text(errors="replace")
         energy = last(r"!\s+total energy\s+=\s+(-?\d+\.\d+) Ry", t)
-        n_cr = len(re.findall(r"^\s*Cr\d?\s+[-\d.]+\s+[-\d.]+\s+[-\d.]+\s*$", t.split("ATOMIC_POSITIONS")[-1], re.M)) or None
+        n_cr = len(set(re.findall(r"^\s+(\d+)\s+Cr\d?\s+tau\(", t, re.M))) or None  # pw.x's site list
         nat = int(last(r"number of atoms/cell\s+=\s+(\d+)", t) or 0)
         moments = [float(m) for m in re.findall(r"atom\s+\d+ \(R=[^)]*\)\s+charge=\s*[-\d.]+\s+magn=\s*(-?[\d.]+)", t)]
         out["la3cr2n6"][step] = {"done": "JOB DONE" in t, "atoms": nat,
@@ -227,7 +227,11 @@ def cmd_summarize() -> dict:
     for step, r in out["la3cr2n6"].items():
         if step != "nm" and r.get("energy_ry") is not None and nm.get("energy_ry") is not None:
             per_cell = r["atoms"] / nm["atoms"]                      # cells of 11 atoms in this cell
-            r["minus_nm_mev_per_cr"] = round((r["energy_ry"] - per_cell * nm["energy_ry"]) * RY_EV * 1000 / (2 * per_cell), 2)
+            n_cr = r["n_cr"] or 2 * per_cell
+            r["minus_nm_mev_per_cr"] = round((r["energy_ry"] - per_cell * nm["energy_ry"]) * RY_EV * 1000 / n_cr, 2)
+            r["fails_gate"] = bool(r["minus_nm_mev_per_cr"] < -2 and (r["largest_site_moment"] or 0) >= 0.2)
+    if any(r.get("fails_gate") for r in out["la3cr2n6"].values()):
+        out["la3cr2n6_verdict"] = "fail: an order has a Cr moment of 0.2 muB or more, more than 2 meV/Cr below NM"
     d = WORK / "li2ta3n5"
     nscf = (d / "nscf.out").read_text(errors="replace") if (d / "nscf.out").is_file() else ""
     dosf = d / "lt.dos"

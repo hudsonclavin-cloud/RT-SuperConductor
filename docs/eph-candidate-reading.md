@@ -252,3 +252,81 @@ they go with the pass.
   remaining La3Cr2N6 orders. Under the "any order" rule those orders cannot
   change the verdict on their own. The rules are unchanged; the La3Cr2N6
   verdict will be written up after an independent check.
+
+## Gate result: La3Cr2N6 fails, 2026-11-29
+
+**Main idea:** in plain PBE, La3Cr2N6 is a ferromagnet, far below the
+non-magnetic state. It fails the rule fixed above and is not a candidate.
+The prediction was 45% that it passes; it failed.
+
+| Order | Energy below non-magnetic | Cr moment | Rule |
+| --- | --- | --- | --- |
+| Ferromagnetic | 56.3 meV per Cr (58.9 using the internal energy) | 0.89 μB in QE's small sphere; 1.11 μB per Cr from the cell total | Fails at more than 2 meV and 0.2 μB |
+| Two antiferromagnetic orders | not yet run (queued last) | | They cannot turn a fail into a pass |
+
+- **The run.**
+  - Same cell, cutoffs, 9×9×4 mesh (163 points), smearing and potentials as
+    the non-magnetic run, which was non-spin-polarised.
+  - It converged in 29 cycles to 3.5×10⁻¹⁰ Ry. The magnetisation was steady
+    at 2.22 μB per cell for the last 11 cycles.
+  - It was stopped by the full disk only after printing its result. Its XML
+    record is complete. A clean rerun is queued. The numbers are in
+    `docs/gate-checks.json`.
+- **Three independent checks before recording** (numerics, setup fidelity,
+  physics with literature). None could refute the fail.
+  - [Certain] The numbers reproduce, including from the XML files.
+  - [Likely] A Stoner estimate from the non-magnetic eigenvalues predicts
+    about 54 meV per Cr.
+  - [Likely] The margin is 28 times the threshold, so neither the smearing
+    term (2.6 meV per Cr) nor the untested k-mesh can close it.
+- **Setup doubt, unlikely to matter:** the La PAW potential suggests a
+  charge-density cutoff of 537 Ry; 360 Ry ran.
+  - Both runs share this, and La is almost non-magnetic (0.03 μB).
+  - To flip the verdict, the error would have to differ by 8 mRy per cell
+    between the two runs.
+- **The Materials Project already had it magnetic.** Its own spin-polarised
+  calculation gives 2.69 μB per cell, with ordering "Unknown".
+  - `scripts/eph_read.py` flags only `is_magnetic == True`, which is False
+    for every "Unknown" row, so the flag missed La3Cr2N6.
+  - It also missed about 4,000 other rows with 0.5 μB per cell or more,
+    including 8 of the 13 compounds read above. The "magnetic in Materials
+    Project" count in `docs/eph-surrogate.md` is therefore too low.
+  - Li2Ta3N5 and LiRuN are non-magnetic in that record (ordering NM, zero
+    moment).
+  - The flag fix is a separate change.
+
+**Caveats:**
+1. [Speculative, 30–45%] The real compound could still be a Pauli or
+   exchange-enhanced paramagnet.
+   - PBE overstates magnetism in some itinerant Cr compounds and
+     near-critical metals. Cr2GeC is magnetic in PBE but spin-unpolarised in
+     experiment (Liu et al., PRB 89, 054435, 2014). Ni3Ga is the classic case
+     (Aguayo, Mazin and Singh, PRL 92, 147201, 2004).
+   - La3Cr10-xN11, from the same synthesis, is a measured Pauli paramagnet.
+   - [Certain] La3Cr2N6 itself has no magnetic, transport or neutron data.
+     The 11 works citing Cheviré et al. 2009 were checked, and none measures
+     it.
+2. [Likely] The practical answer is the same either way.
+   - A Stoner instability this strong means strong spin fluctuations, which
+     suppress phonon pairing (Berk and Schrieffer 1966).
+   - A non-magnetic phonon calculation would sit on a state that is not
+     PBE's own ground state.
+3. [Likely] The unrelaxed cell is 2.4% smaller than the measured one. A
+   larger volume usually strengthens the magnetism, so relaxing would not
+   rescue it.
+
+**What it says about the network [Likely].** The network was trained only
+on non-magnetic calculations.
+- A high Cr d density of states at the Fermi level drives both a large
+  non-magnetic coupling and the magnetic instability. So the top of its list
+  is enriched in compounds that PBE makes magnetic.
+- 8 of the 13 compounds read above carry Materials Project moments of 1 μB
+  per cell or more.
+- Its 19 K for La3Cr2N6 is a prediction for a state that PBE does not
+  choose.
+
+**Next:**
+- La3Cr2N6 comes off the queue.
+- Its lab caution stays: the only synthesis also gives La3Cr10-xN11, which
+  superconducts at 4.6 K.
+- The La PAW potential is no longer needed for a package.

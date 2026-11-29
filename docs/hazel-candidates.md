@@ -927,3 +927,12 @@ stays private under `data/raw/hazel/` with the results (AGENTS.md).
 - Main caveat: Ta–Ta pairing could open a small gap in the real material.
 - The package relaxation is queued.
 - La3Cr2N6's gate is running.
+
+**Gate result, 2026-11-29: La3Cr2N6 fails its magnetism gate. It is off
+the queue.**
+- PBE puts the ferromagnetic state 56 meV per Cr below the non-magnetic one,
+  with Cr moments of about 0.9–1.1 μB.
+- Details and caveats: `docs/eph-candidate-reading.md`.
+- Li2Ta3N5 now leads the gated list. LiRuN, third, is non-magnetic in the
+  Materials Project record but still needs its own spin-polarised check
+  before packaging.
