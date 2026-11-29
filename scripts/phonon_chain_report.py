@@ -189,15 +189,18 @@ def fortran_tokens(text: str) -> list[str]:
 
 
 def a2fsave_mesh(path: Path) -> list[int] | None:
-    """The k mesh a <prefix>.a2Fsave holds. pw.x writes nbnd and nks, then the eigenvalues, the k-points and their
-    weights, then nk1 nk2 nk3. It is read as tokens, so how the compiler wraps lines does not matter."""
+    """The k mesh a <prefix>.a2Fsave holds, or None if the file is missing or cut short. pw.x (PW/src/a2fmod.f90)
+    writes nbnd and nkstot (every k-point, collected over pools, doubled for spin polarisation), then the
+    eigenvalues, the k-points and their weights, then nk1 nk2 nk3. It is read as tokens, so how the compiler
+    wraps lines does not matter."""
     if not path.is_file():
         return None
     tokens = fortran_tokens(path.read_text(encoding="utf-8", errors="replace"))
     try:
         nbnd, nks = int(tokens[0]), int(tokens[1])
         start = 2 + nbnd * nks + 3 * nks + nks
-        return [int(t) for t in tokens[start:start + 3]]
+        mesh = [int(t) for t in tokens[start:start + 3]]
+        return mesh if len(mesh) == 3 else None
     except (IndexError, ValueError):
         return None
 
@@ -206,7 +209,8 @@ def input_mesh(path: Path) -> list[int] | None:
     """The automatic k mesh of a pw.x input (the three numbers after K_POINTS automatic)."""
     if not path.is_file():
         return None
-    match = re.search(r"K_POINTS\s*\{?\(?automatic\)?\}?\s*\n\s*(\d+)\s+(\d+)\s+(\d+)", path.read_text(encoding="utf-8"), re.I)
+    text = re.sub(r"!.*", "", path.read_text(encoding="utf-8"))     # comments, including a commented-out card
+    match = re.search(r"K_POINTS\b[^\n]*automatic[^\n]*\n\s*(\d+)\s+(\d+)\s+(\d+)", text, re.I)
     return [int(match.group(i)) for i in (1, 2, 3)] if match else None
 
 
@@ -261,6 +265,8 @@ def report(run: Path) -> dict:
         out["verdict"] = "fails: imaginary phonon mode"
     elif out["coupling_fit_mesh"]["matches"] is False:   # the frequencies stand; lambda and Tc do not
         out["verdict"] = "invalid coupling: lambda was not computed on the fit mesh (see coupling_fit_mesh)"
+    elif out["coupling_fit_mesh"]["matches"] is None:    # e.g. tmp/ deleted before the report: cannot tell
+        out["verdict"] = "coupling unverified: tmp/<prefix>.a2Fsave or the scf_fit.in mesh could not be read"
     elif out["headline"]["tc_allen_dynes_k_mu_0.13"] >= TC_RULE_K:
         out["verdict"] = "passes the rung 4 rule (no imaginary mode, Tc at least 2 K at mu* = 0.13); read Tc as an upper bound"
     else:

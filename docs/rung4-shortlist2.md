@@ -483,6 +483,9 @@ interpolation 24×24×12; phonon job limit 24 hours.
 **Pre-check** (the package's `scf.in` unchanged, then `ph.x` at single
 points; same rule as `docs/hazel-candidates.md`: below −5 cm⁻¹ fails,
 except the three whole-crystal translations at the zone centre).
+(Note, 2026-11-29: the `la2F` line was later removed from every package's
+`scf.in`; it has no effect on the frequencies. See `docs/hazel-candidates.md`,
+correction of 2026-11-29.)
 
 | Point | Lowest counted mode (cm⁻¹) | Imaginary? |
 | --- | --- | --- |

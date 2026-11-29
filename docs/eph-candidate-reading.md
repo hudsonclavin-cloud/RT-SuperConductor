@@ -417,3 +417,20 @@ an adjudicator, 22 unique works resolved by DOI].**
   - Several open-access hosts were blocked from this session.
 - [Speculative] The 50–60% for a true metal or semimetal stands. Nothing
   found moves it.
+
+**Corrections to the correction above, 2026-11-29 (from a review of it).**
+- It corrects three sentences, not two.
+- The third quote, "No sign of pairing", was never written in the section
+  above. It was the wording of the claim given to the checker. The nearest
+  text above is "the relaxation does not shorten the Ta–Ta pairs".
+- The label [Certain] fits only the measured distances. These two sentences
+  are interpretation, so they are [Likely]:
+  - "So PBE evened out the Ta network";
+  - the remark that BFGS cannot reach a barrier-separated paired state.
+- "Only the second pair and the Ta–N bonds simply followed the cell" is too
+  narrow.
+  - The 3.012 Å contact (+0.27%) and the 3.114 Å contact (+0.32%) also
+    followed the cell.
+  - The 3.096 Å contact grew 0.48%.
+- "1.5–1.9% above the measured" means: the shortest pair, 2.956 Å, is 1.9%
+  above 2.90 Å. The second pair, 3.004 Å, is 1.5% above 2.96 Å.

@@ -24,13 +24,17 @@
 # MEM=16G adds --mem=16G to every job (Slurm's default memory is used if unset).
 #
 # chain.conf may also set FIT_TIME, SCF_TIME and SMOKE_PH_TIME (defaults 01:50:00,
-# 01:00:00 and 01:50:00) for packages too large for the defaults. PH_TIME, when
-# set, still overrides the phonon job's limit in either mode.
+# 01:00:00 and 01:50:00) for packages too large for the defaults. The same names
+# set in the environment win over chain.conf, as PH_TIME does for the phonon job.
 #
 # Only scf_fit.in may set la2F. A coarse scf.in that sets it overwrites the fit
 # mesh's <prefix>.a2Fsave, and ph.x then takes the coupling from the coarse mesh
-# without any error, so such a package is refused (docs/hazel-candidates.md,
-# correction of 2026-11-29).
+# without any error (docs/hazel-candidates.md, correction of 2026-11-29). So the
+# chain refuses (exit 7) inputs that get this wrong: the package's, the run
+# directory's copies after the smoke edits, and on a resume at ph or later an
+# a2Fsave that does not hold the fit mesh. A fresh start (no START_AT) into a run
+# directory that already holds an earlier run's tmp/ or elph_dir/ is refused
+# (exit 8): ph.x's recover would reuse its results.
 #
 # ph.in sets recover = .true., so a phonon job that hits its time limit, or is
 # preempted on partner nodes, can be resubmitted with START_AT=ph and continues
@@ -47,11 +51,14 @@ repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 [ -f "$package/chain.conf" ] || { echo "not a candidate package (no chain.conf): $package" >&2; exit 2; }
 package="$(cd "$package" && pwd)"
 FULL_PH_TIME="24:00:00"
+env_fit_time="${FIT_TIME:-}" env_scf_time="${SCF_TIME:-}" env_smoke_ph_time="${SMOKE_PH_TIME:-}"
 FIT_TIME="01:50:00"
 SCF_TIME="01:00:00"
 SMOKE_PH_TIME="01:50:00"
 # shellcheck source=/dev/null
 . "$package/chain.conf"
+FIT_TIME="${env_fit_time:-$FIT_TIME}" SCF_TIME="${env_scf_time:-$SCF_TIME}"
+SMOKE_PH_TIME="${env_smoke_ph_time:-$SMOKE_PH_TIME}"
 : "${CHAIN_NAME:?chain.conf must set CHAIN_NAME}" "${PREFIX:?chain.conf must set PREFIX}"
 : "${RUN_DIR:?chain.conf must set RUN_DIR}" "${COPY_ITEMS:?chain.conf must set COPY_ITEMS}"
 dry_run="${DRY_RUN:-0}"
@@ -80,14 +87,18 @@ if [ -f "$package/PRECHECK_FAILED.txt" ]; then
   echo "note: this candidate failed its stability pre-check (see PRECHECK_FAILED.txt)" >&2
 fi
 
-la2f_set='^[[:space:]]*la2f[[:space:]]*=[[:space:]]*\.true\.'
-if grep -qiE "$la2f_set" "$package/$RUN_DIR/scf.in"; then
-  echo "refusing: $RUN_DIR/scf.in sets la2F, which would overwrite the fit mesh's $PREFIX.a2Fsave;" >&2
-  echo "  only scf_fit.in may set it (docs/hazel-candidates.md, correction of 2026-11-29)" >&2
-  exit 7
-fi
-grep -qiE "$la2f_set" "$package/$RUN_DIR/scf_fit.in" || {
-  echo "refusing: $RUN_DIR/scf_fit.in must set la2F = .true. for the interpolated coupling" >&2; exit 7; }
+# True if a pw.x input sets la2F to true in any spelling a namelist reads as true
+# (.true., .t., T, true), also after a comma on a shared line; ! comments are ignored.
+la2f_true() { sed 's/!.*//' "$1" | grep -qiE '(^|[,[:space:]])la2f[[:space:]]*=[[:space:]]*\.?t'; }
+check_la2f() {  # check_la2f <folder holding scf.in and scf_fit.in>
+  if la2f_true "$1/scf.in"; then
+    echo "refusing: $1/scf.in sets la2F, which would overwrite the fit mesh's $PREFIX.a2Fsave;" >&2
+    echo "  only scf_fit.in may set it (docs/hazel-candidates.md, correction of 2026-11-29)" >&2
+    exit 7
+  fi
+  la2f_true "$1/scf_fit.in" || {
+    echo "refusing: $1/scf_fit.in must set la2F = .true. for the interpolated coupling" >&2; exit 7; }
+}
 
 case "$run_dir" in
   "$HOME"|"$HOME"/*) echo "refusing: run_dir is under \$HOME; use the work area" >&2; exit 3 ;;
@@ -107,6 +118,14 @@ if [ "$start_at" != scf-fit ]; then
   [ -d "$run_dir/$RUN_DIR" ] || { echo "START_AT=$start_at needs an existing run directory: $run_dir" >&2; exit 2; }
   echo "resuming at $start_at; inputs in $run_dir are left as they are" >&2
 else
+  check_la2f "$package/$RUN_DIR"
+  for stale in tmp elph_dir; do
+    if [ -e "$run_dir/$RUN_DIR/$stale" ]; then
+      echo "refusing: $run_dir already holds an earlier run ($RUN_DIR/$stale)." >&2
+      echo "  Use a new run_dir, or START_AT to resume that run." >&2
+      exit 8
+    fi
+  done
   mkdir -p "$run_dir"
   for item in $COPY_ITEMS; do
     cp -r "$package/$item" "$run_dir/"
@@ -133,6 +152,22 @@ PY
     done < "$package/smoke-edits.tsv"
   fi
 fi
+# The files that will run: the copies after the smoke edits, or a resumed run's own inputs.
+check_la2f "$run_dir/$RUN_DIR"
+case "$start_at" in
+  ph|q2r|matdyn|report)  # the fit and coarse runs are done: their a2Fsave must hold the fit mesh
+    python3 - "$repo_root/scripts" "$run_dir/$RUN_DIR" "$PREFIX" <<'PY' || exit 7
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import phonon_chain_report as report
+check = report.fit_mesh_check(Path(sys.argv[2]), sys.argv[3])
+if check["matches"] is False:
+    sys.exit(f"refusing: tmp/{sys.argv[3]}.a2Fsave holds the mesh {check['a2fsave_mesh']}, not the fit mesh "
+             f"{check['scf_fit_mesh']}; start again in a new run_dir")
+PY
+    ;;
+esac
 "$repo_root/scripts/hpc/stage_inputs.sh" "$run_dir/$RUN_DIR" scf_fit scf ph q2r matdyn
 
 previous=""

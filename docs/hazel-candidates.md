@@ -161,6 +161,7 @@ are scaled from the rehearsal on 2 cores, not measured on Hazel.
 | `headline` | The 0.020 Ry row, with Allen-Dynes Tc at μ* = 0.10 and 0.13. |
 | `scf_pressure_kbar`, `scf_total_force_ry_bohr` | Should be near zero. They check the cell is relaxed. |
 | `verdict` | The candidate rule applied. For the benchmark, apply rule 1 by hand to `headline.lambda`. |
+| `coupling_fit_mesh` | Added 2026-11-29. The k mesh inside `tmp/<prefix>.a2Fsave` against the one in `scf_fit.in`. λ and Tc count, for the benchmark's rule 1 too, only when `matches` is true. Keep `tmp/` until the report has run: without it the verdict is "coupling unverified". |
 
 ## Second read of the two candidates
 
@@ -236,6 +237,9 @@ to run here.
 
 **What.** For Re3Ir and SbTe2: the package's own `scf.in` unchanged (full
 k mesh), then `ph.x` at the zone centre only, with no electron-phonon step.
+(Note, 2026-11-29: the `la2F` line was later removed from every package's
+`scf.in`. It only writes an extra eigenvalue file, so it has no effect on the
+frequencies or on any pre-check. See the correction of 2026-11-29.)
 For Re3Ir also the zone corner (½ ½ ½), where the smoke run was softest.
 
 **Rule.**
@@ -644,6 +648,8 @@ the whole six-step chain here in smoke mode with nothing to fix.
   state, q 4×4×2 for phonons, 24×24×16 for the interpolation.
 - 90 Ry; phonon job limit 24 hours.
 - The package's `run/scf.in` is the file the pre-check used, unchanged.
+  - Note, 2026-11-29: except for the `la2F` line, removed later, which has
+    no effect on the frequencies (correction of 2026-11-29).
 - The pseudopotentials are the shared ONCV set in `pp/`.
 
 **Smoke rehearsal on this machine** (`LOCAL=1`, 4 cores, coarse meshes)
@@ -1084,3 +1090,70 @@ as fast as these].**
   is about 23 of this machine's 110-minute windows.
 - The literature search found no measurement that would settle the
   metal-or-semiconductor question (`docs/eph-candidate-reading.md`).
+
+## The `la2F` fix: independent review and hardening, 2026-11-29
+
+**Main idea:** three independent reviewers could not refute the fix. They
+read the Quantum ESPRESSO 7.6 source, which matches the installed build. The
+gaps they found were in the safeguards around it, and those are now closed.
+
+**What the source confirms [Certain, QE 7.6].**
+- pw.x uses `la2F` in one place only: `IF ( la2F ) CALL a2Fsave()`
+  (`PW/src/punch.f90`). A coarse run without it leaves the fit mesh's file
+  alone, and ph.x never reads pw.x's `la2F`.
+- ph.x (`PHonon/PH/elphon.f90`, `elphsum`) computes the coupling matrix
+  elements on the coarse mesh. It interpolates them onto the fit mesh, and
+  takes the Fermi level, the density of states and the double-delta weights
+  from the fit mesh's eigenvalues.
+  - This is more exact than the earlier wording "λ is computed on the fit
+    mesh".
+- It needs the fit mesh to be a whole multiple of the coarse mesh, and a
+  multiple of the q mesh. The program stops if the q condition fails. If the
+  coarse-mesh condition fails, the results are silently wrong.
+  - All 14 packages meet both, in full and smoke mode: the fit mesh is
+    exactly twice the coarse one, and the q mesh divides both.
+- q2r.x and matdyn.x have their own `la2F` switches, which are unaffected.
+- The file's layout is as the report reads it. Its second number counts
+  every k-point (`nkstot`), doubled for spin polarisation. On both real
+  files the weights sum to 2.
+
+**Gaps found, and what was done.**
+- **The guard checked the package, not the folder that runs.** An old run
+  folder resumed with `START_AT` passed.
+  - Now the chain checks the run folder's own copies after the smoke edits,
+    on fresh runs and resumes alike.
+  - On a resume at `ph` or later, it also refuses an `a2Fsave` that does not
+    hold the fit mesh.
+- **A fresh start into a folder with an earlier run** could let ph.x's
+  `recover` reuse old coupling results, and the report would then call them
+  valid. That was already possible before this fix.
+  - Now such a start is refused, with exit code 8, when the folder holds
+    `tmp/` or `elph_dir/`.
+- **The guard's pattern missed other spellings** a namelist reads as true
+  (`.t.`, `T`, `true`, and settings sharing a line). It now matches them
+  and ignores `!` comments.
+- **The report passed silently when the evidence was missing.** That covered
+  `tmp/` deleted before the report, a cut-short file, and an unusual
+  `K_POINTS` line.
+  - A full run without a readable mesh check now gets "coupling unverified"
+    instead of a Tc verdict.
+  - A cut-short file now reads as no mesh rather than a wrong one.
+  - More `K_POINTS` spellings are read.
+  - Keep `tmp/` until the report has run. The report guide above has a new
+    row for this.
+- **The new time limits could not be overridden** from the environment.
+  Now `FIT_TIME`, `SCF_TIME` and `SMOKE_PH_TIME` in the environment win over
+  `chain.conf`, as `PH_TIME` does.
+  - Li2Ta3N5's 6-hour fit run still cannot use the 2-hour partner-node
+    route. It needs the `compute`/`normal` QOS.
+- The owner note above said "the chain would refuse an old copy anyway".
+  That held only for an old package copy. It now also holds for an old run
+  folder.
+- Tests: an LiGaIr `a2Fsave` from QE 7.6, as a fixture; every la2F
+  spelling; resumes; stale folders; every package in both modes.
+  `tests/test_phonon_candidate.py`.
+
+**Still open.** No run since the fix has taken the coupling through the fit
+mesh to the end. The Re3Ir smoke run here is in its phonon step. When it
+finishes, its report will be checked for `matches: true`. Its λ will not be
+quoted.

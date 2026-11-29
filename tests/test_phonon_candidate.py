@@ -453,3 +453,99 @@ def test_a_report_whose_coupling_used_the_coarse_mesh_is_marked_invalid(tmp_path
 def test_a_report_whose_coupling_used_the_fit_mesh_keeps_its_verdict(tmp_path):
     out = _full_run(tmp_path, (12, 12, 8))
     assert out["coupling_fit_mesh"]["matches"] is True and out["verdict"].startswith("passes")
+
+
+def test_a_real_a2fsave_from_quantum_espresso_7_6_is_read():
+    """The LiGaIr smoke rehearsal's file, written by the coarse run before the fix: 40 bands, 21 k-points, 6x6x4."""
+    path = PHONON_FIXTURES / "ligair-smoke-coarse.a2Fsave"
+    assert R.a2fsave_mesh(path) == [6, 6, 4]
+    tokens = R.fortran_tokens(path.read_text(encoding="utf-8"))
+    weights = [float(t) for t in tokens[2 + 40 * 21 + 3 * 21: 2 + 40 * 21 + 4 * 21]]
+    assert abs(sum(weights) - 2.0) < 1e-6                     # the parser lands on the weights, then the mesh
+
+
+def test_a_cut_short_a2fsave_gives_no_mesh(tmp_path):
+    text = (PHONON_FIXTURES / "ligair-smoke-coarse.a2Fsave").read_text(encoding="utf-8")
+    cut = text[:text.rindex("6           6           4")] + "6           6"
+    (tmp_path / "x.a2Fsave").write_text(cut, encoding="utf-8")
+    assert R.a2fsave_mesh(tmp_path / "x.a2Fsave") is None
+
+
+@pytest.mark.parametrize("card", ["K_POINTS automatic", "K_POINTS {automatic}", "K_POINTS (automatic)",
+                                  "k_points AUTOMATIC", "K_POINTS { automatic }", "K_POINTS automatic ! dense"])
+def test_the_input_mesh_is_read_in_every_spelling_pw_x_accepts(tmp_path, card):
+    path = tmp_path / "scf_fit.in"
+    path.write_text(f"! K_POINTS automatic\n! 2 2 2 0 0 0\n{card}\n 12 12 8 1 1 1\n", encoding="utf-8")
+    assert R.input_mesh(path) == [12, 12, 8]
+
+
+def test_a_full_run_whose_a2fsave_is_gone_is_marked_unverified(tmp_path):
+    out = _full_run(tmp_path, (12, 12, 8))
+    (tmp_path / "run/tmp/x.a2Fsave").unlink()
+    out = R.report(tmp_path / "run")
+    assert out["coupling_fit_mesh"]["matches"] is None and out["verdict"].startswith("coupling unverified")
+
+
+@pytest.mark.parametrize("line", ["la2F = .t.", "la2F = T", "la2f = true", "LA2F=.TRUE", "la2F\t=\t.true.",
+                                  "degauss = 0.02, la2F = .true."])
+def test_the_chain_refuses_every_spelling_of_la2f_true_in_the_coarse_scf(tmp_path, line):
+    import shutil
+
+    package = tmp_path / "pkg"
+    shutil.copytree(ROOT / "data/benchmarks/candidates/sbte2", package)
+    scf = package / "run/scf.in"
+    scf.write_text(scf.read_text(encoding="utf-8").replace(" &electrons", f"    {line}\n &electrons"), encoding="utf-8")
+    refused = _chain(tmp_path, package)
+    assert refused.returncode == 7 and "scf.in sets la2F" in refused.stderr
+
+
+@pytest.mark.parametrize("line", ["! la2F = .true.", "la2F = .false.", "la2F = F"])
+def test_the_chain_accepts_a_coarse_scf_that_leaves_la2f_off(tmp_path, line):
+    import shutil
+
+    package = tmp_path / "pkg"
+    shutil.copytree(ROOT / "data/benchmarks/candidates/sbte2", package)
+    shutil.copytree(ROOT / "data/benchmarks/candidates/pp", tmp_path / "pp")
+    scf = package / "run/scf.in"
+    scf.write_text(scf.read_text(encoding="utf-8").replace(" &electrons", f"    {line}\n &electrons"), encoding="utf-8")
+    assert _chain(tmp_path, package).returncode == 0
+
+
+def test_the_chain_checks_a_resumed_run_s_own_inputs_and_a2fsave(tmp_path):
+    package = ROOT / "data/benchmarks/candidates/sbte2"
+    assert _chain(tmp_path, package).returncode == 0                       # makes tmp_path/run as a fresh run
+    run = tmp_path / "run/run"
+    scf = run / "scf.in"
+    fixed = scf.read_text(encoding="utf-8")
+    scf.write_text(fixed.replace(" &electrons", LA2F + "\n &electrons"), encoding="utf-8")   # a pre-fix run folder
+    resumed = _chain(tmp_path, package, START_AT="scf")
+    assert resumed.returncode == 7 and "scf.in sets la2F" in resumed.stderr
+    scf.write_text(fixed, encoding="utf-8")
+    (run / "tmp").mkdir()
+    (run / "tmp/sbte2.a2Fsave").write_text(_a2fsave(5, 7, (6, 6, 4)), encoding="utf-8")    # the coarse mesh
+    resumed = _chain(tmp_path, package, START_AT="ph")
+    assert resumed.returncode == 7 and "not the fit mesh" in resumed.stderr
+    fit = R.input_mesh(run / "scf_fit.in")
+    assert fit == [24, 24, 16]                                            # sbte2's full fit mesh
+    (run / "tmp/sbte2.a2Fsave").write_text(_a2fsave(5, 7, fit), encoding="utf-8")
+    assert _chain(tmp_path, package, START_AT="ph").returncode == 0
+
+
+def test_a_fresh_start_into_a_folder_with_an_earlier_run_is_refused(tmp_path):
+    package = ROOT / "data/benchmarks/candidates/sbte2"
+    assert _chain(tmp_path, package).returncode == 0
+    (tmp_path / "run/run/tmp").mkdir()
+    refused = _chain(tmp_path, package)
+    assert refused.returncode == 8 and "already holds an earlier run" in refused.stderr
+
+
+def test_time_limits_set_in_the_environment_win_over_chain_conf(tmp_path):
+    out = _chain(tmp_path, ROOT / "data/benchmarks/candidates/li2ta3n5", FIT_TIME="01:55:00", PH_TIME="01:55:00")
+    assert out.returncode == 0 and "--time=06:00:00" not in out.stderr and out.stderr.count("--time=01:55:00") == 2
+
+
+@pytest.mark.parametrize("package", PACKAGES, ids=lambda p: p.name)
+def test_every_package_passes_the_chain_s_checks_in_both_modes(tmp_path, package):
+    for mode in ("smoke", "full"):
+        out = _chain(tmp_path / mode, package, mode, ALLOW_FAILED="1")
+        assert out.returncode == 0, (mode, out.stderr[-400:])
