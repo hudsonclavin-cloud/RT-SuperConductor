@@ -957,6 +957,8 @@ the queue.**
   k 8×8×8 and q 4×4×4; SrB3C3 k 8×8×8 and q 2×2×2.
 - As with the other room-temperature packages, no local pre-check or smoke
   rehearsal has been run on these two yet.
+  - Update, 2026-11-29 22:19 UTC: both have now been smoke-rehearsed here
+    (last section). No pre-check at full settings has been run.
 
 **Li2Ta3N5 package built, 2026-11-29 15:36 UTC.**
 
@@ -1212,3 +1214,63 @@ tools only.
     or "coupling unverified" verdicts. They have run only in the tests and,
     for "invalid coupling", in one reviewer's check on LiGaIr files
     relabelled as full mode.
+
+## Rehearsal: the two calibration packages run end to end, 2026-11-29 22:19 UTC
+
+**Main idea:** `mg2rhh6` and `srb3c3` each ran all six steps in smoke mode
+here, with nothing to fix. They are the first packages to run the hardened
+chain (commit 5e52e70) from a fresh start to the report.
+
+| Package | Fit run | Ground state | Phonons (smoke q-points) | q2r, matdyn, report | Whole chain |
+| --- | --- | --- | --- | --- | --- |
+| `mg2rhh6` | 27 s (8×8×8, 29 k) | 10 s (4×4×4, 8 k) | 1,341 s (2×2×2, 3 points) | 29 s | 23 min |
+| `srb3c3` | 287 s (8×8×8, 35 k) | 35 s (4×4×4, 10 k) | 1,414 s (zone centre only) | 54 s | 30 min |
+
+- **How it ran:** QE 7.6 with `LOCAL=1 CHAIN_MODE=smoke`. pw.x and ph.x ran
+  on 4 MPI processes, one thread each; q2r.x and matdyn.x ran on one.
+  - It ran from a copy of `scripts/` taken at f66a72c, so that edits to the
+    repository during the run could not reach it. That copy's chain and
+    report are the same as 5e52e70's.
+- **What the chain checked on the way:**
+  - the package's `scf.in` without `la2F`, and its `scf_fit.in` with it;
+  - a fresh run folder;
+  - each smoke edit applied exactly once;
+  - the run folder's own copies after the smoke edits;
+  - input staging: inputs and pseudopotentials present.
+  - The `a2Fsave` resume check runs only on `START_AT=ph` or later, so it
+    did not run here.
+- **The report:** both read `all_finished` true and
+  `coupling_fit_mesh.matches` true, with [8, 8, 8] against [8, 8, 8]. The
+  verdict is the fixed smoke text, "smoke run: checks the tools only, no
+  verdict".
+- **Memory:** pw.x estimated more than 30 MB (Mg2RhH6) and 78 MB (SrB3C3)
+  per process in the fit run, the larger of its two runs. ph.x estimated
+  more than 15 MB for Mg2RhH6 and printed no estimate for SrB3C3. QE's
+  estimates are lower bounds. Peak memory was not measured. These are
+  smoke meshes; the full fit mesh holds several times more k-points.
+- **What stays private:** frequencies, the stability fields and λ. The
+  calibration compounds' results stay out of the repository under the
+  2026-11-19 rule, as the room-temperature section above says.
+
+**For planning Hazel time [Speculative, within a factor of about 3].**
+These are scalings from the smoke runs by k-points and q-points, not
+measurements.
+- The phonon time follows the irreducible k-points summed over the
+  irreducible q-points. The Mg2RhH6 smoke run took 34 to 45 s per such
+  k-point at each of its three points.
+- **Mg2RhH6 full phonons:** 8 irreducible q-points on 4×4×4, with about
+  580 irreducible k-points in all on the 8×8×8 coarse mesh, against 34 in
+  the smoke run. That is about 17 times the smoke work: about 6 hours of
+  4 cores here, or 1.5 to 3 hours on 16 Hazel cores.
+- **SrB3C3 full phonons:** 4 irreducible q-points on 2×2×2. R keeps the
+  full cubic symmetry, like the zone centre (35 k-points each); X and M
+  have lower symmetry (75 each). That is about 220 k-points against 10 in
+  the smoke run, about 22 times the smoke work: about 9 hours of 4 cores
+  here, or 2 to 4 hours on 16 Hazel cores.
+- So the two should take similar times, within a factor of about 1.5.
+  These counts are a reviewer's, from the packages' symmetry, and were
+  not run.
+- Both fit inside the packages' 24-hour `FULL_PH_TIME`. The fit runs
+  (16×16×16) should take well under the 1 hour 50 minute `FIT_TIME`
+  default on 16 cores.
+- **Not yet done:** a pre-check at full settings for either package.
