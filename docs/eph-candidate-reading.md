@@ -603,3 +603,80 @@ this machine) is not run. LiRuN's magnetism check runs next.
 - The structure is unrelaxed, and only collinear orders are tried.
 - LiRuN has never been made. A pass does not make a Hazel result testable
   by experiment (the owner's queue note, `docs/hazel-candidates.md`).
+
+**Amendment before any result, 2026-12-01 19:25 UTC.** Two independent
+reviews of the plan and code above found the problems below. They are fixed
+here, before any result was read.
+- **Timing.** The queue started at 19:19 UTC. When this was written, the
+  non-magnetic run had finished and the ferromagnetic one was running.
+  Neither output had been read. The non-magnetic energy decides nothing by
+  itself.
+
+**What was wrong, and the fixes:**
+- **False pass (fixed in the code).** pw.x prints "JOB DONE" even when a
+  run pauses at the 110-minute window or stops with "convergence NOT
+  achieved". The summary counted such a run as done, with no energy, and
+  could then report a pass.
+  - Now an order counts only if it converged: an energy, and neither of
+    those messages.
+  - The queue stops on an unconverged run instead of moving on.
+  - The verdict is "incomplete" until every order has converged.
+  - `summarize-lirun` will not write its `docs/` file while incomplete.
+- **`afm_chain` was described wrongly above.** "Otherwise parallel" is
+  impossible on this net. As built, neighbours along a are opposite. Of the
+  four 2.80 Å neighbours, the two on one side along a are parallel and the
+  two on the other side opposite, so the spins run ↑↑↓↓ in steps of a/2.
+  The two slabs are alike. The input was right; the words were not.
+- **"Two rows" is cell bookkeeping.** Each slab is a slightly buckled,
+  nearly triangular Ru net, with triangles of 2.80, 2.80 and 2.95 Å. So
+  antiparallel spins are frustrated in-plane.
+  - The six orders cover three in-plane patterns: parallel (`fm`,
+    `afm_b`), stripes of parallel rows along a (`afm_a`, `afm_c`), and
+    alternation along a (`afm_chain`). Each comes with one or two choices
+    between the slabs, which are 5 Å or more apart.
+- **One starting moment only.** 0.6 of the pseudo-valence charge is about
+  9.6 μB per Ru, since it includes the 4s and 4p semicore. A run started
+  that high could settle on a high-moment branch above the non-magnetic
+  state and miss a lower one below it.
+  - Added: `fm_low`, `afm_a_low` and `afm_chain_low`, the same orders from
+    0.15 (about 2.4 μB per Ru). They are queued after the six. Every
+    order, from either start, counts under the "any order" rule.
+- **The moment measure.** QE's sphere is small (about 0.8 Å here) and
+  reads a spread-out 4d moment low.
+  - Amended: the moment in the rule is the larger of the sphere moment and
+    the absolute magnetization per Ru.
+- **No plan for a result near the line.** Added: if an order with a moment
+  of 0.2 μB or more lands between 0.5 and 5 meV per Ru below the
+  non-magnetic state, the verdict is "marginal".
+  - Then the non-magnetic run and that order are rerun on 18×11×6
+    (9×11×6 in the doubled cell), still identical k-point sets. The 2 meV
+    rule applies to the rerun.
+  - An order 5 meV per Ru or more below, with a moment, fails at once, as
+    the "any order" rule allows.
+
+**Corrections to the reasons for the prediction.** The 75% stays.
+- [Likely] The Materials Project probably started its run at its default of
+  about 0.6 μB per Ru. Its record shows only "non-magnetic" and about 0 μB.
+  Losing so weak a start is only weak evidence against a moment.
+- The Ni and Cu analogy above was misread. In Li2[(Li1−xMx)N] the moment
+  falls to zero as x reaches 1. Those compounds also have a different,
+  linear coordination.
+- Missing from "For": the dense Ru net, at 2.80 and 2.95 Å against 2.65 and
+  2.71 Å in Ru metal. That direct overlap makes the 4d bands broad.
+- The coordination is nearly planar, not planar: Ru sits 0.20 Å out of its
+  N3 plane, with N–Ru–N angles of 95°, 131° and 131°.
+
+**Further limits:**
+- The cell is the Materials Project's non-magnetic relaxation. A magnetic
+  state usually prefers a larger volume, so a pass near the line is less
+  secure.
+- **Untried orders:**
+  - the stripe that is parallel along one 2.80 Å diagonal (a 24-atom
+    cell);
+  - ↑↑↓ and 120° arrangements on the triangular net (36 atoms; the 120°
+    one is non-collinear);
+  - the other phase between slabs of `afm_chain`;
+  - a fixed-moment ferromagnetic scan.
+  - Under the "any order" rule, these could only turn a pass into a fail.
+    On a frustrated net, a non-collinear order can sit below every
+    collinear one.

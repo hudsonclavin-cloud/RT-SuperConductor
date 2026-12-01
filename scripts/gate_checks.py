@@ -40,7 +40,9 @@ QE = "/tmp/claude-0/-home-user-RT-SuperConductor/0f4c66c3-a77a-531f-aa70-6b31662
 RELAX = "/tmp/claude-0/-home-user-RT-SuperConductor/0f4c66c3-a77a-531f-aa70-6b31662ad746/scratchpad/rt-relax"
 OUT = ROOT / "docs/gate-checks.json"
 RY_EV = 13.605693123
-START_MOMENT = 0.6                                   # starting_magnetization for Cr (fraction of its valence charge)
+START_MOMENT = 0.6                                   # starting_magnetization for Cr and Ru (fraction of the whole
+LOW_MOMENT = 0.15                                    # pseudo-valence: 0.6 x 16 is about 9.6 muB for Ru); LiRuN's second start
+OUT_LIRUN = ROOT / "docs/gate-checks-lirun.json"
 
 
 def mp_structure(mp_id: str):
@@ -139,6 +141,7 @@ def queue_script(steps, folders, log_path) -> str:
               f"  {mpi} -in \"$2.run.in\" > \"$2.out\" 2>\"$2.err\"",
               "  if grep -q 'Maximum CPU time exceeded' \"$2.out\"; then log \"$1/$2 paused at the window\"; exit 3; fi",
               "  if ! grep -q 'JOB DONE' \"$2.out\"; then log \"$1/$2 FAILED (no JOB DONE): queue stopped\"; exit 1; fi",
+              "  if grep -q 'convergence NOT achieved' \"$2.out\"; then log \"$1/$2 FAILED (not converged): queue stopped\"; exit 1; fi",
               "  rm -f ./tmp/*.wfc* ./tmp/*.mix* ./tmp/*.save/wfc*  # wavefunctions are not needed afterwards; the disk is small",
               "  log \"$1/$2 ended: JOB DONE\"",
               "}"]
@@ -215,9 +218,12 @@ def num(text: str | None) -> float | None:
     return float(text) if text else None                         # None, not NaN: the JSON stays valid
 
 
-def orders_summary(folder: Path, steps, metal: str, metal_per_nm_cell: int) -> dict:
+def orders_summary(folder: Path, steps, metal: str, metal_per_nm_cell: int, cell_moment: bool = False) -> dict:
     """Energy and moments of each order's pw.x output, and the gate rule: a moment of 0.2 muB or more on a site, more
-    than 2 meV per metal atom below the non-magnetic state ("nm", which must be the first step)."""
+    than 2 meV per metal atom below the non-magnetic state ("nm", which must be the first step). With cell_moment, the
+    moment is the larger of the sphere moment and the absolute magnetization per metal atom (LiRuN's amended rule).
+    An order is done only if it converged: JOB DONE, an energy, no pause at the window and no 'convergence NOT
+    achieved' (pw.x prints JOB DONE in those cases too)."""
     key = metal.lower()
     orders: dict = {}
     for step in steps:
@@ -229,7 +235,9 @@ def orders_summary(folder: Path, steps, metal: str, metal_per_nm_cell: int) -> d
         n_metal = len(set(re.findall(rf"^\s+(\d+)\s+{metal}\d?\s+tau\(", t, re.M))) or None  # pw.x's site list
         nat = int(last(r"number of atoms/cell\s+=\s+(\d+)", t) or 0)
         moments = [float(m) for m in re.findall(r"atom\s+\d+ \(R=[^)]*\)\s+charge=\s*[-\d.]+\s+magn=\s*(-?[\d.]+)", t)]
-        orders[step] = {"done": "JOB DONE" in t, "atoms": nat,
+        converged = ("JOB DONE" in t and energy is not None and "Maximum CPU time exceeded" not in t
+                     and "convergence NOT achieved" not in t)
+        orders[step] = {"done": converged, "atoms": nat,
                         "energy_ry": float(energy) if energy else None,
                         "total_magnetization": num(last(r"total magnetization\s+=\s+(-?[\d.]+)", t)),
                         "absolute_magnetization": num(last(r"absolute magnetization\s+=\s+(-?[\d.]+)", t)),
@@ -241,7 +249,13 @@ def orders_summary(folder: Path, steps, metal: str, metal_per_nm_cell: int) -> d
             per_cell = r["atoms"] / nm["atoms"]                      # non-magnetic cells in this cell
             n_metal = r[f"n_{key}"] or metal_per_nm_cell * per_cell
             r[f"minus_nm_mev_per_{key}"] = round((r["energy_ry"] - per_cell * nm["energy_ry"]) * RY_EV * 1000 / n_metal, 2)
-            r["fails_gate"] = bool(r[f"minus_nm_mev_per_{key}"] < -2 and (r["largest_site_moment"] or 0) >= 0.2)
+            moment = r["largest_site_moment"] or 0
+            if cell_moment:
+                r[f"absolute_magnetization_per_{key}"] = round((r["absolute_magnetization"] or 0) / n_metal, 4)
+                moment = max(moment, r[f"absolute_magnetization_per_{key}"])
+            r["fails_gate"] = bool(r[f"minus_nm_mev_per_{key}"] < -2 and moment >= 0.2)
+            if cell_moment:
+                r["moment_for_rule"] = round(moment, 4)
     return orders
 
 
@@ -283,6 +297,7 @@ def cmd_summarize(out_path: str | Path | None = None) -> dict:
 
 
 LIRUN_ORDERS = ("nm", "fm", "afm_a", "afm_b", "afm_c", "afm_chain")
+LIRUN_LOW = ("fm_low", "afm_a_low", "afm_chain_low")                 # amendment of 2026-12-01: the same orders from LOW_MOMENT
 
 
 def lirun_signs(structure, order: str) -> list[float]:
@@ -293,8 +308,11 @@ def lirun_signs(structure, order: str) -> list[float]:
       afm_a:     the two rows of a slab opposite (the four 2.80 A neighbours opposite); the slabs alike
       afm_b:     each slab parallel; the two slabs opposite
       afm_c:     the two rows of a slab opposite, and the slabs in the other phase from afm_a
-      afm_chain: (cell doubled along a) neighbours along a opposite; otherwise parallel
+      afm_chain: (cell doubled along a) neighbours along a opposite; of the four 2.80 A neighbours, the two at +a/2
+                 parallel and the two at -a/2 opposite (up up down down in steps of a/2 along x); the slabs alike
+    Each slab is a slightly buckled, nearly triangular Ru net; the "rows" are bookkeeping for the cell.
     """
+    order = order.removesuffix("_low")
     signs = []
     for site in structure:
         if site.specie.symbol != "Ru":
@@ -318,6 +336,7 @@ def cmd_build_lirun() -> None:
     d = WORK / "lirun"
     d.mkdir(parents=True, exist_ok=True)
     pp = WORK / "pp"
+    pp.mkdir(exist_ok=True)
     for element in ("Li", "N", "Ru"):
         if not (pp / f"{element}_ONCV_PBE_sr.upf").is_file():
             shutil.copy(PP_LOCAL / f"{element}_ONCV_PBE_sr.upf", pp / f"{element}_ONCV_PBE_sr.upf")
@@ -331,26 +350,40 @@ def cmd_build_lirun() -> None:
     plain = lambda s: s.specie.symbol  # noqa: E731
     (d / "nm.in").write_text(pw_text("nm", "scf", cell, plain, None, k))
     (d / "fm.in").write_text(pw_text("fm", "scf", cell, plain, {"Ru": START_MOMENT}, k))
-    for order in LIRUN_ORDERS[2:]:
-        structure, mesh = (double, k_double) if order == "afm_chain" else (cell, k)
+    (d / "fm_low.in").write_text(pw_text("fm_low", "scf", cell, plain, {"Ru": LOW_MOMENT}, k))
+    for order in LIRUN_ORDERS[2:] + LIRUN_LOW[1:]:
+        start = LOW_MOMENT if order.endswith("_low") else START_MOMENT
+        structure, mesh = (double, k_double) if order.startswith("afm_chain") else (cell, k)
         signs = lirun_signs(structure, order)
         label = {id(site): ("Ru1" if sign > 0 else "Ru2") if sign else site.specie.symbol
                  for site, sign in zip(structure, signs)}
         (d / f"{order}.in").write_text(pw_text(order, "scf", structure, lambda s: label[id(s)],
-                                               {"Ru1": START_MOMENT, "Ru2": -START_MOMENT}, mesh))
-    steps = [(f"{d}", order) for order in LIRUN_ORDERS]
+                                               {"Ru1": start, "Ru2": -start}, mesh))
+    steps = [(f"{d}", order) for order in LIRUN_ORDERS + LIRUN_LOW]
     (WORK / "lirun-queue.sh").write_text(queue_script(steps, (f"{d}",), WORK / "lirun-queue.log"))
     print(json.dumps({"lirun_sites": len(cell), "k": k, "double_sites": len(double), "k_double": k_double}, indent=1))
 
 
+def lirun_verdict(orders: dict) -> str:
+    """The rule as amended before any result (docs/eph-candidate-reading.md, 2026-12-01)."""
+    magnetic = [r for o, r in orders.items() if o != "nm" and r.get("minus_nm_mev_per_ru") is not None
+                and r.get("moment_for_rule", 0) >= 0.2]
+    if any(r["minus_nm_mev_per_ru"] <= -5 for r in magnetic):
+        return "fail: an order has a Ru moment of 0.2 muB or more, 5 meV/Ru or more below NM"
+    if not all(orders.get(o, {}).get("done") for o in LIRUN_ORDERS + LIRUN_LOW):
+        return "incomplete"
+    if any(-5 < r["minus_nm_mev_per_ru"] < -0.5 for r in magnetic):
+        return "marginal: rerun nm and that order on 18x11x6 (9x11x6 doubled); the 2 meV/Ru rule applies to that rerun"
+    return "pass"
+
+
 def cmd_summarize_lirun(out_path: str | Path | None = None) -> dict:
-    out: dict = {"plan": "docs/eph-candidate-reading.md (LiRuN gate, 2026-12-01)",
-                 "lirun": orders_summary(WORK / "lirun", LIRUN_ORDERS, "Ru", 4)}
-    out["lirun_verdict"] = ("fail: an order has a Ru moment of 0.2 muB or more, more than 2 meV/Ru below NM"
-                            if any(r.get("fails_gate") for r in out["lirun"].values()) else
-                            "pass" if all(out["lirun"].get(o, {}).get("done") for o in LIRUN_ORDERS) else
-                            "incomplete")
-    write_summary(out, Path(out_path) if out_path else ROOT / "docs/gate-checks-lirun.json")
+    out: dict = {"plan": "docs/eph-candidate-reading.md (LiRuN gate, 2026-12-01, and its amendment)",
+                 "lirun": orders_summary(WORK / "lirun", LIRUN_ORDERS + LIRUN_LOW, "Ru", 4, cell_moment=True)}
+    out["lirun_verdict"] = lirun_verdict(out["lirun"])
+    if out_path is None and out["lirun_verdict"] == "incomplete":
+        sys.exit(f"the gate is incomplete; {OUT_LIRUN} is kept for the final summary (pass a scratch path to look)")
+    write_summary(out, Path(out_path) if out_path else OUT_LIRUN)
     return out
 
 
