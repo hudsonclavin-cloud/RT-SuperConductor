@@ -537,3 +537,69 @@ main idea above, which called La3Cr2N6 a ferromagnet.
   - `scripts/gate_checks.py summarize` had written to that path. It now
     refuses to replace an earlier summary and takes a new path instead
     (`tests/test_gate_checks.py`).
+
+## Li2Ta3N5 set aside; the LiRuN gate planned, 2026-12-01, before any result
+
+**The owner's decision (2026-12-01):** Li2Ta3N5 is set aside. Its package
+stays built and is not queued, and its local pre-check (about 41 hours on
+this machine) is not run. LiRuN's magnetism check runs next.
+- The reasons are in the Li2Ta3N5 sections above and in
+  `docs/hazel-candidates.md`:
+  - no measurement says whether it is a metal (estimate 50–60%,
+    [Speculative]);
+  - its 2×2×1 q mesh could not clear the Ta–Ta pairing risk;
+  - it is the costliest package by far (phonons 56–230 hours on 16 cores).
+- What would bring it back: a measurement showing that it conducts (for
+  example in Brokamp's 1991 Dortmund dissertation), or Hazel time to spare
+  after the other packages.
+
+**LiRuN: is it non-magnetic?**
+- **Why ask.** The Materials Project's spin-polarised run started
+  ferromagnetic and ended with no moment. No antiferromagnetic order was
+  tried. The network's 10.5 K assumes a non-magnetic state.
+- **Structure.** mp-aaacgoop, Pnma, 12 atoms, unrelaxed, as for La3Cr2N6.
+  The four Ru sit in two slabs (z near ¼ and ¾).
+  - Each slab holds two rows of Ru, at x = ¼ and ¾. Each Ru has four Ru of
+    the other row at 2.80 Å, and two of its own row along a at 2.95 Å.
+  - Ru has three N at 1.93 and 2.00 Å.
+- **Six orders, each a self-consistent run:**
+  1. `nm`: non-magnetic, not spin-polarised;
+  2. `fm`: ferromagnetic;
+  3. `afm_a`: the two rows of a slab opposite, so the four 2.80 Å
+     neighbours are opposite; both slabs alike;
+  4. `afm_b`: each slab parallel; the two slabs opposite;
+  5. `afm_c`: the two rows of a slab opposite, with the slabs in the other
+     phase from `afm_a`;
+  6. `afm_chain`: neighbours along a opposite, otherwise parallel, in the
+     cell doubled along a (24 atoms).
+- **Settings, as for La3Cr2N6:** ONCV PBE potentials for Li, N and Ru;
+  90 Ry; Marzari-Vanderbilt smearing of 0.01 Ry; `conv_thr` 10⁻⁹ Ry; Ru
+  starting at 0.6 of its valence charge.
+  - The meshes are 12×7×4 in the 12-atom cell and 6×7×4 in the doubled
+    cell. These are the same k-points, so all six energies compare on one
+    footing. The La3Cr2N6 checkerboard lacked this.
+- **Script:** `scripts/gate_checks.py build-lirun`, then
+  `data/raw/gate-checks/lirun-queue.sh`, then `summarize-lirun`, which
+  writes `docs/gate-checks-lirun.json`. `tests/test_gate_checks.py` checks
+  each order's spin pattern against the Ru–Ru distances.
+
+**Rule, the same as for La3Cr2N6:**
+
+| Result | Verdict |
+| --- | --- |
+| No order ends with a Ru moment of 0.2 μB or more at an energy more than 2 meV per Ru below the non-magnetic state | **Passes**: relax it and build its package, as for Li2Ta3N5 |
+| Any order does | **Fails**: not a candidate |
+
+**Prediction [Speculative]: LiRuN passes, 75%.**
+- For: the Materials Project's ferromagnetic start lost its moment. Ru's 4d
+  bands are broad, and formally Ru²⁺ (d⁶) favours low spin.
+- Against: the related lithium nitridometalates of Ni and Cu carry local
+  moments. The planar three-fold coordination is unusual. No
+  antiferromagnetic order has been tried.
+
+**Limits [Certain]:**
+- PBE can over- or understate magnetism, so a pass is necessary, not
+  sufficient.
+- The structure is unrelaxed, and only collinear orders are tried.
+- LiRuN has never been made. A pass does not make a Hazel result testable
+  by experiment (the owner's queue note, `docs/hazel-candidates.md`).

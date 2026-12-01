@@ -1274,3 +1274,13 @@ measurements.
   (16×16×16) should take well under the 1 hour 50 minute `FIT_TIME`
   default on 16 cores.
 - **Not yet done:** a pre-check at full settings for either package.
+
+## Queue update, 2026-12-01: Li2Ta3N5 set aside; LiRuN's gate next
+
+- **The owner's decision (2026-12-01):** Li2Ta3N5 is set aside. Its package
+  (`data/benchmarks/candidates/li2ta3n5/`) stays built and is not queued.
+  Its local pre-check is not run.
+- LiRuN, third on the gated list, has its magnetism gate run here next. The
+  plan, rule and prediction were written before any result:
+  `docs/eph-candidate-reading.md`, "Li2Ta3N5 set aside; the LiRuN gate
+  planned".
