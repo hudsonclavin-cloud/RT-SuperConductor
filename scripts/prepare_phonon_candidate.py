@@ -77,6 +77,16 @@ CANDIDATES = {
     "li2ta3n5": {"mp_id": "mp-aaaabqfb", "formula": "Li2Ta3N5", "k": (10, 10, 4), "q": (2, 2, 1),
                  "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "96:00:00",
                  "fit_time": "06:00:00", "smoke_ph_time": "08:00:00"},
+    # Passed its magnetism gate (docs/eph-candidate-reading.md, "LiRuN gate result"): every collinear order tried
+    # ended with no moment. Pnma, 12 atoms. k spacing 0.18, 0.17 and 0.16 per angstrom, as for Li2Ta3N5. q spacing
+    # about 0.53 and 0.66 per angstrom in the a-b plane of the Ru net (each Ru has four Ru at 2.80 angstrom along the
+    # a/2 + b/2 diagonals and two at 2.95 along a); nq3 = 1 samples nothing along c, where the Ru slabs are 5 angstrom
+    # or more apart. Six irreducible q points; phonons estimated at about 15-45 hours on 16 cores, so 96 hours leaves
+    # margin. The fit run (585 irreducible k-points) fits the default FIT_TIME. The smoke phonon step runs four q
+    # points (Gamma, X, Y, S), more than the 1 h 50 min default allows.
+    "lirun": {"mp_id": "mp-aaacgoop", "formula": "LiRuN", "k": (12, 8, 4), "q": (4, 2, 1),
+              "smoke_k": (6, 4, 2), "smoke_q": (2, 2, 1), "matdyn_k": (24, 16, 8), "ph_time": "96:00:00",
+              "smoke_ph_time": "06:00:00"},
 }
 
 # Starting structures that are not in the Materials Project snapshot: the Alexandria PBE database

@@ -680,3 +680,76 @@ here, before any result was read.
   - Under the "any order" rule, these could only turn a pass into a fail.
     On a frustrated net, a non-collinear order can sit below every
     collinear one.
+
+## LiRuN gate result, 2026-12-01: passes, no moment in any order tried
+
+**Main result [Certain]: LiRuN passes its magnetism gate.** All eight
+spin-polarised runs lost their starting moment and ended non-magnetic. With
+the non-magnetic reference, that makes nine runs. The rule and prediction
+are the ones above, written and amended before any output was read.
+
+**What ran.** The queue started at 19:19 UTC and finished at 22:38 UTC.
+- `afm_chain` reached the 110-minute window, paused, and resumed from where
+  it stopped. Every other order ran in one go.
+- All nine final outputs (`<order>.out`) have an energy. None says
+  "convergence NOT achieved" or "Maximum CPU time exceeded". Only the
+  paused first part of `afm_chain` (`afm_chain.out.0`) says the latter.
+- `summarize-lirun` gave the verdict "pass", first into a scratch file
+  (22:38 UTC). It then wrote `docs/gate-checks-lirun.json` (22:42 UTC),
+  just after the relaxation below had started.
+
+**The results:**
+
+| Order | `starting_magnetization` (fraction of valence charge) | Moment at the start (μB per cell) | Moment at the end | Energy minus non-magnetic (meV per Ru) |
+| --- | --- | --- | --- | --- |
+| `fm` | 0.6 | 14.1 total, 14.8 absolute | 0.00 | +0.03 |
+| `afm_a` | 0.6 | 0.0 total, 14.6 absolute | 0.00 | +0.03 |
+| `afm_b` | 0.6 | 0.0 total, 14.4 absolute | 0.00 | +0.03 |
+| `afm_c` | 0.6 | 0.0 total, 14.6 absolute | 0.00 | +0.03 |
+| `afm_chain` (24 atoms) | 0.6 | 0.0 total, 28.7 absolute | 0.00 | +0.03 |
+| `fm_low` | 0.15 | 2.9 total, 3.4 absolute | 0.00 | +0.03 |
+| `afm_a_low` | 0.15 | 0.0 total, 3.7 absolute | 0.00 | +0.03 |
+| `afm_chain_low` (24 atoms) | 0.15 | 0.0 total, 7.8 absolute | 0.00 | +0.03 |
+
+- The "moment at the start" column is the first self-consistent step of each run, as
+  printed by pw.x (for `afm_chain`, the first of its two outputs; it had
+  fallen to 0.24 absolute when it paused). The end column is both the total
+  and the absolute magnetization; every site moment is also 0.0000.
+- **Every spin-polarised run reached the same state.** Each 12-atom energy is
+  −949.50346746 Ry, and each 24-atom energy is exactly twice that. The
+  non-magnetic run (spin not polarised) is 1.0 × 10⁻⁵ Ry per 12-atom cell
+  lower. That is 0.03 meV per Ru: a numerical offset, probably between the
+  spin-polarised and unpolarised code paths. It is not a magnetic state.
+  Every moment is zero, and the spin-polarised energy is the higher one.
+- No order has a moment, so neither the 2 meV line nor the "marginal" rerun
+  on the denser mesh applies.
+
+**The prediction** was a pass at 75% [Speculative]. It came true. One
+outcome says little about whether 75% was well calibrated.
+
+**What the pass does and does not show:**
+- [Certain] In PBE, at the Materials Project's non-magnetic cell, none of the
+  five collinear orders tried holds a Ru moment. Those five orders cover
+  three in-plane patterns and took eight runs. `fm`, `afm_a` and
+  `afm_chain` were started both high and low; `afm_b` and `afm_c` were
+  started high only.
+- [Likely] The untried orders listed above are unlikely to change this.
+  - The antiferromagnetic stripe and chain runs collapsed from both starts,
+    as did the ferromagnetic one. That argues against a robust local Ru
+    moment, which most of the untried orders would need.
+  - The ferromagnetic collapse alone would not show this. In a metal, a
+    moment can form at one wave vector while the ferromagnet stays
+    non-magnetic (chromium is the textbook case).
+  - What remains is a spin-density wave at a wave vector not tried, such as
+    the corner of the triangular net's zone or a period of three.
+  - I put a magnetic order missed in PBE at this cell at 10% or less
+    [Speculative].
+- [Certain] The limits above still hold. PBE can misjudge magnetism. The cell
+  is unrelaxed. LiRuN has never been made, so a Hazel result could not be
+  tested by experiment.
+
+**Next, by the pre-registered rule:** relax LiRuN at
+the package settings and build its package, as for Li2Ta3N5. The
+variable-cell relaxation started here at 22:42 UTC, non-magnetic, with the
+package's potentials, 90 Ry cutoff and k mesh 12×8×4
+(`scripts/prepare_phonon_candidate.py`, entry `lirun`).

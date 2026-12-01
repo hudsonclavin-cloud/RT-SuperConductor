@@ -1284,3 +1284,8 @@ measurements.
   plan, rule and prediction were written before any result:
   `docs/eph-candidate-reading.md`, "Li2Ta3N5 set aside; the LiRuN gate
   planned".
+- Update, 2026-12-01 22:43 UTC: **LiRuN passed its magnetism gate.** All eight
+  spin-polarised runs lost their moment and ended non-magnetic
+  (`docs/gate-checks-lirun.json`; write-up in `docs/eph-candidate-reading.md`,
+  "LiRuN gate result"). Its relaxation at the package settings started at
+  22:42 UTC. The package follows, as for Li2Ta3N5.
