@@ -1723,3 +1723,94 @@ all 36 modes count.
   unless the owner stops it.
 - If the zone-centre job itself crashes, the wrapper stops before Z. Z
   then has to be started by hand.
+
+## Update, 2026-12-02 09:30 UTC: Z runs here, and only after a zone-centre pass
+
+- **The owner's decision (2026-12-02):** "keep it here, stop Z if Γ fails".
+  - Both pre-checks stay on this machine, and Z does not run if the
+    zone-centre run fails.
+  - This replaces "If the zone-centre run fails the rule first, Z still
+    runs, as asked, unless the owner stops it" in the plan above.
+  - It also changes "If the zone-centre job itself crashes ... Z then has to
+    be started by hand": Z now waits until the zone-centre run has
+    completed and passed.
+- **How the wrapper applies it.** It starts Z only on a clear pass of the
+  zone-centre run, checked by a script in the scratch space
+  (`gate_gamma.py`). A clear pass needs all of these:
+  - **From the raw `ph.x` output** (`lirun.gamma.dyn`), where the rule is
+    read, as in `precheck.csv`:
+    - 36 modes at q = 0;
+    - exactly three of them translations, by the report's own test: the
+      mass-weighted overlap with a whole-crystal slide is at least 0.9,
+      with the masses read from the file's header (see the 2026-11-17
+      update). A file without masses is unclear; the report's older
+      fallback test is not used;
+    - every other mode at or above −5 cm⁻¹.
+  - **From `dynmat.x`, with the sum rule applied, as an extra condition:**
+    - 36 modes;
+    - the three closest to zero below 1 cm⁻¹ in size;
+    - every other mode at or above −5 cm⁻¹;
+    - its output no older than the `.dyn` file.
+- **When it took effect.** The window now running (started 08:46 UTC) runs
+  the fixed wrapper and the guarded queue; both were in place before it
+  started. No version of the gate has run yet. The wrapper calls the gate
+  only when the zone-centre run ends, so the version in the scratch space at
+  that moment decides.
+- **Why the raw check comes first.** Independent reviewers found the first
+  version of the gate unsafe before it ever ran.
+  - It judged the counted modes only after the sum rule. On the raw output
+    it only checked that no more than three modes were below −5 cm⁻¹,
+    without telling translations from other modes. So a translation below
+    −5 cm⁻¹ could hide an optical mode below it.
+  - [Likely] The sum rule can move a raw soft mode from just below −5 cm⁻¹
+    to above it.
+  - In synthetic tests (made-up files), two such cases gave "clear pass"
+    although they fail the rule. The fixed gate rejects both.
+    - It still passes a normal case, and a case like SbTe2's, with two of
+      its translations at −10.7 cm⁻¹ (paired with the normal case's
+      `dynmat.x` output).
+    - A second review fuzzed it with 400 random cases and found no false
+      pass.
+  - The gate has not yet read a real 36-mode file. The report functions it
+    calls read the real `ph.x` files in `tests/fixtures/phonon/` correctly.
+    This `dynmat.x` build was run once on one of them and gave the format
+    the gate reads.
+- **Anything else leaves Z unstarted:** a fail, or a result the script
+  cannot call clearly. That covers output it cannot read, other than three
+  translations, `dynmat.x` disagreeing with the raw check, and `dynmat.x`
+  output older than the `.dyn` file.
+  - The zone-centre result is then judged by hand under the rule, as for the
+    earlier pre-checks: the raw `ph.x` frequencies, translations found by the
+    same test, and `dynmat.x` as a cross-check.
+  - The verdict is written here and in `precheck.csv`.
+  - Z is started by hand only if that verdict is a pass. It then continues
+    with its own queue in later windows, not the wrapper.
+- **The verdict always comes from reading the output under the rule.** The
+  script only decides whether Z may start at once, and with it whether the
+  zone-centre scratch is deleted at once.
+- **The zone-centre scratch** (`lirun/tmp`, about 5 GB).
+  - The wrapper deletes it only after a clear pass, and before Z starts.
+  - On a fail, an unclear result or a crash it is kept.
+  - If the result is then judged a pass by hand, it is deleted before Z is
+    started by hand. After a fail it stays until the owner decides.
+- **After a crash** (the wrapper exits 1), nothing is rerun until the output
+  has been read.
+  - The zone-centre queue now refuses to restart a run that ended without a
+    clean finish or a pause. Before, it would have started `ph.x` again from
+    the first mode and overwritten its output. The Z queue has had the same
+    guard from the start.
+  - A `dynmat.x` failure shows as exit 4 (unclear), and `dynmat.x` is then
+    rerun by hand. A Z crash shows as exit 11.
+- **The gate and the wrapper live only in the scratch space.** If a restart
+  erases it, Z does not start by itself.
+- **The 75% prediction for Z is kept as written, with this scoring note.**
+  - It was set when Z was to run whatever the zone-centre result.
+  - It is scored only if Z runs to a result. If Z does not run, it is left
+    unscored: it counts neither as a pass nor as a fail.
+  - The figure scored stays 75%.
+  - [Speculative] Given a zone-centre pass, a pass at Z is if anything a
+    little more likely, because a structure that is stable at the centre is
+    less likely to be unstable elsewhere. If the two results are not
+    negatively related, that chance lies between 75% (if they are
+    independent) and about 85% (0.75 ÷ 0.88, if every pass at Z comes with
+    a pass at the centre). This range is not a new prediction.
