@@ -1359,3 +1359,248 @@ measurements.
   - It does not show that LiRuN can be made. It has never been made.
   - It does not give its coupling or Tc. Those would come from a full Hazel
     run, and stay private under the 2026-11-19 rule.
+
+## LiRuN package: independent checks, cost, and status, 2026-12-02 03:00 UTC
+
+**Main idea:** the package copies the relaxed structure faithfully and
+passes every check the chain applies. Three findings matter more than the
+details:
+- **Small pockets.** In PBE, LiRuN is a low-carrier metal, with small hole
+  and electron pockets. On the 12×8×4 mesh they are no deeper than the
+  package's 0.02 Ry smearing.
+- **Nothing computed at q_z = ½.** The phonon run computes no point with
+  q_z = ½. The repo's force-field screen found its lowest frequency,
+  +20.3 cm⁻¹ and stable, at Z = (0 0 ½), the zone-boundary point nearest Γ.
+  That screen failed its validation.
+- **Smoke limit raised.** By a [Speculative] scaled estimate, the 6-hour
+  smoke phonon limit had too little margin. It is now 12 hours.
+
+**Status:** built and checked. The zone-centre pre-check is running (4 of
+36 modes done at 02:59 UTC). LiRuN is not queued; queuing it is the
+owner's call after the pre-check.
+
+**How it was checked.** Five independent checks ran from 01:44 to 02:42
+UTC, then a completeness critic.
+- They raised 20 problems. A skeptic re-examined each of the 13 that were
+  not cosmetic; the 7 cosmetic ones were not re-examined.
+- They edited nothing in the repository or the pre-check.
+- Two readers then reviewed this write-up against the evidence before
+  commit.
+- **One change to the pre-check afterwards** (02:44 UTC): its `dynmat.in`
+  got `filout = 'lirun.gamma.modes'`. `dynmat.x`'s default output file is
+  `dynmat.out`, the same file its screen output is saved to. Nothing else
+  in the pre-check changed.
+
+**Axis labels used below.** In the package's axes (a = 2.935, b = 4.735,
+c = 9.731 Å): X = (½ 0 0), Y = (0 ½ 0), Z = (0 0 ½), S = (½ ½ 0),
+U = (½ 0 ½), T = (0 ½ ½), R = (½ ½ ½). `lirun.cif` uses the standard Pnma
+setting: its a, b and c are the package's c, a and b.
+
+**What the checks confirmed [Certain].**
+- **Structure.** The lattice rows equal the relaxation's final block
+  exactly. Every position agrees to 5×10⁻¹⁰, a correct rounding to 9
+  decimals. `lirun.cif` is the same structure.
+- **The rebuild.**
+  - The generator's own functions, run on the saved final block, reproduce
+    all five `run/*.in` files and `lirun.cif` byte for byte.
+  - Diffed directly against the pre-restart listing, the eight listed files
+    were identical.
+  - Since the smoke-limit change below, `chain.conf` differs from that
+    listing in `SMOKE_PH_TIME` only.
+- **The relaxed structure is a stationary point, checked again here.** The
+  pre-check's ground state at the packaged structure reproduced the
+  relaxation's final run:
+  - total energy −949.50305432 Ry, identical;
+  - total force 0.000106 Ry/bohr;
+  - pressure 0.00 kbar.
+  So the lost output files are not needed to show this.
+- Symmetry: Pnma kept, at tolerances from 10⁻⁷ to 10⁻¹ Å.
+- **Pseudopotentials.** The checksums match `package.json`. The relaxation
+  read the same directory and, [Likely], the same bytes: the three files
+  are unchanged in Git since before it started.
+- Of the two `pw.x` inputs, only `scf_fit.in` sets `la2F`. (`q2r.in` and
+  `matdyn.in` also set it, as the coupling step needs.) Each smoke edit
+  matches once.
+- **Chain.** `DRY_RUN=1` exits cleanly in smoke and full mode, and again
+  after the smoke-limit change, with the smoke phonon job at 12:00:00.
+  - The three `la2F` refusals (exit 7) and the stale-run refusal (exit 8)
+    fire when their conditions are planted in a scratch copy. The package
+    passes them.
+  - The other refusals (exits 2, 3, 5 and 6) were not planted.
+- The tests pick up the new package automatically
+  (`tests/test_phonon_candidate.py`).
+- **Counts.** spglib gives the following. The 585, the six q-points and
+  the four smoke q-points are the code comment's figures, and all match.
+  - Irreducible k-points: 105 for 12×8×4 (Quantum ESPRESSO prints the
+    same), 585 for the fit mesh and 24 for the smoke mesh.
+  - Irreducible q-points: six on 4×2×1 (Γ, (¼ 0 0), X, Y, (¼ ½ 0), S) and
+    four on 2×2×1 (Γ, X, Y, S).
+- **Gate.** `docs/gate-checks-lirun.json` supports the comment's "every
+  collinear order tried ended with no moment".
+
+**LiRuN's small pockets.** The figures come from the pre-check's ground
+state, on the 12×8×4 mesh. The critic found them, and they were checked
+again here.
+- [Certain] **Band edges.**
+  - Hole bands top out at +0.165 and +0.248 eV above the Fermi level.
+  - An electron band bottoms out at −0.067 eV.
+  - The next band up starts 0.029 eV above the Fermi level.
+  - The true band edges between mesh points may lie further out.
+  - On this mesh the top hole band and the electron band touch. So whether
+    LiRuN is a semimetal in the strict sense is not settled.
+- [Certain] **Carriers.**
+  - Only 28 of 6,090 eigenvalues lie within 0.1 eV of the Fermi level.
+  - A step count gives 0.14 holes and 0.05 electrons per 12-atom cell. In
+    a compensated semimetal the two would be equal, so this mesh is too
+    coarse to count them well.
+- [Certain] **Density of states at the Fermi level.**
+  - It is 2.6–2.8 states/eV per cell, counting both spins. That uses a
+    Gaussian exp(−(E/σ)²) with σ = 0.05–0.27 eV; with σ as a standard
+    deviation, 0.27 eV gives 3.3.
+  - That is 0.65–0.70 per formula unit and 0.22–0.23 per atom.
+  - This is not low by itself: Li2Ta3N5 had about 0.16 per atom.
+  - It is not directly comparable with Li2Ta3N5's gate, which used a
+    tetrahedron density of states and a no-gap test.
+- **What sets LiRuN apart** is not that density but where it sits: in
+  small pockets holding about 0.05–0.14 carriers per cell.
+- [Likely] **Consequences.**
+  - The package's smearing, 0.02 Ry (0.27 eV), is about as deep as the
+    pockets. The report's headline coupling broadening is the same size.
+  - So the phonons and the coupling may depend on the smearing. No earlier
+    package was checked for this.
+  - A wide smearing spreads occupations over the whole depth of the
+    pockets. That can overstate metallic screening at Γ, and wash out
+    softening from the Fermi surface at q ≠ 0.
+  - So a zone-centre pass at 0.02 Ry may be weaker evidence here than for
+    compounds with larger Fermi surfaces (not checked for the earlier
+    packages).
+  - The ground-state mesh is also sparse for pockets this small: 209
+    k-points per Å⁻³, about 35% fewer than Li2Ta3N5's 324, and the 4th
+    sparsest of the 15 packages.
+- **Correction to the plan above.** Its prediction cites "LiRuN is a
+  metal, which tends to screen the polar distortions".
+  - That reason is weaker than it looks: how strongly LiRuN screens
+    depends on the smearing.
+  - The 88% is left as recorded, because it was set before any result.
+    With one of its two reasons weakened, it may be optimistic.
+- **The network's 10.5 K.** The electron-phonon network's prediction for
+  LiRuN is a machine-learning estimate, already listed in
+  `docs/eph-candidate-reading.md`, not a Hazel result. It does not use the
+  band structure. [Speculative] Which way the small pockets move the real
+  coupling is not known.
+- **Not run (the owner's call):** the zone-centre point again at 0.01 Ry on
+  a denser k mesh. It would show whether the frequencies depend on the
+  smearing.
+
+**What LiRuN's phonon run can and cannot show.**
+- [Certain] The 4×2×1 q mesh computes Γ, (¼ 0 0), X, Y, (¼ ½ 0) and S.
+  - It computes nothing with q_z = ½ (Z, U, T, R).
+  - The report judges stability only from the points it computed.
+- The plan above says "X, Y, S and Z are not checked here". That is about
+  the local pre-check. Hazel's run will compute X, Y and S, but not Z.
+- **The force-field screen.**
+  - [Certain] The CHGNet screen of shortlist 2
+    (`data/benchmarks/rung4/shortlist2-screened.csv`, row 33) gives LiRuN's
+    lowest mode as +20.3 cm⁻¹ at (0 0 ½), against +28.5 cm⁻¹ at Γ. None of
+    its 8 points was unstable.
+  - [Likely] (0 0 ½) there is Z along the package's long c axis.
+  - [Likely] It is weak evidence. The screen failed its validation: it
+    flagged 17 of 60 made compounds, against a 20% limit
+    (`docs/rung4-shortlist2.md`, "Step 7").
+  - Because it errs towards soft modes, its stable +20.3 cm⁻¹ at Z leans
+    towards stability, but cannot establish it.
+- [Speculative] **Why the computed points do not cover Z.**
+  - If the slabs were only weakly coupled, Γ, X, Y and S would bound the
+    frequencies at q_z = ½.
+  - But Li–N bonds of 2.08–2.10 Å link the slabs, so that bound is loose.
+  - An instability at Z, U, T or R would double the cell along c, for
+    example one driven by the Fermi surface. It would go unseen.
+- The package keeps 4×2×1. A 4×2×2 mesh would have 12 irreducible points,
+  about twice the cost.
+- **Not run (the owner's call):** a local pre-check point at Z. Being away
+  from Γ, it costs about 1 to 1.4 times as much per mode, roughly 10 to 14
+  hours on these 4 cores [Speculative].
+
+**Cost on Hazel, 16 cores [Speculative, scaled from the local zone-centre
+pre-check].**
+- **Measured here:** the first three modes at Γ took 16.0, 18.3 and 15.8
+  minutes on 4 cores with 4 k-point pools. They needed 9, 10 and 9
+  iterations, about 111 s each after a shorter first one.
+- **The scaling assumes:**
+  - Hazel's cores are as fast as these;
+  - a parallel efficiency of 0.5–0.9 for 16 processes in one k-point pool;
+  - 8–11 iterations per mode;
+  - 1.2–1.4 times the cost per mode and k-point away from Γ, from the
+    LiGaIr pre-check;
+  - 1.05–1.3 times for the electron-phonon step.
+
+| Step | Estimate on 16 cores | Limit |
+| --- | --- | --- |
+| Fit run (585 k-points) | 12–22 min | 1 h 50 min (default) |
+| Ground state | 2–4 min | 1 h (default) |
+| Phonons, six q-points | 23–80 h, central about 40 h | 96 h |
+| Smoke phonons (Γ, X, Y, S on 6×4×2) | 3–9.5 h, central about 5 h | **12 h (was 6 h)** |
+
+- **Smoke limit.** It was raised from 6 to 12 hours.
+  - 6 hours was only about 1.2 times the central estimate, and below the
+    9.5-hour high end. 12 hours covers the high end.
+  - The package was rebuilt with `python3
+    scripts/prepare_phonon_candidate.py package lirun <saved final block>`.
+    Only `chain.conf` changed.
+- **Phonon time.** The code comment's earlier 15–45 h was low throughout.
+  - 96 hours covers the new 23–80 h range, with about 1.2 times margin at
+    the top.
+  - If Hazel's cores or scaling are worse than assumed, one resubmission
+    with `START_AT=ph` may be needed.
+- **Memory [Speculative].**
+  - About 9.5–11 GB per node for the fit run, and 7–10 GB for the phonons.
+  - That is under the `MEM=16G` in "Update, 2026-11-16 19:11 UTC: Hazel
+    storage granted", by about 1.5 times for the fit run.
+  - The chain requests memory only when `MEM` is set. Hazel's default per
+    job was not checked.
+
+**The zone-centre pre-check's cost, measured so far.**
+- [Likely] At the first three modes' mean of 16.7 minutes, the 36 modes
+  need about 10 hours of `ph.x` (9.5–11 hours at 16–18 minutes per mode).
+- That is six or seven 110-minute windows. They would end around 12:00 to
+  12:45 UTC if each window starts as soon as the last ends, and later for
+  any gap. Each window is restarted by hand.
+- So the run lands at or just past the top of the plan's "5 to 10 hours,
+  about three to six windows". The lower half of that range was too
+  optimistic.
+
+**Corrections to the section above, and to the code comment** (the section
+is kept as written and corrected here).
+- **Status.** The independent checks have now run. The smoke phonon limit
+  is now 12 hours, not 6.
+- **The "metal" reason** for the 88% prediction is weakened (see "LiRuN's
+  small pockets").
+- **The 5–10 hour estimate** is at its top end (see the measured cost).
+- **"X, Y, S and Z are not checked here"** refers to the pre-check only.
+  Hazel will not compute Z either.
+- **Site moments.**
+  - The relaxed-cell ferromagnetic re-check's output file was lost in the
+    restart.
+  - The surviving excerpt shows site moments only for atoms 1 to 6 (four Li
+    and two of the four Ru), all 0.0000. The command that displayed them
+    cut the block off.
+  - The absolute magnetization of 0.00 μB per cell bounds every other site
+    below 0.005 μB.
+  - The text above says "every site moment 0.0000", which goes beyond what
+    survives.
+- **Rebuild time.** The package files were rewritten at 01:41 UTC, not
+  01:39. They were rewritten again at 02:44 UTC for the 12-hour smoke
+  limit; only `chain.conf` changed.
+- **The code comment** (`scripts/prepare_phonon_candidate.py`, from commit
+  a803d7d).
+  - It now gives the relaxed cell's Ru–Ru distances: 2.79 and 2.93 Å (2.80
+    and 2.95 Å at the Materials Project cell).
+  - It explains nq3 = 1 by q spacing, not by a gap between slabs. Li bonds
+    to N of both neighbouring slabs, at 2.08 and 2.10 Å.
+
+**Raised, not fixed here (a separate question).** The chain's Slurm jobs
+do not set `OMP_NUM_THREADS=1`, and the Quantum ESPRESSO build uses both
+MPI and OpenMP.
+- If Hazel does not bind each process to one core, every job could start
+  too many threads, and every time estimate would be optimistic.
+- This affects every package, not just LiRuN.

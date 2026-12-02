@@ -78,15 +78,23 @@ CANDIDATES = {
                  "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "96:00:00",
                  "fit_time": "06:00:00", "smoke_ph_time": "08:00:00"},
     # Passed its magnetism gate (docs/eph-candidate-reading.md, "LiRuN gate result"): every collinear order tried
-    # ended with no moment. Pnma, 12 atoms. k spacing 0.18, 0.17 and 0.16 per angstrom, as for Li2Ta3N5. q spacing
-    # about 0.53 and 0.66 per angstrom in the a-b plane of the Ru net (each Ru has four Ru at 2.80 angstrom along the
-    # a/2 + b/2 diagonals and two at 2.95 along a); nq3 = 1 samples nothing along c, where the Ru slabs are 5 angstrom
-    # or more apart. Six irreducible q points; phonons estimated at about 15-45 hours on 16 cores, so 96 hours leaves
-    # margin. The fit run (585 irreducible k-points) fits the default FIT_TIME. The smoke phonon step runs four q
-    # points (Gamma, X, Y, S), more than the 1 h 50 min default allows.
+    # ended with no moment. Pnma, 12 atoms. k spacing |b_i|/n_i of 0.18, 0.17 and 0.16 per angstrom (equal to
+    # 2*pi/(a*n) for this orthorhombic cell; Li2Ta3N5: 0.16 on each axis by |b_i|/n_i; by k-points per reciprocal
+    # volume this mesh is about 35% sparser). In PBE LiRuN is a low-carrier metal, with small hole and electron
+    # pockets no deeper than the 0.02 Ry smearing on the 12x8x4 mesh (docs/hazel-candidates.md, "LiRuN package:
+    # independent checks, cost, and status"). q spacing about 0.54 and 0.66 per angstrom in the a-b plane of the Ru
+    # net (at the relaxed cell each Ru has four Ru at 2.79 angstrom along the a/2 + b/2 diagonals and two at 2.93
+    # along a; 2.80 and 2.95 at the Materials Project cell). nq3 = 1 gives a step of 2*pi/c = 0.65 per angstrom
+    # along c, like the in-plane steps, but computes no q with q_z = 1/2 (Z, U, T, R). The slabs are not decoupled:
+    # Li bonds to N of both neighbouring slabs at 2.08 and 2.10 angstrom, and Ru-Ru across slabs is 5.0 angstrom or
+    # more. Six irreducible q points. Phonons are estimated at 23-80 hours on 16 cores, central about 40, scaled
+    # from the local 4-core zone-centre pre-check, so 96 hours covers the whole range (about 1.2 times margin at the
+    # top); a START_AT=ph resubmission is needed only if Hazel runs slower than assumed. The fit run (585
+    # irreducible k-points, about 12-22 minutes) fits the default FIT_TIME. The smoke phonon step (four q points:
+    # Gamma, X, Y, S) is estimated at 3-9.5 hours, central about 5, so it gets 12 hours.
     "lirun": {"mp_id": "mp-aaacgoop", "formula": "LiRuN", "k": (12, 8, 4), "q": (4, 2, 1),
               "smoke_k": (6, 4, 2), "smoke_q": (2, 2, 1), "matdyn_k": (24, 16, 8), "ph_time": "96:00:00",
-              "smoke_ph_time": "06:00:00"},
+              "smoke_ph_time": "12:00:00"},
 }
 
 # Starting structures that are not in the Materials Project snapshot: the Alexandria PBE database
