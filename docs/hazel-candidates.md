@@ -1604,3 +1604,122 @@ MPI and OpenMP.
 - If Hazel does not bind each process to one core, every job could start
   too many threads, and every time estimate would be optimistic.
 - This affects every package, not just LiRuN.
+
+## LiRuN pre-check at Z planned, before any result, 2026-12-02 07:00 UTC
+
+**Main idea:** the owner asked (2026-12-02) for the pre-check at Z = (0 0 ½)
+as well. Hazel's 4×2×1 run computes no point with q_z = ½. Of the
+force-field screen's 8 points, its lowest frequency (+20.3 cm⁻¹, stable)
+was at Z. This plan and its prediction are written before the Z run starts,
+and before the zone-centre result is known. Three independent reviewers and
+a skeptic for each problem they raised checked it, and the scripts, before
+commit.
+
+**Method.** The same as at the zone centre.
+- The package's `run/scf.in`, unchanged except for an absolute path to the
+  same `pp/` files: relaxed cell, k 12×8×4, 90 Ry, 0.02 Ry smearing.
+- Then `ph.x` at Z only, `tr2_ph` 10⁻¹⁴, with no electron-phonon step.
+- [Certain] The cell's axes lie along x, y and z, so Z is q = (0, 0,
+  0.150807470142) in units of 2π/a. That is half of c* to 12 decimals, with
+  a = 2.934957589 Å and c = 9.730809708 Å. In the standard Pnma setting of
+  `lirun.cif` the same point is labelled X = (½ 0 0).
+- [Certain] It is the point the screen called (0 0 ½). The screen and the
+  package standardize the cell with the same pymatgen call
+  (`scripts/rung4_shortlist2.py`, line 115;
+  `scripts/prepare_phonon_candidate.py`, line 201). Run again here, it puts
+  this cell's long axis third. This settles the "[Likely]" in "What
+  LiRuN's phonon run can and cannot show". The cell actually screened was
+  lost in the restart, so it could not be re-read.
+- `dynmat.x` diagonalizes the matrix again as a cross-check. It applies no
+  sum rule, because none applies away from the zone centre.
+- The run goes in 110-minute windows on 4 cores and resumes with `recover`
+  after each pause.
+- **What the output should show when it starts [Likely].**
+  - q printed as (0, 0, 0.1508075).
+  - 9 symmetry operations "with q -> -q+G".
+  - 210 k-points: the 105 k and the 105 k + q.
+  - 18 representations of two modes each. In Pnma every mode at this point
+    comes in a degenerate pair, so a soft mode would show as two equal
+    frequencies.
+  - Any other count would mean the point or the symmetry is not as planned.
+
+**When it runs.**
+- The 4 cores are all in use by the zone-centre run: 19 of its 36 modes
+  were done at 06:52 UTC. Running both at once would not finish either
+  sooner, and would delay the zone-centre result.
+- So Z starts in the window in which the zone-centre run ends, expected
+  around 11:00–11:30 UTC.
+- From the next window on, a wrapper in the scratch space
+  (`chain-gamma-then-z.sh`) does this.
+  - It continues the zone-centre run.
+  - If that run finishes inside the window, the wrapper deletes the run's
+    scratch and starts Z with the time left. The results stay in
+    `ph.out`, `lirun.gamma.dyn` and `lirun.gamma.modes`.
+  - It refuses to start while any pre-check process is running.
+
+**Rule** (unchanged since 2026-11-16): a mode below −5 cm⁻¹ fails. Only the
+three whole-crystal translations at the zone centre are excused, so at Z
+all 36 modes count.
+
+**Cost [Speculative].**
+- Z is a zone-boundary point that keeps the whole point group (D2h, 8
+  operations). So `ph.x` keeps the zone centre's 105 k-points, and also
+  computes the 105 points k + q.
+- The zone-centre run has averaged about 16 minutes per mode so far. Away
+  from the zone centre a mode costs about 1.2 to 1.4 times as much per
+  k-point (from the LiGaIr pre-check; see "LiRuN package: independent
+  checks, cost, and status").
+- So Z's `ph.x` needs about 11.5 to 13.5 hours, plus about 8 minutes for its
+  own ground state: about 12 to 14 hours, seven or eight windows.
+- If each window starts as soon as the last ends, it ends between about
+  23:00 UTC on 2 December and 01:30 UTC on 3 December.
+- **Scratch space.**
+  - The zone-centre run uses 5 GB, and Z may need about twice that.
+  - A LiGaIr point once filled this machine's disk
+    (`docs/rung4-shortlist3.md`). So the zone-centre scratch is deleted
+    before Z starts.
+
+**Prediction [Speculative]: a pass at Z, 75%.**
+- For:
+  - The CHGNet screen gave +20.3 cm⁻¹ at Z, stable.
+    - [Likely] The screen errs towards soft modes, so a stable call there
+      leans towards stability.
+    - But it is weak evidence. The screen failed its validation: it flagged
+      17 of 60 made compounds, against a 20% limit (`docs/rung4-shortlist2.md`,
+      "Step 7").
+    - That validation measured only over-flagging, so how often its stable
+      calls are wrong is not known.
+  - 7 of the 9 earlier zone-boundary points at package settings passed
+    (`precheck.csv`). They come from six compounds; Re3Ir and tetragonal
+    NaMgPb2 each failed at one.
+  - Li–N bonds of 2.08–2.10 Å tie each slab to both of its neighbours, so
+    the slabs cannot move against each other freely.
+- Against:
+  - Z was picked partly because it is the screen's softest point.
+    - Re3Ir's corner was also picked as the softest point of a coarse run,
+      and it failed.
+    - But that corner was already imaginary before the full check: −88.8
+      cm⁻¹ in its smoke run (DFT, k 6³).
+    - So Re3Ir shows that picking the softest point matters. It is weak
+      precedent for a point that no coarse run has found soft.
+  - LiRuN has never been made. Its 12-atom cell has free coordinates on
+    every site, so [Speculative] more low-lying modes than the earlier
+    small cells.
+  - An instability that doubles the cell along c would show at Z, U, T or
+    R. Z is the only one of those checked anywhere.
+- The 0.02 Ry smearing is about as deep as LiRuN's pockets (see "LiRuN's
+  small pockets"). It would blur any softening driven by the Fermi surface.
+  So a pass here is weaker evidence against that kind of instability than
+  against others.
+
+**What a result means.**
+- **Fail** (any mode below −5 cm⁻¹): LiRuN fails the candidate rule now. As
+  for Re3Ir, the package stays, a `PRECHECK_FAILED.txt` is added, and it is
+  not submitted.
+- **Pass:** Z is covered. The other points with q_z = ½ (U, T and R) stay
+  unchecked, both here and on Hazel. Queuing LiRuN stays the owner's call.
+- Neither result gives LiRuN's coupling or Tc.
+- If the zone-centre run fails the rule first, Z still runs, as asked,
+  unless the owner stops it.
+- If the zone-centre job itself crashes, the wrapper stops before Z. Z
+  then has to be started by hand.
