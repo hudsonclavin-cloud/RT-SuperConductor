@@ -1814,3 +1814,118 @@ all 36 modes count.
     negatively related, that chance lies between 75% (if they are
     independent) and about 85% (0.75 ÷ 0.88, if every pass at Z comes with
     a pass at the centre). This range is not a new prediction.
+
+## LiRuN passes the pre-check at the zone centre; Z under way, 2026-12-02 12:45 UTC
+
+**Main idea:** LiRuN passes at the zone centre. The lowest counted mode is
++62.1 cm⁻¹, far above the −5 cm⁻¹ line. The three translations, which the
+rule leaves out, are at −4.2, +7.0 and +12.0 cm⁻¹. The 88% prediction came
+true. Z then started on its own at 11:43 UTC: the wrapper starts it only on
+a clear pass at the zone centre, which is how the 09:30 update applies the
+owner's decision ("keep it here, stop Z if Γ fails").
+
+**Result [Certain]** (raw `ph.x` output, `lirun.gamma.dyn`, read under the
+rule).
+- 36 modes at q = 0 in 36 one-dimensional representations of D2h, and 105
+  k-points, as planned. (`ph.x` prints "9 Sym.Ops. (with q -> -q+G)": the
+  8 operations of D2h plus q → −q+G.)
+- **The three translations**, by the report's own test (mass-weighted
+  overlap at least 0.9, masses from the file's header): −4.2, +7.0 and
+  +12.0 cm⁻¹.
+  - Their overlaps are 1.0000, 1.0000 and 0.9999. The highest of the other
+    33 modes is 0.014, so the split is clear.
+  - They are left out, as the rule says. Even the lowest of them is above
+    −5 cm⁻¹, so no raw mode of any kind is below the line, and the pass
+    does not rest on the translation exception.
+- **The 33 counted modes** run from +62.1 to +673.0 cm⁻¹. None is below
+  −5 cm⁻¹. The two lowest are 62.1 and 64.1 cm⁻¹.
+- **`dynmat.x`** with the sum rule (`asr = 'crystal'`) agrees.
+  - It brings the three translations to 0.00 cm⁻¹ (under 10⁻⁴ in size).
+  - It leaves the lowest counted mode at 62.1 cm⁻¹.
+  - Matched by eigenvector, the largest change is the 269.8 cm⁻¹ mode, the
+    one with the most translation character (0.014). It drops 4.5 cm⁻¹ to
+    265.3 cm⁻¹, below the unchanged 268.6 cm⁻¹ mode. Every other counted
+    mode moves less than 0.8 cm⁻¹.
+- The frequencies are in `data/benchmarks/candidates/precheck.csv`, as for
+  the earlier pre-checks.
+- This is a pre-check frequency, not a Hazel result. It gives no coupling
+  and no Tc.
+
+**What this pass does not show.**
+- As noted in "LiRuN's small pockets", the 0.02 Ry smearing is about as deep
+  as LiRuN's pockets. So a zone-centre pass may be weaker evidence here
+  than for compounds with larger Fermi surfaces. The check that would settle
+  this (the zone centre again at 0.01 Ry on a denser k mesh) has not been
+  run; that is the owner's call.
+- It says nothing about the zone boundary. Z is still running. X, Y and S
+  are not checked locally, and U, T and R are checked nowhere.
+- It does not show that LiRuN can be made.
+- LiRuN is not queued. Queuing it stays the owner's call.
+
+**The gate's first real run.** At 11:43:38 UTC `gate_gamma.py` read the
+same two files and called a clear pass. Its printed numbers match those
+above. The wrapper (`chain-gamma-then-z.sh`) then deleted the zone-centre
+scratch (`lirun/tmp`) and started Z's queue in the time left in the window
+(`chain.log`: "gamma clear pass: Z may start", "gamma scratch deleted").
+The verdict here comes from the reading above, not from the gate.
+
+**The 88% prediction: a pass, as predicted.** One outcome says little about
+calibration. All eight zone-centre pre-checks at full settings have now
+passed (`precheck.csv`).
+
+**Cost, measured.**
+- Ground state 01:42–01:50 UTC (8 minutes). Then `ph.x` in six windows,
+  01:50 to 11:43 UTC: 9.9 hours of `ph.x` wall time (from the windows'
+  start and end times), 16.5 minutes per mode on average. The whole run
+  took 10.0 hours.
+- Modes finished per window: 5, 7, 8, 5, 7 and the last 4.
+- That is inside the revised estimate (9.5 to 11 hours, six or seven
+  windows) and at the top of the plan's first estimate (5 to 10 hours).
+
+**Z, so far.**
+- [Certain] Its output matches the four planned checks:
+  - q = (0, 0, 0.1508075);
+  - 9 symmetry operations "with q -> -q+G";
+  - 210 k-points;
+  - 18 representations of two modes each.
+- Its own ground state ran 11:43 to 11:51 UTC. The queue then gave `ph.x`
+  the rest of the window less its 5-minute margin, a limit of 1557 s. `ph.x`
+  checks that limit only between iterations, so it ran 1705 s and paused
+  at 12:19:36 UTC.
+  - By then the first representation's sixth iteration was already below
+    `tr2_ph`. The resumed run marked it converged at once and moved on to
+    the second.
+  - The pause shows in `ph.out.0` as "Maximum CPU time exceeded". That is
+    the marker the queue checks (`queue.log`: "ph paused at the window").
+- **Z now runs without the wrapper.** The next window was started by hand at
+  12:19:51 UTC, with `recover = .true.`. It runs Z's own queue
+  (`lirun-z/queue.sh`) directly, because the wrapper's only remaining step
+  would be to re-run the gate.
+  - This changes the 09:30 update's "A Z crash shows as exit 11", which was
+    the wrapper's code. Z's windows are now logged only in
+    `lirun-z/queue.log`.
+  - There, a pause shows as "paused at the window" (exit 3) and a crash as
+    "FAILED ... queue stopped" (exit 1). A run that ended without a clean
+    finish is not restarted ("check by hand", exit 1).
+- [Speculative] **When Z ends.**
+  - Iterations take about 255 to 305 s for a two-mode representation. Per
+    mode and iteration that is about 1.15 to 1.4 times the zone centre's
+    111 s for a one-mode representation, close to the 1.2–1.4 assumed.
+  - The first representation took 6 iterations. The zone centre's modes
+    took 9 on average.
+  - At 6 to 9 iterations of 255 to 300 s, the 17 representations left need
+    about 7 to 13 hours from 12:20 UTC. Z would end between about 19:30 UTC
+    on 2 December and 01:30 UTC on 3 December. More iterations or gaps
+    between windows would make it later.
+- **Scoring.** Z is running. Under the scoring note in the 09:30 update,
+  the 75% prediction is scored, at 75%, only if Z runs to a result. If Z
+  stops without one (a crash, a lost scratch space, or a stop by the
+  owner), it stays unscored: neither a pass nor a fail.
+
+**Correction.** The section "Update, 2026-12-02 09:30 UTC" was written and
+committed at about 09:04 UTC, not 09:30. Its content is unchanged.
+
+**Files.** The zone-centre outputs (`ph.out*`, `lirun.gamma.dyn`,
+`lirun.gamma.modes`) stay in this machine's scratch space, not in the
+repository. A container restart would erase them. The frequencies survive
+in `precheck.csv`.
