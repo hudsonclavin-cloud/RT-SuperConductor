@@ -1,0 +1,45 @@
+ &control
+    calculation = 'scf'
+    prefix      = 'lirun'
+    pseudo_dir  = '../pp/'
+    outdir      = './tmp'
+    tprnfor     = .true.
+    tstress     = .true.
+ /
+ &system
+    ibrav       = 0
+    nat         = 12
+    ntyp        = 3
+    ecutwfc     = 90
+    occupations = 'smearing'
+    smearing    = 'mv'
+    degauss     = 0.02
+    la2F        = .true.
+ /
+ &electrons
+    mixing_beta = 0.4
+    conv_thr    = 1.0d-12
+ /
+ATOMIC_SPECIES
+ Li 6.94100 Li_ONCV_PBE_sr.upf
+ N 14.00670 N_ONCV_PBE_sr.upf
+ Ru 101.07000 Ru_ONCV_PBE_sr.upf
+CELL_PARAMETERS angstrom
+ 2.934957589 0.000000000 0.000000000
+ 0.000000000 4.735415880 0.000000000
+ 0.000000000 0.000000000 9.730809708
+ATOMIC_POSITIONS crystal
+ Li 0.250000000 0.727379084 0.490951037
+ Li 0.250000000 0.772620916 0.990951037
+ Li 0.750000000 0.272620916 0.509048963
+ Li 0.750000000 0.227379083 0.009048963
+ Ru 0.250000000 0.457340855 0.744812145
+ Ru 0.250000000 0.042659145 0.244812145
+ Ru 0.750000000 0.542659145 0.255187855
+ Ru 0.750000000 0.957340855 0.755187855
+ N 0.250000000 0.133524702 0.864673078
+ N 0.250000000 0.366475298 0.364673078
+ N 0.750000000 0.866475298 0.135326922
+ N 0.750000000 0.633524702 0.635326922
+K_POINTS automatic
+ 24 16 8 0 0 0

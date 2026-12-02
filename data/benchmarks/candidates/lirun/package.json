@@ -1,0 +1,47 @@
+{
+ "name": "lirun",
+ "formula": "LiRuN",
+ "mp_id": "mp-aaacgoop",
+ "atoms": 12,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  8,
+  4
+ ],
+ "fit_k_mesh": [
+  24,
+  16,
+  8
+ ],
+ "q_mesh": [
+  4,
+  2,
+  1
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   2.934957589,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   4.73541588,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   9.730809708
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Li_ONCV_PBE_sr.upf": "c618f91dc57000278fdc6db70b87c73b37a96b2c30ccd1074c0e1920a2032faa",
+  "N_ONCV_PBE_sr.upf": "9fbceb8aed5acaf7e461b6e00fb45b7e3c9094c75fa0a42e24802b969d26ce8f",
+  "Ru_ONCV_PBE_sr.upf": "fc6c10ba2e065f6a0b91a18898a8c152a1c7f8d07c3c8c384bb2cb26d2ac400d"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

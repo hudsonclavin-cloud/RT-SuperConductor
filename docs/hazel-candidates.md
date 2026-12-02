@@ -1289,3 +1289,73 @@ measurements.
   (`docs/gate-checks-lirun.json`; write-up in `docs/eph-candidate-reading.md`,
   "LiRuN gate result"). Its relaxation at the package settings started at
   22:42 UTC. The package follows, as for Li2Ta3N5.
+
+## LiRuN package built; zone-centre pre-check started, 2026-12-02
+
+**LiRuN package built, 2026-12-02 00:44 UTC** (rebuilt 01:39 UTC; see below).
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `lirun` | Pnma, 12 atoms; a = 2.935, b = 4.735, c = 9.731 Å; 135.24 Å³, 0.82% below the Materials Project input | 20 BFGS steps across two 110-minute windows; final pressure 0.00 kbar (stress components 0.05, 0.03, −0.08 kbar) after the final run with a fresh basis | built; independent checks to rerun; zone-centre pre-check running |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: k 12×8×4,
+  q 4×2×1, fit mesh 24×16×8.
+- The phonon job limit is 96 hours and the smoke phonon limit 6 hours
+  (`chain.conf`). The fit run keeps the default 1 h 50 min.
+- No threshold was changed during the relaxation. It ran with the package's
+  pseudopotentials, cutoff and k mesh, not spin-polarised.
+- **The container restarted between 01:00 and 01:35 UTC.**
+  - The restart erased this machine's scratch space, the ignored
+    `data/raw/` folder and the package, which had not yet been committed.
+    That took the relaxation's output files, the gate runs' output files
+    and the local Quantum ESPRESSO install with them.
+  - The package was rebuilt with the same command from the relaxation's
+    final-coordinates block, which this session's transcript kept verbatim.
+  - [Certain] The rebuilt `chain.conf`, `package.json`, `smoke-edits.tsv`
+    and five `run/*.in` files match the listing of the originals, also kept
+    in the transcript, byte for byte. `lirun.cif` was not in that listing.
+    It is written from the same inputs.
+  - The relaxation numbers in the table come from the same transcript. The
+    output files themselves are gone.
+  - The gate's results are kept in `docs/gate-checks-lirun.json`, committed
+    on 2026-12-01.
+- **Magnetism at the relaxed cell.** The gate ran at the Materials
+  Project's unrelaxed cell. The ferromagnetic start was run again at the
+  relaxed cell, with otherwise the gate's own settings (starting moment 0.6,
+  k 12×7×4, 0.01 Ry), from 00:46 to 00:59 UTC.
+  - It lost its moment, as at the unrelaxed cell: total and absolute
+    magnetization 0.00 μB per cell, and every site moment 0.0000.
+  - The other seven spin-polarised runs were not repeated.
+
+**Zone-centre pre-check: plan, written before any result.**
+- **The owner's request (2026-12-02):** "run the LiRuN pre-check at the zone
+  centre".
+- **Method:** as before. The package's own `run/scf.in`, unchanged except
+  for the pseudopotential path. Then `ph.x` at Γ only, with no
+  electron-phonon step, `tr2_ph` 1e-14. Then `dynmat.x` with the acoustic
+  sum rule (`asr = 'crystal'`), as a cross-check on the three translations.
+- **Rule:** unchanged. A mode below −5 cm⁻¹ fails, except the three
+  whole-crystal translations at the zone centre.
+- **Started 01:42 UTC** on this machine's 4 cores, in 110-minute windows.
+  `ph.x` resumes with `recover = .true.` after each pause.
+- **Cost [Speculative].**
+  - At Γ the full point group (D2h) keeps the 105 k-points of the ground
+    state. Its 36 modes fall into 36 one-dimensional irreducible
+    representations.
+  - Estimate: 5 to 10 hours, about three to six windows. That is far below
+    Li2Ta3N5's 41 hours.
+- **Prediction [Speculative]:** a pass at the zone centre, 88%.
+  - For: all seven earlier zone-centre pre-checks at full settings passed
+    (`data/benchmarks/candidates/precheck.csv`). LiRuN is a metal, which
+    tends to screen the polar distortions that drive zone-centre
+    instabilities.
+  - Against: Pnma with 12 atoms and free coordinates on every site has
+    more low-lying optical modes than the earlier small cells.
+- **What a pass means, and does not mean.**
+  - A pass meets the pre-check as this file states it for Li2Ta3N5 ("at the
+    zone centre at full settings"). Queuing LiRuN stays the owner's call.
+  - It says nothing about the zone boundary. LiGaIr was checked at every
+    boundary point; LiRuN's X, Y, S and Z are not checked here.
+  - It does not show that LiRuN can be made. It has never been made.
+  - It does not give its coupling or Tc. Those would come from a full Hazel
+    run, and stay private under the 2026-11-19 rule.

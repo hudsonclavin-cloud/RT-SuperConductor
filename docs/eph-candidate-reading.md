@@ -753,3 +753,14 @@ the package settings and build its package, as for Li2Ta3N5. The
 variable-cell relaxation started here at 22:42 UTC, non-magnetic, with the
 package's potentials, 90 Ry cutoff and k mesh 12×8×4
 (`scripts/prepare_phonon_candidate.py`, entry `lirun`).
+
+**Update, 2026-12-02: LiRuN relaxed, packaged, and checked again at the
+relaxed cell.**
+- The relaxation converged at 00:44 UTC: 135.24 Å³, 0.82% below the
+  Materials Project's cell, final pressure 0.00 kbar.
+- The ferromagnetic start was run again at the relaxed cell with the gate's
+  own settings. It lost its moment again (0.00 μB per cell). So the
+  "unrelaxed cell" limit above no longer applies to that order. The other
+  orders were not repeated.
+- The package and its zone-centre pre-check: `docs/hazel-candidates.md`,
+  "LiRuN package built; zone-centre pre-check started".
