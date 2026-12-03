@@ -1929,3 +1929,82 @@ committed at about 09:04 UTC, not 09:30. Its content is unchanged.
 `lirun.gamma.modes`) stay in this machine's scratch space, not in the
 repository. A container restart would erase them. The frequencies survive
 in `precheck.csv`.
+
+## LiRuN passes the pre-check at Z; both local points are done, 2026-12-03 08:19 UTC
+
+**Main idea:** LiRuN passes at Z. All 36 modes are positive, and the lowest
+is +33.6 cm⁻¹, far above the −5 cm⁻¹ line. At q ≠ 0 there are no whole-crystal
+translations, so the rule leaves nothing out: all 36 modes count. The 75%
+prediction came true. With the zone centre (62.1 cm⁻¹ lowest counted mode),
+both local points now pass. This is a
+pre-check frequency, not a Hazel result. It gives no coupling and no Tc.
+Queuing LiRuN stays the owner's call.
+
+**Result [Certain]** (raw `ph.x` output; the `dynmat.x` modes file agrees
+with `ph.out` to 0.000 cm⁻¹).
+- q = (0, 0, 0.1508075) in 2π/a, which is ½ c* of the package axes. Output
+  matches the four planned checks: 9 symmetry operations "with q -> -q+G",
+  210 k-points, 18 representations of two modes each.
+- 36 modes, none negative. The lowest are 33.6, 48.6 and 87.6 cm⁻¹, and the
+  highest is 667.2 cm⁻¹. Each frequency appears twice, once per mode of its
+  two-mode representation: 18 pairs. All 36 are in
+  `data/benchmarks/candidates/precheck.csv`.
+- Settings: the package `scf.in` with one change, the `pseudo_dir` path
+  (checked with `diff`). Mesh 12×8×4, `ecutwfc` 90 Ry, `degauss` 0.02 Ry,
+  `conv_thr` 1e-12, `tr2_ph` 1e-14.
+- The CHGNet screen gave +20.3 cm⁻¹ at Z (stable). The lowest DFT mode is
+  +33.6 cm⁻¹: the same sign.
+
+**What this pass does not show.**
+- The 0.02 Ry smearing is about as deep as LiRuN's pockets, so the same
+  caveat as at the zone centre applies. The check that would settle it (0.01
+  Ry on a denser mesh) has not been run; that is the owner's call.
+- Z is covered. The other points with q_z = ½ (U, T and R) are checked
+  nowhere. X, Y and S are not checked locally either.
+- It does not show that LiRuN can be made. LiRuN is not queued.
+
+**The 75% prediction: a pass, as predicted.** Scored at 75%, because Z ran
+to a result (the 09:30 update's scoring note). One outcome says little about
+calibration. By the plan's count, 7 of the 9 earlier zone-boundary points at
+package settings passed; with this one it is 8 of 10. The outcome fits both
+ends of the note's range (75% if the two results are independent, about 85%
+if every pass at Z comes with a pass at the centre), so it does not separate
+them.
+
+**Cost, measured.**
+- Ground state 11:43 to 11:51 UTC on 2 December. Then `ph.x` from 11:51 UTC
+  on 2 December to 08:16 UTC on 3 December: 20.4 hours elapsed, including
+  the interruptions below. `ph.x` took 312 iterations in all over the 18
+  representations. The last window took 1 hour 4 minutes of wall time.
+- That is about 34 minutes per mode, 2.1 times the zone centre's 16.5.
+
+**The end estimate was wrong, and why [Certain].**
+- The 12:45 UTC section on 2 December assumed 6 to 9 iterations per
+  representation and an end between about 19:30 UTC on 2 December and 01:30
+  UTC on 3 December. The iterations ran from 5 to 28 per representation
+  (mean 17.3), and Z ended at 08:16 UTC on 3 December, 6.8 hours after the
+  late end of that range.
+- The estimate rested on the first representation (6 iterations, the low
+  end) and the zone centre's average (9, the high end). The first three took
+  6 each. The next two took 22, and two later ones took 28. One
+  representation is a poor basis for the rest; the running mean was the
+  better guide.
+- [Likely] The interruptions explain little of the gap. Each cost at most
+  one iteration plus a relaunch delay of one to four minutes, so at most
+  about half an hour in all.
+
+**Interruptions.**
+- Four container restarts killed `ph.x` (about 00:05, 01:02, 03:23 and 05:23
+  UTC on 3 December). Each time Z was relaunched from its recover files.
+- At 07:11 UTC the relaunch failed within a second. I had switched the shared
+  working tree to `origin/main` to start other work, which removed the
+  pseudopotential files in `data/benchmarks/candidates/pp/` that `ph.x`
+  reads at every start. I put the tree back at 07:12 and relaunched; the
+  recover files were untouched, and about a minute was lost. `queue.log`
+  labels that 07:12 line "container restart", which is wrong. Other branch
+  work now uses a separate git worktree, so a running job's inputs stay put.
+
+**Files.** The Z outputs (`ph.out*`, `lirun.z.dyn`, `lirun.z.modes`) and the
+scripts (`queue.sh`, `continue-z.sh`) stay in this machine's scratch space,
+not in the repository. A container restart would erase them. The
+frequencies survive in `precheck.csv`.
