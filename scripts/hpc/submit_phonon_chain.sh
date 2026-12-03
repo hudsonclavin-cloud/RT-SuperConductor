@@ -58,6 +58,9 @@ run_dir="${2:?$usage}"
 partition="${3:?partition required (see docs/hazel-runbook.md, section 3)}"
 qos="${4:?qos required}"
 ntasks="${5:-16}"
+# Same rule as OMP_THREADS and NK below: bash arithmetic reads 08 as octal and wraps past 2^64.
+case "$ntasks" in ''|*[!0-9]*|0*) echo "ntasks must be a positive integer without a leading zero, not '$ntasks'" >&2; exit 2 ;; esac
+[ "${#ntasks}" -le 4 ] || { echo "ntasks is too large: '$ntasks'" >&2; exit 2; }
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 [ -f "$package/chain.conf" ] || { echo "not a candidate package (no chain.conf): $package" >&2; exit 2; }
 package="$(cd "$package" && pwd)"
@@ -94,6 +97,7 @@ pool_flag=""
 if [ -n "${NK:-}" ]; then
   case "$NK" in *[!0-9]*|0*) echo "NK must be a positive integer without a leading zero, not '$NK'" >&2; exit 2 ;; esac
   [ "${#NK}" -le 4 ] || { echo "NK is too large: '$NK'" >&2; exit 2; }
+  # Checked against the task count, not the rank count of a custom LAUNCHER, which is not parsed.
   [ $((ntasks % NK)) -eq 0 ] || { echo "NK=$NK must divide the number of tasks ($ntasks)" >&2; exit 2; }
   pool_flag=" -nk $NK"
 fi

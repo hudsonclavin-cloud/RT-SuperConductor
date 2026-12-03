@@ -2027,9 +2027,11 @@ Hazel hours, the limit on concurrent jobs, or how far sections 3 to 5 of
 - `DRY_RUN=1` of the chain for the benchmark and every package in the queue
   below prints six well-formed `sbatch` lines.
 - `python -m pytest -q` passes on the branch.
-- The thread and pool changes below were reviewed by a separate agent, which
-  found three faults. All three are fixed and each has a test that fails
-  without the fix.
+- The thread and pool changes below were reviewed twice by a separate agent.
+  The first review found three faults (octal and overlong values for `NK`
+  and `OMP_THREADS`, and an untested `LOCAL` branch). The second found that
+  the task count had the same octal fault. All are fixed, and each fix has a
+  test that fails without it.
 
 **Not checked from here.** Slurm itself, Hazel's QE build, the account's
 `long` QOS and hour budget, the cores' speed against this machine, default
@@ -2044,7 +2046,10 @@ memory per job, and the limit on concurrent jobs.
 - `NK=<n>` adds `-nk <n>` to the two `pw.x` jobs and to `ph.x`, and must
   divide the number of tasks. Without `NK` nothing changes. Both switches
   take a positive integer of at most four digits with no leading zero,
-  because bash reads `08` as octal.
+  because bash reads `08` as octal, and so does the task count. `NK` is
+  checked against the task count, not against the rank count of a custom
+  `LAUNCHER`, which the script does not parse. Values such as `01`, which
+  bash accepted before, are now refused.
 - No pool setting has been measured for 16 ranks. Pools raise memory per
   rank [Speculative]; check `seff` after the first jobs.
 

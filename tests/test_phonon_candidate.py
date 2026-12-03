@@ -228,9 +228,31 @@ def test_pools_apply_to_pw_and_ph_only_and_must_divide_the_tasks(tmp_path):
     assert pooled.stderr.count("pw.x -nk 4 -in") == 2 and pooled.stderr.count("ph.x -nk 4 -in") == 1
     assert pooled.stderr.count("-nk") == 3  # q2r.x, matdyn.x and the report take no pools
     assert "mpirun -np 8 pw.x -nk 2 -in" in _dry_run_of_the_chain(tmp_path / "c", NK="2", LAUNCHER="mpirun -np 8").stderr
-    for i, bad in enumerate(("5", "0", "00", "08", "010", "x", "32", "99999999999999999999")):
+    # 18446744073709551618 is 2**64 + 2: bash arithmetic wraps it to 2, which divides 16, so only the
+    # length guard stops it. (99999999999999999999 is refused by the divisibility test alone.)
+    for i, bad in enumerate(("5", "0", "00", "08", "010", "x", "32", "99999999999999999999", "18446744073709551618")):
         refused = _dry_run_of_the_chain(tmp_path / f"d{i}", NK=bad)
         assert refused.returncode == 2 and "NK" in refused.stderr, bad
+
+
+def test_the_task_count_is_checked_like_the_other_numbers(tmp_path):
+    import subprocess
+
+    script = ROOT / "scripts/hpc/submit_phonon_chain.sh"
+    package = ROOT / "data/benchmarks/candidates/sbte2"
+
+    def run(ntasks, **extra):
+        env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home"), "DRY_RUN": "1", **extra}
+        return subprocess.run([str(script), str(package), str(tmp_path / "run"), "compute", "normal", ntasks],
+                              env=env, capture_output=True, text=True)
+
+    for good in ("1", "4", "16", "128"):
+        assert run(good).returncode == 0 and f"--ntasks={good}" in run(good).stderr, good
+    # With NK set, 08 used to be dropped by bash arithmetic and the pool flag with it, and 010 passed as 8.
+    for bad in ("0", "00", "08", "010", "-4", "x", "4 4", "99999999999999999999"):
+        refused = run(bad, NK="2")
+        assert refused.returncode == 2 and "ntasks" in refused.stderr, bad
+        assert run(bad).returncode == 2, bad
 
 
 def test_a_local_run_also_pins_the_thread_count(tmp_path):
