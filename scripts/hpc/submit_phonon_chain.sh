@@ -86,11 +86,14 @@ else
   launcher="${LAUNCHER:-srun}"
 fi
 omp_threads="${OMP_THREADS:-1}"
-case "$omp_threads" in ''|*[!0-9]*|0) echo "OMP_THREADS must be a positive integer, not '$omp_threads'" >&2; exit 2 ;; esac
+# A positive integer of at most four digits with no leading zero: bash reads 08 as octal.
+case "$omp_threads" in ''|*[!0-9]*|0*) echo "OMP_THREADS must be a positive integer without a leading zero, not '$omp_threads'" >&2; exit 2 ;; esac
+[ "${#omp_threads}" -le 4 ] || { echo "OMP_THREADS is too large: '$omp_threads'" >&2; exit 2; }
 export OMP_NUM_THREADS="$omp_threads"
 pool_flag=""
 if [ -n "${NK:-}" ]; then
-  case "$NK" in *[!0-9]*|0) echo "NK must be a positive integer, not '$NK'" >&2; exit 2 ;; esac
+  case "$NK" in *[!0-9]*|0*) echo "NK must be a positive integer without a leading zero, not '$NK'" >&2; exit 2 ;; esac
+  [ "${#NK}" -le 4 ] || { echo "NK is too large: '$NK'" >&2; exit 2; }
   [ $((ntasks % NK)) -eq 0 ] || { echo "NK=$NK must divide the number of tasks ($ntasks)" >&2; exit 2; }
   pool_flag=" -nk $NK"
 fi

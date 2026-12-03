@@ -212,8 +212,11 @@ def test_every_job_gets_one_openmp_thread_per_rank_unless_told_otherwise(tmp_pat
     # A thread count left in the shell by a site module is not passed on to the jobs.
     shell = _dry_run_of_the_chain(tmp_path / "c", OMP_NUM_THREADS="16")
     assert "OMP_NUM_THREADS=16" not in shell.stderr and shell.stderr.count("--export=ALL,OMP_NUM_THREADS=1") == 6
-    for bad in ("0", "two", "-1"):
-        assert _dry_run_of_the_chain(tmp_path / "d", OMP_THREADS=bad).returncode == 2
+    # 08 and 010 would be read as octal by bash arithmetic, 00 is not a positive count, and a
+    # huge value has no use; each is refused instead of being passed on or dropped silently.
+    for i, bad in enumerate(("0", "00", "08", "010", "two", "-1", "1 2", "99999999999999999999")):
+        refused = _dry_run_of_the_chain(tmp_path / f"d{i}", OMP_THREADS=bad)
+        assert refused.returncode == 2 and "OMP_THREADS" in refused.stderr, bad
     assert _dry_run_of_the_chain(tmp_path / "e", OMP_THREADS="").stderr.count("OMP_NUM_THREADS=1") == 6  # empty = unset
 
 
@@ -225,9 +228,36 @@ def test_pools_apply_to_pw_and_ph_only_and_must_divide_the_tasks(tmp_path):
     assert pooled.stderr.count("pw.x -nk 4 -in") == 2 and pooled.stderr.count("ph.x -nk 4 -in") == 1
     assert pooled.stderr.count("-nk") == 3  # q2r.x, matdyn.x and the report take no pools
     assert "mpirun -np 8 pw.x -nk 2 -in" in _dry_run_of_the_chain(tmp_path / "c", NK="2", LAUNCHER="mpirun -np 8").stderr
-    for bad in ("5", "0", "x", "32"):
-        refused = _dry_run_of_the_chain(tmp_path / "d", NK=bad)
-        assert refused.returncode == 2 and "NK" in refused.stderr
+    for i, bad in enumerate(("5", "0", "00", "08", "010", "x", "32", "99999999999999999999")):
+        refused = _dry_run_of_the_chain(tmp_path / f"d{i}", NK=bad)
+        assert refused.returncode == 2 and "NK" in refused.stderr, bad
+
+
+def test_a_local_run_also_pins_the_thread_count(tmp_path):
+    import subprocess
+
+    # Stand-ins for the QE programs print the thread count they inherit, and a stand-in mpirun
+    # drops its own arguments, so the real LOCAL branch runs end to end without QE or MPI.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for name in ("pw.x", "ph.x", "q2r.x", "matdyn.x"):
+        (bin_dir / name).write_text('#!/bin/sh\necho "threads=$OMP_NUM_THREADS"\n')
+        (bin_dir / name).chmod(0o755)
+    (bin_dir / "mpirun").write_text('#!/bin/sh\nshift 2\nexec "$@"\n')
+    (bin_dir / "mpirun").chmod(0o755)
+
+    def run(name, **extra):
+        env = {"PATH": f"{bin_dir}:{os.environ['PATH']}", "HOME": str(tmp_path / "home"), "LOCAL": "1", **extra}
+        out = tmp_path / name
+        done = subprocess.run([str(ROOT / "scripts/hpc/submit_phonon_chain.sh"), str(ROOT / "data/benchmarks/candidates/sbte2"),
+                               str(out), "compute", "normal", "4"], env=env, capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        return {f: (out / "run" / f).read_text().strip() for f in ("scf_fit.out", "scf.out", "ph.out", "q2r.out", "matdyn.out")}
+
+    # A thread count left in the shell by a site module does not reach the programs ...
+    assert set(run("a", OMP_NUM_THREADS="16").values()) == {"threads=1"}
+    # ... and OMP_THREADS reaches all of them.
+    assert set(run("b", OMP_THREADS="2", OMP_NUM_THREADS="16").values()) == {"threads=2"}
 
 
 def test_memory_is_requested_only_when_asked(tmp_path):
