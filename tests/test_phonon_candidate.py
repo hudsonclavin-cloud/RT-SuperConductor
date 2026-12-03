@@ -196,6 +196,40 @@ def test_a_full_run_of_a_candidate_that_failed_its_pre_check_is_refused(tmp_path
     assert run(CHAIN_MODE="smoke").returncode == 0
 
 
+def _dry_run_of_the_chain(tmp_path, **extra):
+    import subprocess
+
+    env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home"), "DRY_RUN": "1", **extra}
+    return subprocess.run([str(ROOT / "scripts/hpc/submit_phonon_chain.sh"), str(ROOT / "data/benchmarks/candidates/sbte2"),
+                           str(tmp_path / "run"), "compute", "normal", "16"], env=env, capture_output=True, text=True)
+
+
+def test_every_job_gets_one_openmp_thread_per_rank_unless_told_otherwise(tmp_path):
+    plain = _dry_run_of_the_chain(tmp_path)
+    assert plain.returncode == 0
+    assert plain.stderr.count("--export=ALL,OMP_NUM_THREADS=1") == 6
+    assert _dry_run_of_the_chain(tmp_path / "b", OMP_THREADS="2").stderr.count("--export=ALL,OMP_NUM_THREADS=2") == 6
+    # A thread count left in the shell by a site module is not passed on to the jobs.
+    shell = _dry_run_of_the_chain(tmp_path / "c", OMP_NUM_THREADS="16")
+    assert "OMP_NUM_THREADS=16" not in shell.stderr and shell.stderr.count("--export=ALL,OMP_NUM_THREADS=1") == 6
+    for bad in ("0", "two", "-1"):
+        assert _dry_run_of_the_chain(tmp_path / "d", OMP_THREADS=bad).returncode == 2
+    assert _dry_run_of_the_chain(tmp_path / "e", OMP_THREADS="").stderr.count("OMP_NUM_THREADS=1") == 6  # empty = unset
+
+
+def test_pools_apply_to_pw_and_ph_only_and_must_divide_the_tasks(tmp_path):
+    plain = _dry_run_of_the_chain(tmp_path)
+    assert plain.returncode == 0 and "-nk" not in plain.stderr
+    pooled = _dry_run_of_the_chain(tmp_path / "b", NK="4")
+    assert pooled.returncode == 0
+    assert pooled.stderr.count("pw.x -nk 4 -in") == 2 and pooled.stderr.count("ph.x -nk 4 -in") == 1
+    assert pooled.stderr.count("-nk") == 3  # q2r.x, matdyn.x and the report take no pools
+    assert "mpirun -np 8 pw.x -nk 2 -in" in _dry_run_of_the_chain(tmp_path / "c", NK="2", LAUNCHER="mpirun -np 8").stderr
+    for bad in ("5", "0", "x", "32"):
+        refused = _dry_run_of_the_chain(tmp_path / "d", NK=bad)
+        assert refused.returncode == 2 and "NK" in refused.stderr
+
+
 def test_memory_is_requested_only_when_asked(tmp_path):
     import subprocess
 

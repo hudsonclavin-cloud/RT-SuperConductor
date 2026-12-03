@@ -23,6 +23,17 @@
 #
 # MEM=16G adds --mem=16G to every job (Slurm's default memory is used if unset).
 #
+# Every job runs with OMP_NUM_THREADS=1, one OpenMP thread per MPI rank, because the
+# QE build uses both MPI and OpenMP and a job can otherwise start as many threads per
+# rank as the node has cores, which slows it and makes every time estimate optimistic
+# (docs/hazel-candidates.md, "Raised, not fixed here" under the LiRuN package).
+# OMP_THREADS=<n> overrides it. The shell's own OMP_NUM_THREADS is ignored on purpose:
+# a site module may set it for other work.
+#
+# NK=<n> runs pw.x and ph.x with -nk <n> k-point pools (n must divide ntasks). Unset,
+# they run in one pool, as before. More pools scale better over k-points but each pool
+# holds its own copy of the wavefunctions, so memory per node grows with n.
+#
 # chain.conf may also set FIT_TIME, SCF_TIME and SMOKE_PH_TIME (defaults 01:50:00,
 # 01:00:00 and 01:50:00) for packages too large for the defaults. The same names
 # set in the environment win over chain.conf, as PH_TIME does for the phonon job.
@@ -73,6 +84,15 @@ if [ "$local_run" = 1 ]; then
   launcher="${LAUNCHER:-mpirun -np $ntasks}"
 else
   launcher="${LAUNCHER:-srun}"
+fi
+omp_threads="${OMP_THREADS:-1}"
+case "$omp_threads" in ''|*[!0-9]*|0) echo "OMP_THREADS must be a positive integer, not '$omp_threads'" >&2; exit 2 ;; esac
+export OMP_NUM_THREADS="$omp_threads"
+pool_flag=""
+if [ -n "${NK:-}" ]; then
+  case "$NK" in *[!0-9]*|0) echo "NK must be a positive integer, not '$NK'" >&2; exit 2 ;; esac
+  [ $((ntasks % NK)) -eq 0 ] || { echo "NK=$NK must divide the number of tasks ($ntasks)" >&2; exit 2; }
+  pool_flag=" -nk $NK"
 fi
 
 # A package that failed its stability pre-check carries PRECHECK_FAILED.txt
@@ -180,6 +200,7 @@ submit() {  # submit <name> <ntasks> <time> <command>
   [ -n "$previous" ] && dep=(--dependency="afterok:$previous")
   local args=(--parsable --job-name="rtsc-$CHAIN_NAME-$name" --partition="$partition" --qos="$qos"
               --nodes=1 --ntasks="$n" --time="$time" --chdir="$run_dir/$RUN_DIR"
+              --export="ALL,OMP_NUM_THREADS=$omp_threads"
               --output="$run_dir/logs/%x.%j.out" --error="$run_dir/logs/%x.%j.err" "${dep[@]}")
   [ -n "${MEM:-}" ] && args+=(--mem="$MEM")
   cmd="${cmd//srun /$launcher }"
@@ -203,9 +224,9 @@ submit() {  # submit <name> <ntasks> <time> <command>
   echo "$name $previous"
 }
 
-submit scf-fit "$ntasks" "$FIT_TIME" "srun pw.x -in scf_fit.in > scf_fit.out"
-submit scf     "$ntasks" "$SCF_TIME" "srun pw.x -in scf.in > scf.out"
-submit ph      "$ntasks" "$ph_time" "srun ph.x -in ph.in > ph.out"
+submit scf-fit "$ntasks" "$FIT_TIME" "srun pw.x$pool_flag -in scf_fit.in > scf_fit.out"
+submit scf     "$ntasks" "$SCF_TIME" "srun pw.x$pool_flag -in scf.in > scf.out"
+submit ph      "$ntasks" "$ph_time" "srun ph.x$pool_flag -in ph.in > ph.out"
 submit q2r     1         00:20:00 "q2r.x -in q2r.in > q2r.out"
 submit matdyn  1         00:50:00 "matdyn.x -in matdyn.in > matdyn.out"
 submit report  1         00:05:00 "python3 $repo_root/scripts/phonon_chain_report.py . > report.json"
