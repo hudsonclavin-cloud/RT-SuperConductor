@@ -2008,3 +2008,118 @@ them.
 scripts (`queue.sh`, `continue-z.sh`) stay in this machine's scratch space,
 not in the repository. A container restart would erase them. The
 frequencies survive in `precheck.csv`.
+
+## Hazel run readiness, six days out, 2026-12-03 23:54 UTC
+
+**Main idea:** everything that can be checked without Hazel has been
+checked. What decides the week can only be learned on Hazel, and the first
+steps learn it in minutes: what the account may request, whether QE starts,
+and how 16 ranks scale. The plan below puts those first. The one likely way
+to lose days is LiRuN's phonon job reaching its 96-hour limit. That costs a
+requeue, not the work done.
+
+**Assumption.** "Six days" is taken as the date the real runs start. This
+file does not say what sets that date. Nothing below assumes the owner's
+Hazel hours, the limit on concurrent jobs, or how far sections 3 to 5 of
+`docs/hazel-runbook.md` have got.
+
+**Checked here [Certain].**
+- `DRY_RUN=1` of the chain for the benchmark and every package in the queue
+  below prints six well-formed `sbatch` lines.
+- `python -m pytest -q` passes on the branch.
+- The thread and pool changes below were reviewed by a separate agent, which
+  found three faults. All three are fixed and each has a test that fails
+  without the fix.
+
+**Not checked from here.** Slurm itself, Hazel's QE build, the account's
+`long` QOS and hour budget, the cores' speed against this machine, default
+memory per job, and the limit on concurrent jobs.
+
+**Changed in the chain script (`scripts/hpc/submit_phonon_chain.sh`).**
+- Every job now carries `--export=ALL,OMP_NUM_THREADS=1`, and a `LOCAL=1`
+  run sets it too. The shell's own value is ignored on purpose. [Likely]
+  Without it, a site module that sets the thread count to the node's core
+  count would start 16 threads under each of 16 ranks. This was not seen on
+  Hazel; it is a guard. `OMP_THREADS=<n>` overrides it.
+- `NK=<n>` adds `-nk <n>` to the two `pw.x` jobs and to `ph.x`, and must
+  divide the number of tasks. Without `NK` nothing changes. Both switches
+  take a positive integer of at most four digits with no leading zero,
+  because bash reads `08` as octal.
+- No pool setting has been measured for 16 ranks. Pools raise memory per
+  rank [Speculative]; check `seff` after the first jobs.
+
+**Gaps found.**
+1. **LiB2C2 (the second calibration point) is unusable.** Plain PBE swells
+   its c axis by 14% (see the room-temperature table above). It needs a
+   D3 re-relaxation, and `scripts/prepare_phonon_candidate.py` has no
+   van der Waals option. So the calibration track has two points, Mg2RhH6
+   and SrB3C3, until that is built. The chain script still accepts
+   `lib2c2`: it carries no `PRECHECK_FAILED.txt`, so a submission would run.
+   Do not submit it.
+2. **No single-point pre-check is recorded for `kinh3`, `mg2rhh6`,
+   `srauh3` or `srb3c3`** in `data/benchmarks/candidates/precheck.csv`.
+   A package that is unstable at Γ would spend its Hazel hours for nothing.
+3. **LiRuN is not queued.** It passed both local points. Queuing it is the
+   owner's call.
+4. **A timed-out job leaves its dependants waiting.** The jobs after `ph`
+   use `afterok`, so a time-out leaves them pending, never run. After a
+   time-out, cancel the dependants with `scancel`, then resubmit with
+   `START_AT=ph`. The resubmission creates a new chain.
+5. **Where results go.** Step 8 of "Running it on Hazel" applies to the
+   benchmark only. Candidate reports and files go under `data/raw/hazel/`
+   (see "Candidate results stay private").
+
+**LiRuN's phonon time, with the Z measurement in.** The table above assumed
+1.2 to 1.4 times the Γ cost per mode away from Γ. Z took 2.06 times. Scaling
+the committed estimates by the ratio for five non-Γ points,
+(1 + 5 × 2.06) / (1 + 5 × 1.3) = 1.5, gives these:
+
+| Step | Committed estimate | Scaled by 1.5 | Limit |
+| --- | --- | --- | --- |
+| Phonons, six q-points, 16 cores | 23–80 h, central 40 h | about 35–120 h, central 60 h | 96 h |
+| Smoke phonons (3 non-Γ points, so 1.47) | 3–9.5 h, central 5 h | about 4.4–14 h, central 7.3 h | 12 h |
+
+- **Break-even.** The full job reaches 96 h if everything else is a further
+  1.6 times slower than the committed central estimate. The smoke job
+  reaches 12 h at 1.6 times.
+- **Probability [Speculative].** Roughly one in six to one in three that the
+  full phonon job needs a second submission. I could not narrow it. The
+  two things that decide it, how the cores compare with this machine and
+  how well 16 ranks in one pool scale, are both unmeasured.
+- **Cost of a miss.** A time-out loses at most the iteration in progress
+  (a forced kill was tested through five resumes). The price is a new place
+  in the queue, plus the cleanup in gap 4.
+- **Option.** If `sqos` shows a `long` QOS for the account, LiRuN can ask for
+  more than 96 hours there. The chain needs `CHAIN_MODE=full` and
+  `PH_TIME`, and `QOS` is an argument.
+
+**Proposed order** (the owner decides; this repeats the recorded queue and
+adds the checks).
+1. Runbook sections 3 to 5, if not done. On the login node run `sa`,
+   `sqos`, `si`, and write down the partitions, QOS limits, cores per node,
+   hours, and the limit on concurrent jobs. Run once per clone:
+   `git config core.hooksPath .githooks`.
+2. Cubic NaMgPb2 (`namgpb2`): `DRY_RUN=1`, then its smoke run. It takes
+   minutes and shows whether QE, MPI and the chain work. Keep its files
+   under `data/raw/hazel/`.
+3. Optional, on `compute_partners` with QOS `short` (under 2 hours,
+   preemptible): a copy of the benchmark with `NK=4 PH_TIME=01:00:00`,
+   against one with no `NK`. Compare the time per iteration in the two
+   `ph.out` files. This is the only way to learn the pool effect before
+   LiRuN. The benchmark is exempt from the privacy rule.
+4. Zr6Ga2Ni full run. Its smoke run is optional (4 to 6 hours on 16 cores).
+5. Only if the benchmark passes rule 1: the calibration points and the
+   candidates, in the recorded order. LiRuN goes ahead of the four older
+   rung-4 packages only if the owner queues it.
+
+**What would change this.** An account with no `long` QOS and a 96-hour
+ceiling, together with a LiRuN smoke phonon job that takes more than about
+11 hours (1.5 times its central estimate), would make a second LiRuN
+submission the expected case. A first benchmark job that fails to start QE
+would move every date.
+
+**Open questions for the owner.** Is LiRuN to be queued? Do you want local
+Γ pre-checks at full settings for the four room-temperature packages
+before the run? Does the smoke-run λ line at line 421 of this file (in
+"Rehearsal of the new packages on this machine") count under the privacy
+rule?
