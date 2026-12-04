@@ -1,5 +1,5 @@
 #!/bin/sh
-# Blocks commits that break the Hazel privacy rule in AGENTS.md. Enable once per clone:
+# Blocks commits that break the candidate-results privacy rule in AGENTS.md. Enable once per clone:
 #   git config core.hooksPath .githooks
 root="$(git rev-parse --show-toplevel)" || exit 1
 for py in python3 python py; do
@@ -8,5 +8,5 @@ for py in python3 python py; do
     exec "$py" "$root/scripts/check_hazel_privacy.py" --staged
   fi
 done
-echo "pre-commit: no working Python found, so the Hazel privacy check could not run. Commit refused." >&2
+echo "pre-commit: no working Python found, so the candidate-results privacy check could not run. Commit refused." >&2
 exit 1

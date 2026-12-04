@@ -2261,6 +2261,14 @@ Nothing here has run on Hazel.
    Both are already public: the commit that holds them, `cbb1892`, is on
    `origin/main`, so the ORC review should list them with the rest. Lines 535
    and 1018 concern Zr6Ga2Ni, which is exempt.
+   - **Open, not ruled on:** the same commit, and earlier ones, also hold
+     smoke-run phonon frequencies for NaMgPb2, SbTe2, CsIr2P2 and LiMgPb2 in
+     the translation tables and bullets at about lines 411 to 414, 446 to 448
+     and 466 to 467 (a review of 2026-12-04 found them). They are results of
+     the same kind as the two λ lines, from smoke runs on this machine, and the
+     owner has named only the λ lines. The privacy check does not flag them.
+     They stay in the file for the same reason. The owner decides whether the
+     ORC list should include them.
 2. **The rule is widened from "Hazel results" to results for candidate
    compounds from any machine**, smoke or full: this container, a laptop, a
    cluster. The wording is in `AGENTS.md`.
@@ -2272,11 +2280,16 @@ Nothing here has run on Hazel.
      pre-check frequencies in `precheck.csv` (public by the decision of
      2026-11-19, and the owner has not changed that); and values calculated or
      published by others.
-   - **Changed in the repository:** `AGENTS.md` (two lines),
+   - **Changed in the repository:** `AGENTS.md` (the privacy bullet and one
+     line of the tiers, plus a definition of "candidate compounds" and a note
+     that the network's predicted Tc values are not ruled on),
      `results/README.md`, a comment in `.gitignore`, and the wording of
-     `scripts/check_hazel_privacy.py` and `tests/test_privacy_rules.py`. No
-     check changed what it blocks: the path rule and the line rule never
-     asked which machine produced a result.
+     `scripts/check_hazel_privacy.py`, `.githooks/pre-commit` and
+     `tests/test_privacy_rules.py`. No check changed what it blocks: the path
+     rule and the line rule never asked which machine produced a result.
+   - **Not changed:** `.claude/agents/reviewer.md` still says "the Hazel
+     privacy rule" and lists "Tc values" but not λ or ω_log. It is the
+     reviewer's own instruction file, so the owner decides whether to widen it.
 
 **What protects it, and what does not.**
 
@@ -2292,7 +2305,17 @@ Nothing here has run on Hazel.
   because CsIr2P2 is named in the heading above the paragraph. It was not
   adopted. The hook, `--no-verify` and a commit through the GitHub API can all
   be bypassed, and CI runs only the path rule.
-- **Not changed, and not ruled on:** the electron-phonon network's predicted Tc
-  values for the candidates (section "Reordered by the electron-phonon
-  network" and `docs/eph-surrogate.md`). They are predictions, not results of
-  a calculation on the compound, and they are public.
+- **Not ruled on:** the electron-phonon network's predicted Tc values for the
+  candidates (section "Reordered by the electron-phonon network" and
+  `docs/eph-surrogate.md`). They are already in the public history. They are
+  predictions, not results of a calculation on the compound, but the words
+  "Tc values" in `AGENTS.md` can be read to cover them, so `AGENTS.md` now
+  says "ask the owner before adding new ones".
+- **Pre-check rows, held:** the single-point pre-check frequencies in
+  `precheck.csv` are exempt under the 2026-11-19 decision, and rows were added
+  after it (KInH3 and SrAuH3, 2026-12-03 and 2026-12-04) on the strength of
+  that exemption and the session's reading of it, not of a separate owner
+  statement. Rows for Mg2RhH6, SrB3C3 and the further KInH3 points are
+  therefore not added to `precheck.csv` until the owner confirms the exemption
+  covers results computed after the widening. The runs continue; their output
+  stays outside the repository.

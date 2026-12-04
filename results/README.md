@@ -1,4 +1,4 @@
-# Results from Hazel
+# Results for the candidate compounds
 
 Only the Zr6Ga2Ni benchmark's results may be committed here (`results/zr6ga2ni/`). Results for the candidate
 compounds stay private until NC State's Office of Research Commercialization has reviewed them: the

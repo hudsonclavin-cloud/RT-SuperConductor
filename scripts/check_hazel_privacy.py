@@ -4,8 +4,8 @@
 
 The path rule is the firm backstop. The content rule is a best-effort tripwire for the common accident.
 
-  path rule     blocks Hazel output paths: data/raw/, results/ (except results/zr6ga2ni/ and results/README.md),
-                Hazel output file names (lambda, a2F, alpha2F, *.dyn*, *.a2Fsave, matdyn.*, *.freq, *.fc, ph.out,
+  path rule     blocks candidate-result paths: data/raw/, results/ (except results/zr6ga2ni/ and results/README.md),
+                phonon and electron-phonon output file names (lambda, a2F, alpha2F, *.dyn*, *.a2Fsave, matdyn.*, *.freq, *.fc, ph.out,
                 *.epw.out, elph_dir/, *.phsave/, _ph0/), and a result-like file (report*.json, out, dat, tgz, xml, pdf...)
                 whose path names a guarded candidate. tests/fixtures/ is exempt.
   content rule  blocks an added line that names a guarded candidate and gives a Tc, lambda or omega_log number within
@@ -64,11 +64,11 @@ def blocked_path(path: str, names: frozenset[str] | set[str] = frozenset()) -> s
     if p.startswith(EXEMPT_PREFIXES) or p in EXEMPT_FILES:
         return None
     if p.startswith("data/raw/"):
-        return "data/raw/ holds raw Hazel output"
+        return "data/raw/ holds raw candidate output (data/raw/hazel/ or data/raw/local/)"
     if p.startswith("results/"):
         return "results/ holds candidate results (only results/zr6ga2ni/ and results/README.md may be committed)"
     if OUTPUT_NAME.search(p):
-        return "the file name looks like a Hazel output (lambda, a2F, .dyn, .freq, matdyn, ph.out, elph_dir and the like)"
+        return "the file name looks like a phonon or electron-phonon output (lambda, a2F, .dyn, .freq, matdyn, ph.out, elph_dir and the like)"
     if not p.startswith(CANDIDATE_DIR + "/") and RESULT_EXT.search(p):
         for name in sorted(names):
             if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", p):
