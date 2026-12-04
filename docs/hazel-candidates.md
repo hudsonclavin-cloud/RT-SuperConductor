@@ -2129,3 +2129,43 @@ would move every date.
 before the run? Does the smoke-run λ line at line 421 of this file (in
 "Rehearsal of the new packages on this machine") count under the privacy
 rule?
+
+## Owner decisions, 2026-12-04: LiRuN queued, pre-checks first, one λ line private
+
+The owner answered the three open questions in "Hazel run readiness, six
+days out". Nothing here has run on Hazel.
+
+1. **LiRuN is queued.** Its recorded position stands: ahead of the four older
+   rung-4 packages (LiGaIr, SbTe2, CsIr2P2, cubic NaMgPb2 last), because it
+   passed its gate and both local pre-check points. The owner did not say
+   where it goes relative to the room-temperature candidates. The recorded
+   rule only places it ahead of the four older packages, and that is what
+   stands. Its first Hazel job is its smoke run, as for the other packages.
+2. **Full-settings pre-checks run here, before the Hazel run, for `kinh3`,
+   `mg2rhh6`, `srauh3` and `srb3c3`.** The rule is the one in "Stability
+   pre-check at single points": the package's own `scf.in`, then `ph.x` at one
+   q-point, no electron-phonon step, and a mode below −5 cm⁻¹ fails (the three
+   zone-centre translations are left out). The plan, the points and the cost
+   follow in a later section, once one package has been timed.
+3. **The smoke-run λ line at line 421 of this file counts under the privacy
+   rule.**
+   - It stays in the file: `AGENTS.md` forbids deleting content under
+     `docs/`, and the owner did not waive that.
+   - It is already public. The commit that holds it, `cbb1892`, is on
+     `origin/main`. Removing it now would not undo that, which is the
+     reasoning of 2026-11-19 ("Candidate results stay private") above.
+   - From now on no new text quotes a candidate's λ or Tc from any run on
+     this machine either. Frequencies from the single-point pre-checks stay
+     in `precheck.csv`, by precedent.
+   - The ORC review should list this line with the rest.
+   - **Open:** line 450 gives a smoke λ for CsIr2P2 of the same kind. The
+     privacy check does not flag it, because the value and the compound are
+     not on the same line. The owner has not ruled on it. Lines 535 and
+     1018 concern Zr6Ga2Ni, which is exempt.
+   - **Open:** `AGENTS.md` says "Hazel results", which does not cover a λ
+     from this machine. Widening it changes the rule and the checker, so it
+     needs the owner's wording and a review first.
+
+**Hazel setup.** The owner can log in now. The first-login steps, the
+environment, `sa`/`sqos`/`si` and the first two jobs are not done yet. They
+are planned for the days before 9 December.
