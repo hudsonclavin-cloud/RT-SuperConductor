@@ -2048,8 +2048,9 @@ memory per job, and the limit on concurrent jobs.
   take a positive integer of at most four digits with no leading zero,
   because bash reads `08` as octal, and so does the task count. `NK` is
   checked against the task count, not against the rank count of a custom
-  `LAUNCHER`, which the script does not parse. Values such as `01`, which
-  bash accepted before, are now refused.
+  `LAUNCHER`, which the script does not parse. Values bash accepted before
+  are now refused if they have a leading zero (`01`) or, for the task count,
+  five or more digits. Every call in this file passes `16` and still works.
 - No pool setting has been measured for 16 ranks. Pools raise memory per
   rank [Speculative]; check `seff` after the first jobs.
 
