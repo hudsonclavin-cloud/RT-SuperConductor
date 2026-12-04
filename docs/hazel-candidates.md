@@ -2202,8 +2202,8 @@ overlap test. Run here on 4 cores in 4 pools, QE 7.6. Frequencies are in
   for an imaginary mode in KInH3 was 55%. Four clean points do not settle
   the other six. [Likely] the likeliest sites in a cubic perovskite are the
   zone-boundary points, but that is not checked here.
-- **Cost.** Each point took 10–30 minutes, much less than the 12–40 hours I
-  first expected. Checking all six remaining points is a few hours.
+- **Cost.** Each point took 10–30 minutes on 4 cores. By those timings the
+  six remaining points are a few hours in all.
 
 **SrAuH3 fails at 0 GPa [Certain for the numbers].**
 - **As packaged**, at R: six modes below −5 cm⁻¹, the lowest −719.5 cm⁻¹. The
@@ -2218,7 +2218,8 @@ overlap test. Run here on 4 cores in 4 pools, QE 7.6. Frequencies are in
   pseudopotentials].** Relaxed here at 0 GPa it gives a = 3.969 Å and a total
   energy 0.301 Ry (4.1 eV) per formula unit below the package's, at the same
   cutoff, k mesh and smearing, both at about zero pressure. Its relaxed a is
-  3.7% above the published 3.828 Å, as expected for PBE.
+  3.7% above the 3.828 Å recorded for the published structure. The pressure
+  and method of that value are not recorded here, so this is not a check.
 - **The published arrangement is unstable at 0 GPa too [Certain for the
   numbers].** At X, M and R, one to two modes between −487 and −449 cm⁻¹. At
   Γ it is clean (lowest counted mode 76.4 cm⁻¹, translations 12.7).
@@ -2239,3 +2240,12 @@ overlap test. Run here on 4 cores in 4 pools, QE 7.6. Frequencies are in
 **Limits [Certain].** One functional (PBE), ONCV pseudopotentials, harmonic
 phonons, and hydrogen needs anharmonic corrections. A pre-check proves
 nothing at q-points it did not visit.
+
+**Updates to earlier text** (the earlier lines stay as written).
+- The room-temperature package table: `srauh3` is "built", and it is now also
+  marked failed at 0 GPa (see above). `kinh3` stays "built".
+- "Reordered by the electron-phonon network", item 3: SrAuH3 is not run second.
+  It is off the queue under the rule of 2026-11-16, and KInH3 is the first
+  room-temperature candidate.
+- "Hazel run readiness", gap 2: single-point pre-checks now exist for `kinh3`
+  and `srauh3`. `mg2rhh6` and `srb3c3` are still running.
