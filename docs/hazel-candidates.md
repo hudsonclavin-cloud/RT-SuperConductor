@@ -2169,3 +2169,73 @@ days out". Nothing here has run on Hazel.
 **Hazel setup.** The owner can log in now. The first-login steps, the
 environment, `sa`/`sqos`/`si` and the first two jobs are not done yet. They
 are planned for the days before 9 December.
+
+## Room-temperature pre-checks, first results: KInH3 passes, SrAuH3 fails, 2026-12-04 10:20 UTC
+
+**Main idea:** KInH3 passes at four high-symmetry points, so it stays in the
+queue. SrAuH3 fails at 0 GPa, in the package's arrangement and in the
+published one. The package holds a far higher-energy arrangement than the
+published compound, so its first failure, taken alone, said little. A
+zone-centre check alone would have passed the published arrangement.
+Frequencies only; no coupling and no Tc. The owner's decision of 2026-12-04
+(item 2) asked for these. Mg2RhH6 and SrB3C3 are still running; their
+results will be appended.
+
+**Method [Certain].** The rule of "Stability pre-check at single points":
+the package's own `scf.in` (only `pseudo_dir` made absolute), then `ph.x`
+at one q-point with no electron-phonon step. A mode below −5 cm⁻¹ fails;
+the three zone-centre translations are left out, found by the report's own
+overlap test. Run here on 4 cores in 4 pools, QE 7.6. Frequencies are in
+`data/benchmarks/candidates/precheck.csv` (nine new rows). The raw
+`ph.x` output stays in this machine's scratch space.
+
+**KInH3 passes at Γ, X, M and R [Certain].** Lowest counted mode, cm⁻¹:
+
+| Point (2π/a) | Γ (0 0 0) | X (½ 0 0) | M (½ ½ 0) | R (½ ½ ½) |
+| --- | --- | --- | --- | --- |
+| Lowest counted mode | 86.2 | 63.7 | 73.6 | 92.0 |
+| Wall time, ground state and 15 modes | 13 min | 27 min | 29 min | 11 min |
+
+- At Γ the three translations come out at 3.7 cm⁻¹, left out by the rule.
+- The 4×4×4 mesh has ten inequivalent q-points. Six were not checked
+  ((¼ 0 0), (¼ ¼ 0), (¼ ¼ ¼), (½ ¼ 0), (½ ¼ ¼), (½ ½ ¼)). The track's prior
+  for an imaginary mode in KInH3 was 55%. Four clean points do not settle
+  the other six. [Likely] the likeliest sites in a cubic perovskite are the
+  zone-boundary points, but that is not checked here.
+- **Cost.** Each point took 10–30 minutes, much less than the 12–40 hours I
+  first expected. Checking all six remaining points is a few hours.
+
+**SrAuH3 fails at 0 GPa [Certain for the numbers].**
+- **As packaged**, at R: six modes below −5 cm⁻¹, the lowest −719.5 cm⁻¹. The
+  cell was converged (residual pressure 0.09 kbar).
+- **The package's arrangement is not the published one [Certain].** The
+  package copies Alexandria's entry `agm002494931`
+  (`scripts/prepare_phonon_candidate.py`, lines 117–120): Sr at the origin
+  with the hydrogen octahedron around Sr, Au at the body centre. The
+  published structure recorded in "Room-temperature track" has Au at 1a and
+  Sr at 1b, with the octahedron around Au.
+- **The published arrangement is far lower in energy [Certain, PBE, these
+  pseudopotentials].** Relaxed here at 0 GPa it gives a = 3.969 Å and a total
+  energy 0.301 Ry (4.1 eV) per formula unit below the package's, at the same
+  cutoff, k mesh and smearing, both at about zero pressure. Its relaxed a is
+  3.7% above the published 3.828 Å, as expected for PBE.
+- **The published arrangement is unstable at 0 GPa too [Certain for the
+  numbers].** At X, M and R, one to two modes between −487 and −449 cm⁻¹. At
+  Γ it is clean (lowest counted mode 76.4 cm⁻¹, translations 12.7).
+  - This agrees with the literature note that SrAuH3 is stable only above
+    about 7 GPa [from the papers, not rechecked].
+  - The Alexandria imaginary mode at 0 GPa, recorded above, belongs to the
+    package's arrangement.
+- **What follows.** `srauh3` now carries a `PRECHECK_FAILED.txt`, so the
+  chain script refuses a full run of it, and the test covers it. It leaves
+  the queue under the rule of 2026-11-16, and KInH3 is the first room-
+  temperature candidate.
+- **Open, the owner's call:** R1 was meant as an ambient-pressure
+  candidate. A pressure run in the published arrangement would need the
+  package rebuilt from that arrangement and relaxed at pressure (the builder
+  already has a pressure option). The relaxation took 3 minutes and the four
+  points 1.5 hours here. I have not done it.
+
+**Limits [Certain].** One functional (PBE), ONCV pseudopotentials, harmonic
+phonons, and hydrogen needs anharmonic corrections. A pre-check proves
+nothing at q-points it did not visit.

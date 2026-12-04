@@ -178,11 +178,12 @@ def test_a_soft_optical_mode_at_the_zone_centre_still_counts():
     assert R.frequencies(soft) == [-39.013358]
 
 
-def test_a_full_run_of_a_candidate_that_failed_its_pre_check_is_refused(tmp_path):
+@pytest.mark.parametrize("name", ["re3ir", "srauh3"])
+def test_a_full_run_of_a_candidate_that_failed_its_pre_check_is_refused(tmp_path, name):
     import subprocess
 
     script = ROOT / "scripts/hpc/submit_phonon_chain.sh"
-    package = ROOT / "data/benchmarks/candidates/re3ir"
+    package = ROOT / "data/benchmarks/candidates" / name
     assert (package / "PRECHECK_FAILED.txt").is_file()
 
     def run(**extra):
