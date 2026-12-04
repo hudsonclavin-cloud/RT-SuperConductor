@@ -2329,12 +2329,20 @@ Nothing here has run on Hazel.
   "Tc values" in `AGENTS.md` can be read to cover them, so `AGENTS.md` now
   says "ask the owner before adding new ones".
 - **Pre-check rows, held:** the 2026-11-19 decision keeps what was already
-  public as it is, the pre-checks included. Rows were added after it: LiRuN
-  (commits `045d179` of 2026-12-02 and `2bf7386` of 2026-12-03) and KInH3 and
-  SrAuH3 (`8b358fa` of 2026-12-04). The repository does not show a separate
-  owner statement for them; line 2158 of this file says "by precedent", and the
-  repository cannot tell whether that was the owner's or the session's. Rows
-  for Mg2RhH6, SrB3C3 and the further KInH3 points are therefore not added to
-  `precheck.csv` until the owner says whether the pre-check frequencies stay
-  public for results computed after 2026-11-19. The runs continue; their
-  output stays outside the repository.
+  public as it is, the pre-checks included. Rows were added after it, in six
+  commits (`git log --follow` shows them; plain `git log` stops at the file's
+  rename in `cbb1892`): tetragonal NaMgPb2 (`e99b72f` of 2026-11-19 23:44 UTC,
+  `ae12206` of 2026-11-20, `79cccb5` of 2026-11-21, all on `origin/main`),
+  LiRuN (`045d179` of 2026-12-02 and `2bf7386` of 2026-12-03) and KInH3 and
+  SrAuH3 (`8b358fa` of 2026-12-04). So the practice of adding public
+  pre-check rows continued for weeks after the decision, which is real
+  precedent. The repository does not show an owner statement that settles it.
+  Line 2158 of this file says "by precedent" in the section that records the
+  owner's decisions of 2026-12-04, but the owner's own words recorded there
+  concern the λ line, so it is unclear whether the owner ruled on pre-checks.
+  This section treats it as not ruled on. Rows for Mg2RhH6, SrB3C3 and the
+  further KInH3 points are therefore not added to `precheck.csv` until the
+  owner says whether the pre-check frequencies stay public for results
+  computed after 2026-11-19. The runs continue; their output stays outside
+  the repository. The cost of holding is small and the cost of an
+  unwanted disclosure is not; the owner can lift the hold with one sentence.
