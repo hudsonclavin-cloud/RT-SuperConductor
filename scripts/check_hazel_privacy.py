@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Refuse commits that break the Hazel privacy rule in AGENTS.md (owner's decision of 2026-11-19).
+"""Refuse commits that break the candidate-results privacy rule in AGENTS.md (owner's decisions of 2026-11-19 and
+2026-12-04: results from Hazel, and from any other machine, stay private).
 
 The path rule is the firm backstop. The content rule is a best-effort tripwire for the common accident.
 
@@ -21,7 +22,10 @@ heading with a bullet below it. A header-row heuristic was tried and dropped, be
 tree were machine-learning ranking tables, where a candidate legitimately sits next to a predicted Tc. Binary files
 and UTF-16 text are not read. A candidate with neither a precheck row nor a candidates/ directory is not guarded by
 name. A commit made through the GitHub API skips the hook, and so does `git commit --no-verify`; CI runs pytest, so
-only the path rule stands there. Commit messages and pull request text are not scanned.
+only the path rule stands there. Commit messages and pull request text are not scanned. A value in a paragraph
+under a heading that names the candidate is missed (a block-level variant was measured on 2026-12-04: it flagged
+10 existing blocks and still missed the case that prompted it, because the name was in the heading above). The
+rule does not stop a session from writing such text; AGENTS.md and review do.
 """
 from __future__ import annotations
 
@@ -203,10 +207,11 @@ def main(argv: list[str] | None = None) -> int:
         problems = [p for p in problems if "gave no candidate names" not in p] + check_paths(
             [n for n in git(root, "ls-files", "-z").split("\0") if n], names)
     if problems:
-        print("Hazel privacy check failed (AGENTS.md, owner's decision of 2026-11-19):", file=sys.stderr)
+        print("Candidate-results privacy check failed (AGENTS.md, owner's decisions of 2026-11-19 and 2026-12-04):",
+              file=sys.stderr)
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
-        print("Candidate results stay under data/raw/hazel/ (ignored) until NC State's Office of Research "
+        print("Candidate results stay under data/raw/hazel/ or data/raw/local/ (ignored) until NC State's Office of Research "
               "Commercialization has reviewed them. Ask the owner; do not reword around this check.", file=sys.stderr)
         return 1
     return 0

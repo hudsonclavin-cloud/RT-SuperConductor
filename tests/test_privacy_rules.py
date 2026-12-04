@@ -1,4 +1,4 @@
-"""Hazel results for candidate compounds must not be committable (owner's decision of 2026-11-19, AGENTS.md)."""
+"""Results for candidate compounds must not be committable (owner's decisions of 2026-11-19 and 2026-12-04, AGENTS.md)."""
 import shutil
 import subprocess
 from pathlib import Path

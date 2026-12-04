@@ -2249,3 +2249,50 @@ nothing at q-points it did not visit.
   room-temperature candidate.
 - "Hazel run readiness", gap 2: single-point pre-checks now exist for `kinh3`
   and `srauh3`. `mg2rhh6` and `srb3c3` are still running.
+
+## Privacy rule widened to every machine, owner decision, 2026-12-04 14:51 UTC
+
+The owner answered the two open items in "Owner decisions, 2026-12-04".
+Nothing here has run on Hazel.
+
+1. **Line 450 counts under the privacy rule**, like line 421. It gives a
+   smoke-run λ for CsIr2P2. Both lines stay in this file, because `AGENTS.md`
+   forbids deleting content under `docs/` and the owner did not waive that.
+   Both are already public: the commit that holds them, `cbb1892`, is on
+   `origin/main`, so the ORC review should list them with the rest. Lines 535
+   and 1018 concern Zr6Ga2Ni, which is exempt.
+2. **The rule is widened from "Hazel results" to results for candidate
+   compounds from any machine**, smoke or full: this container, a laptop, a
+   cluster. The wording is in `AGENTS.md`.
+   - **Kept private:** reports, `lambda` files, phonon files, and Tc, λ or ω_log
+     values, or text quoting them, until the owner says the ORC has reviewed
+     them. Hazel results go under `data/raw/hazel/`; results from any other
+     machine go under `data/raw/local/`. Both are ignored by git.
+   - **Still exempt:** the Zr6Ga2Ni benchmark; the single-point stability
+     pre-check frequencies in `precheck.csv` (public by the decision of
+     2026-11-19, and the owner has not changed that); and values calculated or
+     published by others.
+   - **Changed in the repository:** `AGENTS.md` (two lines),
+     `results/README.md`, a comment in `.gitignore`, and the wording of
+     `scripts/check_hazel_privacy.py` and `tests/test_privacy_rules.py`. No
+     check changed what it blocks: the path rule and the line rule never
+     asked which machine produced a result.
+
+**What protects it, and what does not.**
+
+| Layer | Stops | Misses |
+| --- | --- | --- |
+| `.gitignore` (`data/raw/`, `results/*`) | Files in those places | A file put anywhere else |
+| Path rule (hook, pytest, CI) | Output files by name or location | A result in a file with an ordinary name |
+| Line rule (hook only) | A line that names a candidate and gives a Tc, λ or ω_log number | A value on another line, or under a heading that names the candidate |
+| `AGENTS.md` and review | What the others miss, if the session follows it | A session that does not read it |
+
+- **Measured 2026-12-04:** a block-level version of the line rule flags 10
+  existing blocks in the tracked text files, and still misses line 450,
+  because CsIr2P2 is named in the heading above the paragraph. It was not
+  adopted. The hook, `--no-verify` and a commit through the GitHub API can all
+  be bypassed, and CI runs only the path rule.
+- **Not changed, and not ruled on:** the electron-phonon network's predicted Tc
+  values for the candidates (section "Reordered by the electron-phonon
+  network" and `docs/eph-surrogate.md`). They are predictions, not results of
+  a calculation on the compound, and they are public.
