@@ -2269,6 +2269,20 @@ Nothing here has run on Hazel.
      owner has named only the λ lines. The privacy check does not flag them.
      They stay in the file for the same reason. The owner decides whether the
      ORC list should include them.
+   - **Open, not ruled on, found by a second review:** more smoke-run text of
+     the same kind, which the owner has not ruled on, at lines 213 to 215
+     (Re3Ir frequencies and a smoke λ,
+     the same kind as lines 421 and 450),
+     669 (LiGaIr), and 1701 to 1702 (Re3Ir). The file
+     `tests/fixtures/phonon/ligair-smoke-coarse.a2Fsave` is a LiGaIr smoke
+     electron-phonon output. It was added in `5e52e70` (2026-11-29), is on the
+     pushed branch but not on `origin/main`, and the path rule skips
+     `tests/fixtures/`. Pre-check frequencies also appear in prose outside
+     `precheck.csv`, at about lines 384, 603, 1821 to 1848, 1936 to 1956 and
+     2192 to 2225. Re3Ir and LiGaIr have packages under
+     `data/benchmarks/candidates/`, but the 2026-11-19 decision named only
+     NaMgPb2, CsIr2P2, SbTe2 and LiMgPb2, so whether they count is also the
+     owner's call. None of this is deleted.
 2. **The rule is widened from "Hazel results" to results for candidate
    compounds from any machine**, smoke or full: this container, a laptop, a
    cluster. The wording is in `AGENTS.md`.
@@ -2276,10 +2290,13 @@ Nothing here has run on Hazel.
      values, or text quoting them, until the owner says the ORC has reviewed
      them. Hazel results go under `data/raw/hazel/`; results from any other
      machine go under `data/raw/local/`. Both are ignored by git.
-   - **Still exempt:** the Zr6Ga2Ni benchmark; the single-point stability
-     pre-check frequencies in `precheck.csv` (public by the decision of
-     2026-11-19, and the owner has not changed that); and values calculated or
-     published by others.
+   - **Still exempt:** the Zr6Ga2Ni benchmark and values calculated or
+     published by others. What was already public stays as it is; the decision
+     of 2026-11-19 says so of the single-point pre-checks in `precheck.csv`.
+     An earlier draft of this section and of `AGENTS.md` called all pre-check
+     frequencies "public by the 2026-11-19 decision". That overstated it, and a
+     review of 2026-12-04 caught it: the decision covers what was public on
+     that date, not rows added later (see "Pre-check rows, held" below).
    - **Changed in the repository:** `AGENTS.md` (the privacy bullet and one
      line of the tiers, plus a definition of "candidate compounds" and a note
      that the network's predicted Tc values are not ruled on),
@@ -2311,11 +2328,13 @@ Nothing here has run on Hazel.
   predictions, not results of a calculation on the compound, but the words
   "Tc values" in `AGENTS.md` can be read to cover them, so `AGENTS.md` now
   says "ask the owner before adding new ones".
-- **Pre-check rows, held:** the single-point pre-check frequencies in
-  `precheck.csv` are exempt under the 2026-11-19 decision, and rows were added
-  after it (KInH3 and SrAuH3, 2026-12-03 and 2026-12-04) on the strength of
-  that exemption and the session's reading of it, not of a separate owner
-  statement. Rows for Mg2RhH6, SrB3C3 and the further KInH3 points are
-  therefore not added to `precheck.csv` until the owner confirms the exemption
-  covers results computed after the widening. The runs continue; their output
-  stays outside the repository.
+- **Pre-check rows, held:** the 2026-11-19 decision keeps what was already
+  public as it is, the pre-checks included. Rows were added after it: LiRuN
+  (commits `045d179` of 2026-12-02 and `2bf7386` of 2026-12-03) and KInH3 and
+  SrAuH3 (`8b358fa` of 2026-12-04). The repository does not show a separate
+  owner statement for them; line 2158 of this file says "by precedent", and the
+  repository cannot tell whether that was the owner's or the session's. Rows
+  for Mg2RhH6, SrB3C3 and the further KInH3 points are therefore not added to
+  `precheck.csv` until the owner says whether the pre-check frequencies stay
+  public for results computed after 2026-11-19. The runs continue; their
+  output stays outside the repository.
