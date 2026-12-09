@@ -2346,3 +2346,97 @@ Nothing here has run on Hazel.
   computed after 2026-11-19. The runs continue; their output stays outside
   the repository. The cost of holding is small and the cost of an
   unwanted disclosure is not; the owner can lift the hold with one sentence.
+
+## First Hazel day: environment, launcher, tools check, benchmark submitted, 2026-12-09 22:38 UTC
+
+**Main result:** Quantum ESPRESSO runs on Hazel from the conda environment in
+research storage when started with `mpirun`. Under plain `srun` it starts
+separate one-process copies; `srun --mpi=pmix` was not tried. With `LAUNCHER="mpirun -np 16"`, the cubic
+NaMgPb2 smoke chain completed all six steps. The Zr6Ga2Ni benchmark's full run
+was then submitted. The owner typed every command on the login node; the
+assistant ran nothing on Hazel.
+
+**What was checked, in order [Certain].**
+
+| Check | Outcome |
+| --- | --- |
+| `sa`, `sqos` | Account `libstudents_cpu`, default QOS `normal`. On `compute`, `normal` allows 4 days, 256 CPUs and 8 nodes per job, and 1024 CPUs per user; `long` allows 10 days, 128 CPUs and 4 nodes per job, and 256 per user. `short` (2 hours) is on `compute_partners`. `xfer` allows 2 days and 4 CPUs. |
+| `scripts/hpc/setup_qe_env.sh <research_storage>` | Installed conda-forge `qe` 7.6 (the `mpi_openmpi` build, with Open MPI 5.0.11) in research storage. All seven programs and numpy report `ok`. After each login, put the environment's `bin` first on `PATH` (the script prints the line). |
+| Can compute nodes see research storage? | Yes. `scripts/hpc/check_qe_mpi.sbatch` (job 2521195) found the four programs it looks for (`pw.x`, `ph.x`, `epw.x`, `wannier90.x`) under the research-storage path on a compute node. |
+| Launcher | Plain `srun -n 2` gave `2 x Number of MPI processes: 1` (two separate copies). `mpirun -np 2` gave `1 x ... 2`. So every chain on Hazel needs `LAUNCHER="mpirun -np <n>"`, where `<n>` is the chain's task count. The script does not check that the two match. |
+| Default memory | 2 GB per core when `MEM` is unset: `sacct` shows `ReqMem` 32G at 16 tasks and 2G at 1. |
+| Tools check: cubic NaMgPb2 smoke chain (jobs 2521308 to 2521313) | All six jobs `COMPLETED`. `scf.out` shows 16 MPI processes and 1 thread per process. The report step completed, and its check that the coupling came from the fit mesh passed. |
+
+**Timings of the tools check [Certain].** Hazel on 16 cores, against the
+rehearsal on 4 cores in "Rehearsal of the new packages on this machine".
+
+| Step | Hazel, 16 cores | Rehearsal, 4 cores |
+| --- | --- | --- |
+| Dense ground state | 20 s | 52 s |
+| Ground state | 8 s | 12 s |
+| Phonons with electron-phonon coupling | 9 min 40 s | 22 min |
+| Force constants, a2F and λ, report | 11 s, 22 s, 8 s | 2 s, 10 s, 2 s |
+
+- The largest `MaxRSS` was about 3.1 GiB (3231948K), in the phonon step.
+- The first test job waited 23 s in the queue.
+- The phonon step took 2.3 times less wall time on Hazel. That does not
+  measure how the job scales with cores, because the two runs also differ in
+  machine and inputs:
+  - The rehearsal's `scf.in` still set `la2F` (removed in `a45627d`), so its
+    phonon step took the coupling from the coarse mesh, while Hazel's took it
+    from the fit mesh.
+  - The rehearsal predates the chain's `OMP_NUM_THREADS=1` (`7103fbb`).
+
+**The benchmark's full run, as submitted (jobs 2524441 to 2524446).**
+
+```bash
+CHAIN_MODE=full PH_TIME=96:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni <work>/rtsc/zr6ga2ni-full compute normal 16
+```
+
+- **Two changes from step 6 of "Running it on Hazel".**
+  - The launcher, for the reason above.
+  - The phonon job's limit is raised from the package's 24 hours to 96 hours,
+    the `normal` maximum. `sbatch --test-only` accepted it.
+- **Why the longer limit.** The "5 to 20 hours" above was scaled from a
+  2-core rehearsal, before the smoke rehearsal of 2026-11-18. That smoke
+  run's phonon step alone took about 9.2 hours on 4 cores, which that section
+  says overstates the computing needed. The full run's k-point grids hold 3.4
+  times as many points in both ground-state runs, and its q-mesh is 2×2×4
+  against the smoke run's 1×1×2.
+- **No forecast is made.** No point of this job has been timed on Hazel
+  (F25, F26 in `AGENTS.md`).
+- Before submitting, the dry run's copy was checked to read `mode=full` and
+  the `12 12 24` fit mesh.
+- For memory, `pw.x` estimated the fit run at 4.83 GB in total and 309 MB per
+  process, against the 32 GB default. Its estimate is a lower bound.
+
+**Housekeeping.**
+- `scripts/hpc/stage_inputs.sh` put `-maxdepth` after `-name` in the `find`
+  that lists pseudopotentials, so GNU find on Hazel printed a warning at every
+  submission. It warns only when its input is a terminal, which is why runs
+  here never showed it. Both versions list the same files, as was checked
+  here side by side. The options are now in order.
+  `tests/test_stage_inputs.py` runs the script with a pseudo-terminal as its
+  input and checks the listing and that no warning is printed; it fails on the
+  old line. It also checks the order in the source.
+- The NaMgPb2 smoke run was copied to research storage, without its `tmp/`.
+
+**Next.**
+- When the phonon job's first q-point is done, its time per irreducible
+  representation gives the first estimate of the whole run that is based on
+  Hazel.
+- `decider` advised on this plan on 2026-12-03 at 23:49 UTC. Its reply is in
+  that day's session, not in this repository. Its advice, in order:
+  - the setup checks, then the NaMgPb2 tools check;
+  - the benchmark's full run on `normal`;
+  - beside the full run, a copy with `NK=4 PH_TIME=01:00:00`, to compare the
+    seconds per `ph.x` iteration with and without pools.
+- Step 3 of "Proposed order" in "Hazel run readiness" above (`954fd40`) holds
+  that copy, without naming `decider` and changed in three ways:
+  - it is marked optional;
+  - it runs on `compute_partners` with QOS `short`;
+  - it comes before the full run, not beside it.
+- Today's runs skipped that step. The copy has not been submitted yet. It
+  decides the pool setting for LiRuN's long phonon job.
+- If the benchmark passes rule 1, `decider` reviews the changed plan before
+  any candidate's full run.

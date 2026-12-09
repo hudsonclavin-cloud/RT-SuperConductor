@@ -44,6 +44,6 @@ mkdir -p logs
   echo "host=$(hostname)"
   echo "steps=$*"
   sha256sum ./*.in
-  find "$pseudo_dir" -maxdepth 1 -name '*.UPF' -o -maxdepth 1 -name '*.upf' | sort | xargs -r sha256sum
+  find "$pseudo_dir" -maxdepth 1 \( -name '*.UPF' -o -name '*.upf' \) | sort | xargs -r sha256sum
 } > logs/staging-manifest.txt
 echo "staged OK: $(wc -l < logs/staging-manifest.txt) lines written to logs/staging-manifest.txt"
