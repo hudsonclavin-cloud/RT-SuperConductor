@@ -2440,3 +2440,104 @@ CHAIN_MODE=full PH_TIME=96:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_pho
   decides the pool setting for LiRuN's long phonon job.
 - If the benchmark passes rule 1, `decider` reviews the changed plan before
   any candidate's full run.
+
+## Pool test and two benchmark runs, 2026-12-10
+
+`$WORK` in this section is the owner's shell shortcut, set at each login with
+`export WORK=/share/$GROUP/$USER`; nothing in the repository sets it.
+
+**Pool test.** This is the copy `decider` advised on 2026-12-03 (see "Next"
+above). The command given to the owner was
+
+```bash
+CHAIN_MODE=full NK=4 PH_TIME=01:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-nk4 compute normal 16
+```
+
+on `compute`/`normal`, 16 ranks, one thread each, as jobs 2526205–2526210,
+with `q2r`, `matdyn` and `report` (2526208–2526210) cancelled at once. Its
+`pw.x` output reports `npool = 4`. Its `CHAIN_MODE.txt` reads `mode=full`
+[Certain], so it ran the package unchanged, like the run it is compared with. It ran beside the full run on `normal`, as
+`decider` advised, not as step 3 of "Proposed order" had it.
+
+`sinfo` lists c020n04, c022n03 and c025n01 each with 32 CPUs, 188000 MB and
+the features `intel,cascadelake,gold6226`. c021n04, where the pooled full run
+started (below), was not checked.
+
+| Step | No pools (2524441–2524443) | `NK=4` (2526205–2526207) |
+| --- | --- | --- |
+| `scf-fit`, wall time (`sacct`) | 13 min 46 s, c022n03 | 10 min 09 s, c025n01 |
+| `scf-fit`, MaxRSS of the batch step | 7.56 GiB | 8.12 GiB |
+| `scf`, wall time | 2 min 52 s, c022n03 | 2 min 12 s, c022n03 |
+| `ph`, iteration 1 (`total cpu time`) | 45.2 s, c020n04 | 30.7 s, c022n03 |
+| `ph`, mean gap over iterations 2–8 of the first representation at Γ | 51.7 s | 35.7 s |
+| `ph`, MaxRSS of the batch step | not available while it runs | 4.29 GiB |
+
+- Ratios: `ph` 1.45 on the mean gap (1.47 at iteration 1), `scf-fit` 1.36,
+  `scf` 1.30. `av.it.` agrees to within
+  0.4 at each of the eight iterations, so the work per iteration looks the
+  same.
+- Limits: one pair of runs on shared nodes; the `ph` figures come from
+  `ph.x`'s `total cpu time` column, which in local outputs of the same
+  conda-forge build tracks elapsed time since `ph.x` started (it carries
+  over after a `recover` restart); that neither job here had restarted is
+  [Likely], because `sacct` gives job 2524443 its first start time and job
+  2526207 one run to its limit; they cover
+  one representation at one q-point, and whether the ratio holds elsewhere is
+  not known.
+- Differences between the runs: `NK`, `PH_TIME`, the nodes and the time of
+  day. Both used the same package and were submitted from the same Hazel
+  clone; no update of the clone between them was recorded.
+- The copy's `ph` stopped at its 1-hour limit (`TIMEOUT`), as planned.
+
+**The benchmark's first q-point, without pools.** The 2×2×4 grid has 6
+irreducible q-points. Γ has 18 irreducible representations. 17 had converged
+at a `total cpu time` of 14460.5 s, about 851 s each, and the 18th was under
+way at 14693.8 s. After the last representation `ph.x` also computes the
+electron-phonon matrix elements at that q-point, so Γ takes longer than the
+representations alone. Job 2524443 started on 2026-12-09 at 17:53:35, Hazel
+time.
+
+**Decision.**
+- `decider` was asked on 2026-12-10 whether to restart the benchmark with
+  pools. Its reply is in that day's session; in summary:
+  - it advised, with probability 0.7, an option the brief had left out: run a
+    full pooled chain beside the running one, have the owner name the run of
+    record before either finishes, and compare the two runs' Γ dynamical
+    matrices once both have finished Γ, then cancel the slower or keep both;
+  - if only one run could go on, a restart rather than keeping the old one
+    (0.6), after checking how far Γ had got;
+  - its biggest risk was an hour budget for the account. `sacctmgr show
+    assoc` shows no `GrpTRESMins`, `GrpTRESRunMins` or `MaxTRESMins` for
+    `libstudents_cpu`; hour (TRES-minute) limits at the QOS level were not
+    checked. A second run
+    lowers the shared account's fair-share priority for a while [Likely].
+- The owner's decision of 2026-12-10, in their words: "yes run both, pooled
+  one is official I think". Read here as: the pooled run is the run of record.
+  The owner was asked to say before either run reaches a result if that
+  changes.
+- The pooled full chain, submitted the same day as jobs 2537613–2537618, with
+  `scf-fit` started on c021n04:
+
+  ```bash
+  CHAIN_MODE=full NK=4 PH_TIME=96:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-full-nk4 compute normal 16
+  ```
+
+  Its dry run showed `-nk 4` on `pw.x` and `ph.x`, `--time=96:00:00` on `ph`,
+  and `compute`/`normal` on every job. It also printed `find`'s warning about
+  `-maxdepth`, which `4e1e17e` removed. The Hazel clone is at `582a491`
+  (`git log -1` on Hazel, after both full runs were submitted), an ancestor of
+  `4e1e17e`. From `582a491` to this commit, `scripts/hpc/` and
+  `data/benchmarks/candidates/zr6ga2ni/` differ only in that `find` line
+  (`git diff --stat`), and both versions list the same files, as checked here
+  for `4e1e17e` [Certain for the diff; the listing was checked in this
+  container, not on Hazel].
+- The run without pools (2524441–2524446) goes on as the cross-check. The
+  two runs' Γ dynamical matrices should agree to numerical noise [Likely; not
+  yet checked].
+
+**Next.**
+- A Hazel-based estimate of the whole run once a q-point other than Γ has
+  been timed.
+- The pool result favours `NK=4` for LiRuN's long phonon job [Likely]. That
+  goes to the `decider` review of the changed plan that comes before any
+  candidate's full run, if the benchmark passes rule 1.

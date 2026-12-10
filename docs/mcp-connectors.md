@@ -94,3 +94,13 @@ connected. There are no logs of earlier sessions.
   cloud sessions.
 - The `openalex` row above still holds: `mcp.openalex.org` is refused by this
   environment's proxy. The claude.ai OpenAlex connector works in its place.
+
+## Update of 2026-12-10: the fix confirmed in a new session
+
+- In the next session, Claude Code's log of the server shows
+  `Starting connection with timeout of 90000ms` and `Successfully connected
+  (transport: stdio) in 15715ms`, and the server's tools were listed. A live
+  `fetch` of silicon (`mp-149`) through those tools returned its record.
+- That answers the second "Not known" above: an interactive session reads
+  `MCP_TIMEOUT` from `.claude/settings.json` before it starts servers. This
+  start took under 30 s, so it does not show whether 90 s is needed.
