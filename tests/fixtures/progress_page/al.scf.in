@@ -1,0 +1,15 @@
+&control
+ calculation='scf', prefix='al', outdir='./tmp', pseudo_dir='/home/user/RT-SuperConductor/data/benchmarks/candidates/pp/'
+/
+&system
+ ibrav=2, celldm(1)=7.63, nat=1, ntyp=1, ecutwfc=20, occupations='smearing', smearing='mv', degauss=0.05, la2F=.true.
+/
+&electrons
+ conv_thr=1e-10
+/
+ATOMIC_SPECIES
+ Al 26.98 Al_ONCV_PBE_sr.upf
+ATOMIC_POSITIONS alat
+ Al 0.0 0.0 0.0
+K_POINTS automatic
+ 6 6 6 0 0 0
