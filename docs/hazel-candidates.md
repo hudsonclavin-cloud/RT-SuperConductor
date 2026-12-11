@@ -2632,3 +2632,222 @@ at the page's median of 2102 s, 7.0 hours, where 13 are left), and it is shown
 for a run that is not running; and a q-point's first piece includes the time up
 to the end of its first iteration (470 s here, of the first 2506 s), so a
 median taken over very few pieces runs a little high.
+
+## Plan to run q-points 3 to 6 side by side, 2026-12-11 (written before any of those runs)
+
+**Question.** The benchmark's phonon step has six q-points. Γ is done, and q-point 2 is being finished
+under test A's settings (section above). Can q-points 3 to 6 run as separate jobs at the same time and be
+joined into one answer, instead of one after another in one job?
+
+**Not decided.** This section records a plan, the evidence for its bookkeeping, and `decider`'s advice. The
+owner has not yet said whether to run it. No benchmark λ had been computed or read when it was written.
+
+### The folder recipe
+
+One folder per q-point, made from the stopped pooled run `$WORK/rtsc/zr6ga2ni-full-nk4` (`$WORK` is defined
+in "Pool test and two benchmark runs, 2026-12-10"). It copies the ground state and leaves out the phonon
+scratch (`tmp/_ph0`), then edits `ph.in`. This is the recipe test A used for q-point 2; the section above
+left its commands out. For q-point `n`, with `n` set first (for example `n=3`):
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; d=$WORK/rtsc/zr6ga2ni-q$n-a; mkdir -p $d/run/tmp $d/logs && cp -r $s/pp $d/ && cp $s/package.json $s/CHAIN_MODE.txt $d/ && cp $s/run/*.in $d/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $d/run/tmp/ || echo "COPY FAILED for $n"
+```
+
+```bash
+sed -i "s/recover  = .true./recover  = .false.\n    start_q  = $n\n    last_q   = $n\n    alpha_mix(1) = 0.3\n    nmix_ph  = 8/" $WORK/rtsc/zr6ga2ni-q$n-a/run/ph.in
+```
+
+A `sed` that matches nothing changes nothing and says nothing, so the edit is checked:
+
+```bash
+grep -n -E 'recover|start_q|last_q|alpha_mix|nmix_ph' $WORK/rtsc/zr6ga2ni-q$n-a/run/ph.in
+```
+
+It must print five lines: `recover  = .false.`, `start_q` and `last_q` both equal to `n`,
+`alpha_mix(1) = 0.3` and `nmix_ph  = 8`.
+
+- **The job** is the chain's `ph` step alone. It is submitted with `START_AT=ph`, and the q2r, matdyn and
+  report jobs that the chain queues behind it are then cancelled, because they would act on one q-point.
+  (Of test A, the section above records only that those steps were not in the queue.)
+- **A resume.** A job stopped by its time limit is resumed by copying `run/ph.out` aside first (the chain's
+  `ph` step writes `> ph.out`, which would overwrite the record of the pieces already done), then setting
+  `recover = .true.` in that folder's `ph.in`, then submitting again.
+- **The join.** It has a folder of its own, `zr6ga2ni-joined`, made by the command below and not by the one
+  above, which would write into a q-point's folder:
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; j=$WORK/rtsc/zr6ga2ni-joined; mkdir -p $j/run/tmp $j/run/elph_dir $j/logs && cp -r $s/pp $j/ && cp $s/package.json $s/CHAIN_MODE.txt $j/ && cp $s/run/*.in $s/run/scf.out $s/run/scf_fit.out $j/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $j/run/tmp/ || echo "COPY FAILED for the join"
+```
+
+Into its `run/` goes `zr6ga2ni.dyn0` from `zr6ga2ni-full-nk4`, and for each q-point `N` from 1 to 6 its
+`zr6ga2ni.dynN`; into its `run/elph_dir/` that q-point's eleven files whose names end in `.N`
+(`a2Fq2r.51.N` to `a2Fq2r.60.N`, and `elph.inp_lambda.N`). Each is taken from the folder that ran that
+q-point, and that folder's `ph.out` is kept as `ph.qN.out`. After a resume that file holds the last run
+only, so the copies set aside before each resume (for q-point 2, `ph.out.test-a-3h`) go into the join too,
+under names that begin `ph.qN.`. Then the chain with `START_AT=q2r`. The
+commands for these copies are not written yet; the aluminium test's are in its driver, which is not in
+the repository.
+
+### Test of the recipe on aluminium (cloud container, 2026-12-11)
+
+**What ran.** Aluminium, one atom, the repository's `Al_ONCV_PBE_sr.upf`, 20 Ry, coarse k mesh 16×16×16,
+fit mesh 32×32×32, q grid 4×4×4 (8 q-points). `ph.in` was the benchmark's with the names and the q grid
+changed. QE 7.6 (the container's conda-forge build), 4 MPI ranks, `-nk 4`, one thread per rank, the chain
+script with `LOCAL=1`. Aluminium was chosen because it runs in seconds; it tests the bookkeeping only.
+
+- **Reference:** the whole chain in one folder.
+- **Base:** the same chain, killed with SIGKILL while inside q-point 2, as the stopped benchmark run is.
+  q-point 1 was taken from it.
+- **Split:** folders for q-points 2 to 8 by the recipe above. The test's driver started each `ph.x` itself
+  (the same launcher, then `ph.x -nk 4 -in ph.in > ph.out`) and not through the chain, which under `LOCAL=1`
+  goes on to the later steps.
+- **Kills.** Three split runs were killed with SIGKILL and resumed with `recover = .true.`: q-point 2 inside
+  its second piece; q-point 5 inside its second piece and, after the resume, again inside its third;
+  q-point 6 inside its first piece, once three iterations had been printed. The final run of each listed the
+  pieces finished before as "Done" (one for q-point 2, two for q-point 5, none for q-point 6, which had
+  finished none), ended with JOB DONE, and printed no "No convergence". So did the four runs that were not
+  killed (q-points 3, 4, 7 and 8).
+- **Tolerances, fixed before the joined result was read:** λ and ωlog within 0.5% at each of the ten
+  broadenings, frequencies within 0.1 cm⁻¹.
+
+| Comparison with the reference | λ, worst | ωlog, worst | Frequencies, worst | Verdict |
+| --- | --- | --- | --- | --- |
+| Joined run (Γ from the base) | 0.054% | 0.013% | 0.0075 cm⁻¹ | inside |
+| Joined run with Γ also from a split folder under A's mixing | 0.054% | 0.018% | 0.0075 cm⁻¹ | inside |
+| Control: the first joined run with q-point 5's ten `a2Fq2r` files multiplied by 1.5 | 19% | 1.9% | 0.0075 cm⁻¹ | outside, as it should be |
+
+- Headline λ at 0.020 Ry: 0.3812 in the reference, 0.3813 in both joined runs.
+- **Second control:** with q-point 4's coupling files replaced by q-point 3's, `q2r.x` stops with "nc already
+  filled: wrong q grid or wrong nr". A file from the wrong q-point cannot be joined unnoticed.
+- **Changed after a result, and why.** The comparison at first counted every mode, and the second row then
+  failed on 2.24 cm⁻¹. That difference is in aluminium's three zone-centre translations, which should be zero:
+  +1.75 cm⁻¹ with the default mixing, −0.50 cm⁻¹ with A's. A split folder with the default mixing gives
+  +1.748443, the reference's own value, so the split does not cause it; the mixing settings do. The comparison
+  now leaves the zone-centre translations out and prints them. The chain's report does that for a cell of two
+  or more atoms. For aluminium's one atom it does not (the joined run's report lists no translations and gives
+  +1.748443 as the lowest frequency; see "Found, not fixed" below), so the comparison script has a rule of its
+  own for that case: at Γ of a one-atom cell, all three modes are translations. The first version of the
+  script and its failing output were not kept; the comparison files in the test folder are from the changed
+  one.
+- The fit mesh's `al.a2Fsave` has one SHA-256 in all fifteen folders of the test (the reference, the base,
+  every q-point folder, both joined runs and both controls), and the joined run's report finds the coupling
+  on the fit mesh (32×32×32 in both places it reads).
+- The joined run's report shows `ph.out` as not present, because the phonon output is in one file per
+  q-point (copied in as `ph.qN.out`).
+
+**Limits.**
+- [Certain] For aluminium the joined answer agrees with the unsplit one within the tolerances fixed
+  beforehand (worst difference 0.054%), including after hard kills at the three moments tried. The table's
+  second row is inside them only under the measure as changed above. Not tried: a kill during the coupling
+  step at the end of a q-point, or during a file write.
+- [Likely] The same holds for the benchmark, since the programs, the chain and the file layout are the same.
+  Aluminium has one atom, and its pieces took 0.3 to 3.3 seconds in the reference run, after 12 to 17 seconds
+  between one q-point's last iteration and the next one's first. The benchmark has nine atoms and pieces of
+  about half an hour.
+- This says nothing on whether q-points 3 to 6 converge.
+- The test's scripts are in the container's scratch folder and are not in the repository.
+- **Found, not fixed:** `is_translation` in `scripts/phonon_chain_report.py` returns false for a cell of one
+  atom, so the report would count aluminium's three zone-centre modes as real modes. None of the fifteen
+  `scf.in` files under `data/benchmarks/candidates/*/run/` has one atom (searched for `nat = 1`).
+
+### Size of each q-point, read before submitting
+
+`ph.x` writes one `patterns.N.xml` per q-point when it starts, with the number of pieces
+(`NUMBER_IRR_REP`) and the number of symmetry operations that q-point keeps (`QPOINT_GROUP_RANK`). A folder
+run for one q-point holds these files for every q-point. In the aluminium reference run, the number of
+k-points of a q-point times its rank was between 8,704 and 11,168 for q-points 2 to 8 (within 14% of their
+mean), so fewer symmetries meant more k-points, roughly in proportion. Γ, with all 48 operations, gave 6,960.
+
+```bash
+for f in $WORK/rtsc/zr6ga2ni-q2-a/run/tmp/_ph0/zr6ga2ni.phsave/patterns.*.xml; do echo "$(basename $f): $(grep -o -E '<(QPOINT_GROUP_RANK|NUMBER_IRR_REP)>[0-9]+' $f | tr '\n' ' ')"; done
+```
+
+A scaled estimate for q-point `n`, to be replaced by its own first converged piece: pieces × 34 minutes ×
+(rank of q-point 2 ÷ rank of q-point `n`) [Speculative; 34 minutes is test A's mean over five pieces of
+q-point 2 (2041 s, section above), and time per piece is assumed to follow the number of k-points and to
+need as many iterations as those five did; nothing has timed a piece of q-points 3 to 6].
+
+### `decider`'s advice (2026-12-11), and what was changed in it
+
+**The options put to it.** A: wait until q-point 2 finishes, then decide. B: q-points 3 to 6 now, as four
+jobs under A's settings, each with a 24-hour limit and resumed on time-out. C: read the sizes, submit one
+q-point as a probe, and the rest once it has converged a few pieces. D: as B, once all 18 pieces of q-point 2
+have converged. The brief said the main session would read the sizes and then take B, or C if a q-point looked
+more than about three times the size of q-point 2. The brief held the aluminium figures of the first row of
+the table above and both controls; the second row was run afterwards, on its advice.
+
+**Its advice, at a stated confidence of 0.65.** Every point of its reply is here, reworded and reordered,
+each with the label it gave. Notes in brackets that begin "Main session" are not its words.
+
+1. **B, after the piece-count read, with two changes** (points 2 and 3). It named a hidden assumption in the
+   brief: that q-point 2 predicts q-points 3 to 6, and that a wrong setting wastes "most of" the compute.
+   Neither holds, it said:
+   - Γ converged under the defaults and q-point 2 did not, so waiting for q-point 2 (A or D) says little
+     about q-points 3 to 6 [Likely].
+   - `ph.x` keeps each converged piece (its basis: the brief's kill-and-resume runs), so a stall costs one
+     piece [Likely].
+   - In the benchmark's space group, P-62m, the q-points at (½,0,z) keep 2 to 4 of 12 symmetries, against 6 at
+     q-point 2
+     [Likely], so one may be three times its size [Speculative].
+2. **Set each job's time limit from its q-point's size**, up to the 96 hours of `normal` (which allows 1024
+   CPUs per user [Certain]), so that no job depends on a resume that Hazel has not yet shown.
+3. **Add a fifth job: Γ again, in a split folder under A's settings** (3 to 8 hours [Speculative]).
+   - The aluminium test alone is not enough for rule 1. It shows the mechanics [Likely; `decider` could not
+     check it, as the test is not in the repository].
+   - Its bad-join control needed a reference, the benchmark has none, and that control's 19% shift is as
+     wide as rule 1's band.
+   - The fifth job gives a reference: its Γ files against the unsplit Γ, under the tolerances already fixed.
+4. **Also for rule 1:**
+   - one SHA-256 for `tmp/zr6ga2ni.a2Fsave` across all folders, and a copy of that file in the joined one,
+     without which the report's verdict is "coupling unverified" and λ does not count for rule 1 [Certain]
+     (`coupling_fit_mesh`, in "Reading `report.json`" above);
+   - a six-row table of the q-point runs in place of the report's `ph.out` field;
+   - the deviation below recorded before any λ is read;
+   - the owner to be asked whether the joined run is the run of record. The pool section names the pooled
+     chain, in the owner's words "pooled one is official I think". [Main session: the owner was asked in
+     chat on 2026-12-11 and had not answered when this was written.]
+5. **A pass is not weakened** if `tr2_ph` is the same in all six [Likely]: the mixing changes the route and
+   not the answer, and was changed for convergence alone. Loosening `tr2_ph` would weaken it.
+6. **Its strongest argument against:** A's settings rest on five pieces of one q-point (the section above
+   gives q-point 2 about 65%, and less beyond), and five hand-made folders invite slips (it cited F24, F28 and F32). **For:** a stall is
+   cheap, no hour limit was found on the association, and waiting buys little.
+7. **Risks.** Biggest [Likely]: a joined λ that looks plausible and is wrong. Most likely failure
+   [Speculative]: a stall at a low-symmetry q-point, noticed hours late. Opportunity cost: the owner's typing
+   and watching, and fair-share priority [Speculative]. It noted that the brief did not say what a day's
+   delay costs, with access running to 2027-05-07.
+8. **What would change it:** q-point 2's resume not recognising pieces 1 to 5; a q-point estimated beyond 96
+   hours; an hour limit at the QOS level; an error figure that dips and then climbs under A.
+9. **Cheapest step first:** the piece-count read, with its search pattern checked on a local file first;
+   and q-point 2's `ph.out` copied aside before its resume starts, because the chain's `ph` step writes
+   `> ph.out` and overwrites the record of pieces 1 to 5 [Certain, if submitted through that script].
+   [Main session: the pattern was checked on the aluminium files. The owner's `ls -l` on Hazel showed the
+   copy, `ph.out.test-a-3h`, while the resume job was still waiting in the queue.]
+
+**Changed here, by the main session:** the measure for point 3 is fixed now and leaves out the three
+zone-centre translations, after the aluminium result above. The benchmark is joined twice, once with Γ from
+`zr6ga2ni-full-nk4` (in `zr6ga2ni-joined`) and once with Γ from the split folder (in `zr6ga2ni-joined-g`,
+made by the join's command with `j=$WORK/rtsc/zr6ga2ni-joined-g` in place of its `j=`, so that neither join
+writes into the other). The join passes if λ and ωlog of the two agree
+within 0.5% at every broadening and Γ's other 24 frequencies agree within 0.1 cm⁻¹. The three translations
+are printed and no limit is set on them: they show how nearly the sum rule is met under each mixing, not
+whether the join is right. Nothing else in the advice was changed.
+
+**What stands behind that measure, and what does not.**
+- No test stands behind the 0.1 cm⁻¹ at Γ: aluminium has no modes there but the three translations. The
+  nearest evidence is that aluminium's modes at q-points 2 to 8 agreed within 0.0075 cm⁻¹ between the
+  default mixing (unsplit) and A's (split).
+- Whether the benchmark's 24 other modes at Γ move by more than 0.1 cm⁻¹ between the two mixings is not
+  known [Speculative that they do not].
+- **If the check fails,** it has failed as written. The limits are not changed after the result. The
+  differences are reported, and no joined λ is compared with rule 1 until the owner has decided what follows.
+
+### Deviation from the plan rule 1 was written for (recorded before any λ)
+
+- The six q-points will not come from one `ph.x` job. Γ ran under the default mixing in
+  `zr6ga2ni-full-nk4`; q-points 2 to 6 run in separate folders with `alpha_mix(1) = 0.3` and `nmix_ph = 8`.
+- `tr2_ph = 1.0d-14`, the meshes, the pseudopotentials and the ground state are the same in all six.
+- The dynamical matrices and coupling files are joined by copying, as tested above.
+- Rule 1 itself is unchanged.
+
+**Open, for the owner** (both put to the owner in chat on 2026-12-11, neither answered when this was
+written): whether to run this; and, if so, whether the joined run is the benchmark's run of record.
