@@ -2541,3 +2541,94 @@ time.
 - The pool result favours `NK=4` for LiRuN's long phonon job [Likely]. That
   goes to the `decider` review of the changed plan that comes before any
   candidate's full run, if the benchmark passes rule 1.
+
+## Mixing test on the stalled benchmark piece, 2026-12-10
+
+**Question.** Both benchmark runs (jobs 2524443 and 2537615) stopped with "No
+convergence has been achieved" after iteration 150 of the first piece of
+q-point 2 (the readings are in `docs/hazel-runbook.md`, "Live progress page").
+Does a different mixing setting, or a looser threshold, get past that piece?
+
+**What ran.** Two 3-hour copies of the `ph` step, resumed at q-point 2 only,
+one node each, submitted together on 2026-12-10 (`$WORK` is defined in "Pool
+test and two benchmark runs, 2026-12-10", above). Each used its own run
+directory, `zr6ga2ni-q2-a` and `zr6ga2ni-q2-b` under `$WORK/rtsc/`, made by
+hand from the stopped benchmark run, with `ph.in` edited by hand with `sed`
+(the commands are in that day's session). The queue then showed only the two
+`ph` jobs; the steps after them were not in the queue:
+
+```bash
+CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=03:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q2-a compute normal 16
+```
+
+(and the same with `-q2-b`). `CHAIN_MODE.txt` reads `mode=full` in both
+[Certain, read on Hazel]. The settings below were read from each run's
+`ph.in` on Hazel with `grep`, not from what the commands were meant to set:
+
+| `ph.in` line | A (job 2589414) | B (job 2589418) |
+| --- | --- | --- |
+| `tr2_ph` | `1.0d-14` | `1.0d-12` |
+| `recover` | `.false.` | `.false.` |
+| `start_q`, `last_q` | 2, 2 | 2, 2 |
+| `alpha_mix(1)` | `0.3` | not set (ph.x's default) |
+| `nmix_ph` | `8` | not set (ph.x's default) |
+
+The two runs differ in more than one setting, and in the node they ran on
+(A on c205n14, B on c201n12; whether the two nodes have the same processor
+type was not checked). Both also differ from the earlier benchmark runs in
+`start_q`, `last_q` and `recover`, so they start at q-point 2 with no restart
+data.
+
+**Result [Certain].** Read with `scripts/hpc/progress_page.py`, and the counts
+checked against the raw `ph.out` with `grep -c`. The times are `ph.x`'s "total
+cpu time" column, which runs with elapsed time since `ph.x` started.
+
+| | A | B |
+| --- | --- | --- |
+| How it ended | `TIMEOUT` at 03:00:01 | cancelled by the owner at 02:07:28 (`sacct` gave the user number, which matched `id -u`; the reason was not recorded) |
+| Pieces converged, of 18 | 5 | 1 |
+| Pieces that ended "No convergence" | 0 | 0 |
+| First iteration at | 470.5 s | 475.0 s |
+| Pieces done at | 2506.5, 4387.0, 6394.9, 8573.5, 10675.7 s | 3979.0 s |
+| Time per piece (from the first iteration, then differences) | 2036.0, 1880.5, 2007.9, 2178.6, 2102.2 s (mean 2041 s) | 3504.0 s |
+| At the end | piece 6, iteration 1 | piece 2, iteration 27, 1.7e-12 against a target of 1e-12 |
+
+B's first piece took 1.72 times as long as A's first piece (3504.0 against
+2036.0 s), with a threshold 100 times looser. That is one piece, on another
+node.
+
+**Reading.**
+- [Certain] With A's settings, the piece that stopped both earlier runs
+  converged, and so did the four after it.
+- [Likely] B's first piece converged because its threshold is looser, not
+  because the climb is gone: in job 2524443's readings the error was already
+  below 1e-12 by iteration 31, before it climbed. B is not shown to be a fix.
+- [Likely] If the other 13 pieces take as long as these five, the rest of
+  q-point 2 under A needs about 7.4 hours if it resumes from A's saved state
+  (13 pieces of 2041 s), and all of it about 10.3 hours if it starts again
+  (470.5 s plus 18 pieces of 2041 s). The five pieces ranged from 1880 to
+  2179 s. Pieces with more modes may take longer; that was not checked.
+- [Speculative] About a 65% chance that all 18 pieces of q-point 2 converge
+  under A. It is a judgement with no calculation behind it: five pieces of
+  five converged, against a stall in the first piece of the earlier runs. It
+  is lower for q-points 3 to 6, which no test has touched. A piece whose error
+  climbs back up would lower it.
+- Not shown: pieces 6 to 18, and q-points 3 to 6. Which of A's two changes
+  matters is not known, since B changed a different setting.
+
+**Open question for the pull request:** does a full rerun converge with
+test A's mixing settings? The next step, pieces 6 to 18 of q-point 2 under A
+(about 7.4 hours if resumed [Likely]), answers it for q-point 2 only. Nothing
+is timed beyond q-point 2. If q-points 3 to 6 take anything like q-point 2,
+a rerun of q-points 2 to 6 is over a day, so `decider` is to see it before any
+such run (AGENTS.md: a compute campaign of more than a day).
+
+**Found when the progress script first read real Hazel output.** Its counts
+matched the raw files, and it raised no warning that was not true. Two things
+in it are wrong and not yet fixed: for a run that has stopped, its "time left"
+adds the time since the last write to the piece in progress, so once hours have
+passed that piece counts as finished and the figure is one piece short (12 pieces
+at the page's median of 2102 s, 7.0 hours, where 13 are left), and it is shown
+for a run that is not running; and a q-point's first piece includes the time up
+to the end of its first iteration (470 s here, of the first 2506 s), so a
+median taken over very few pieces runs a little high.
