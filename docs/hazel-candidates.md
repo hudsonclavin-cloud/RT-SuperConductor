@@ -2851,3 +2851,199 @@ whether the join is right. Nothing else in the advice was changed.
 
 **Open, for the owner** (both put to the owner in chat on 2026-12-11, neither answered when this was
 written): whether to run this; and, if so, whether the joined run is the benchmark's run of record.
+
+## q-point 2 finished; q-points 1, 3, 4, 5 and 6 submitted side by side, 2026-12-12
+
+**What happened.** q-point 2's resume under test A's settings (job 2636458) ended `COMPLETED` after
+09:42:09 of wall time, at 2026-12-11T11:50:50 by Hazel's clock (`sacct`). After the checks below, the owner
+submitted the plan of the section above on 2026-12-12 (in chat: "submitted, here's the squeue output"),
+read here as the owner's answer to the first of its two open questions, whether to run it; the owner gave no
+other answer to it. `$WORK` is defined in "Pool test and two benchmark runs,
+2026-12-10". No benchmark λ has been computed or read.
+
+### q-point 2: the check, and what it showed
+
+Run on Hazel. Its patterns were first checked on a local `ph.x` 7.6 run of aluminium that was killed and
+resumed: in a resumed run, each piece kept from before is listed as `Done`, and only the pieces computed in
+that run print "Convergence has been achieved".
+
+```bash
+q=$WORK/rtsc/zr6ga2ni-q2-a; awk '/Representation +[0-9]+ +[0-9]+ modes? +- +(Done|To be done)/{print} /iter #/{it=$3; t=$(NF-3)} /ddv_scf/{d=$NF; if(m==""||d+0<m+0)m=d} /Convergence has been achieved/{p++; printf "piece %d: %d iterations, done at %s s, lowest error %s, last %s\n", p, it, t, m, d; m=""} /No convergence/{print "NO CONVERGENCE"} /JOB DONE/{print}' $q/run/ph.out; ls -l $q/run/zr6ga2ni.dyn2; ls $q/run/elph_dir | grep -c '\.2$'; tail -n 5 $q/logs/*ph.2636458.err
+```
+
+**Result [Certain, read from its output].**
+- Representations 1 to 5, one mode each, are listed as `Done`, and 6 to 18 as `To be done`. The resume
+  kept test A's five pieces.
+- Representations 6 to 9 hold one mode each and 10 to 18 two modes each.
+- All 13 pieces computed in the resume converged, in 9 to 15 iterations each, and in each the last error
+  was its lowest. No "No convergence". The output ends `JOB DONE.`
+- `zr6ga2ni.dyn2` (60,960 bytes) and 11 files ending in `.2` in `elph_dir`.
+- The last five lines of the job's `.err` are each the Fortran runtime's note "The following
+  floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL" [Likely harmless: the
+  runtime prints it at exit when those flags are set].
+
+**Times** (`ph.x`'s "total cpu time" column, which runs with elapsed time since `ph.x` started):
+
+| Pieces | Modes each | Time per piece |
+| --- | --- | --- |
+| 1 to 5, test A (job 2589414, node c205n14) | 1 | 1880 to 2179 s, mean 2041 s ("Mixing test" above) |
+| 6, the resume's first | 1 | 1770.7 s from the resume's start, start-up included |
+| 7 to 9 | 1 | 1203.0, 1179.9, 1207.3 s (mean 1196.7 s) |
+| 10 to 18 | 2 | 3099.2 to 3678.8 s (mean 3259.0 s) |
+
+q-point 2 in all: 10675.7 s (test A, to the end of its fifth piece) plus 34691.8 s (the resume, to the last
+iteration of its last piece), 45367.5 s or 12.6 hours, two start-ups included. The resume's wall time was
+09:42:09 (34,929 s), so all that followed that iteration, the electron-phonon step at q-point 2 included,
+took about 237 s at most (`sacct` gives whole seconds).
+
+**Reading.**
+- [Certain] Under test A's settings all 18 pieces of q-point 2 converged. This answers the open question of
+  the mixing test for q-point 2 only.
+- The mixing test's estimate of about 7.4 hours for the resume [Likely] assumed that each piece takes as long
+  as test A's five, which held one mode each. The resume took 9.6 hours of `ph.x` time; its two-mode pieces
+  took 2.7 times as long as its one-mode pieces.
+- One-mode pieces took 1.7 times as long in test A as in the resume (2041 against 1196.7 s). The resume's
+  node was not read; a difference in processors is a guess [Speculative].
+
+### `decider`'s four conditions (point 8 of its advice), each read before submitting
+
+1. **q-point 2's resume not recognising pieces 1 to 5:** it recognised them (above).
+2. **A q-point estimated beyond 96 hours:** none; the highest estimate below is 45.9 hours.
+3. **An hour limit at the QOS level:** none found. `sacctmgr show qos -P`, filtered to its header and the
+   `normal` row, printed `GrpTRESMins`, `GrpTRESRunMins`, `MaxTRESMins`, `MaxTRESRunMinsPA` and
+   `MaxTRESRunMinsPU` empty, `MaxWall` 4-00:00:00, `MaxTRES` cpu=256,node=8, `MaxTRESPerNode`
+   mem=188000M, `MaxTRESPU` cpu=1024, `MaxJobsPU` empty, `MaxSubmitPU` 1000, `GrpTRES`
+   gres/cpu:sapphirerapids=0, and `Flags` DenyOnLimit,OverPartQOS. F33 had recorded the hour limits at the
+   QOS level as unchecked. The association's limits were read on 2026-12-10, also empty; the partition's own
+   limits were not read, but `sbatch --test-only` accepted 96 hours on `compute` on 2026-12-09 ("First Hazel
+   day").
+4. **An error figure that dips and then climbs under A:** no piece of the resume ended on a climb: in each
+   of the 13 the last error was its lowest. The command above prints only each piece's lowest and last
+   error, so a dip and a climb partway through a piece would not show in it. Test A's five pieces were not
+   read this way.
+
+### Sizes, estimates and time limits
+
+Read on Hazel with the command in "Size of each q-point, read before submitting" [Certain]. Every q-point has
+27 modes (nine atoms).
+
+| q-point | Symmetries kept (`QPOINT_GROUP_RANK`) | Pieces (`NUMBER_IRR_REP`) | Estimate [Speculative] | Time limit |
+| --- | --- | --- | --- | --- |
+| 1 (Γ, split folder) | 12 | 18 | 4.5 to 7.7 h | 16 h |
+| 2 | 6 | 18 | done, 12.6 h | |
+| 3 | 12 | 18 | 4.5 to 7.7 h | 16 h |
+| 4 | 4 | 27 | 13.5 to 23.0 h | 48 h |
+| 5 | 2 | 27 | 26.9 to 45.9 h | 96 h |
+| 6 | 4 | 27 | 13.5 to 23.0 h | 48 h |
+
+- **The estimate replaces the rule of pieces × 34 minutes** in "Size of each q-point", because q-points 4 to
+  6 have one mode per piece and q-point 2 had 1.5 on average. It is 27 modes × 1196.7 to 2041 s per mode
+  (one-mode pieces of the resume and of test A; the two-mode pieces, at 1629.5 s per mode, lie between) ×
+  (6 ÷ the q-point's rank). It counts the pieces only: start-up (470.5 s to the first iteration in test A)
+  and what follows the last piece (about 237 s at most at q-point 2, above) are not included.
+- It assumes that the time per mode goes as 1 ÷ the q-point's rank, and that pieces need as many iterations
+  as at q-point 2. Neither has been tested on q-points 1 and 3 to 6. The first has two parts:
+  - that the number of k-points goes as 1 ÷ rank. This is a count and not a timing: in the aluminium
+    reference run, k-points × rank lay within 14% of its mean for q-points 2 to 8 ("Size of each q-point").
+    Γ lay outside that band (6,960 against 8,704 to 11,168), so the count does not cover q-point 1;
+  - that time goes as the number of k-points, which nothing has timed.
+- For Γ there is one measured point, and it is a lower bound: under the default mixing and without pools,
+  the last iteration of job 2524443 before it began q-point 2 was at 15057.6 s (4.2 hours). The
+  electron-phonon step that `ph.x` runs at Γ after that iteration ("Pool test and two benchmark runs") is
+  not in it. Read on Hazel on 2026-12-10 with the command below, which printed `starts at 15057.6 s:` before
+  the second "Calculation of q" line:
+
+  ```bash
+  awk '/q-points\):/{print} /iter #/{t=$(NF-3)} /Calculation of q/{print "starts at", t, "s:", $0}' $WORK/rtsc/zr6ga2ni-full/run/ph.out
+  ```
+
+  A lower bound cannot show that the range is high. A figure that step does not touch can: in the same
+  run 17 of Γ's 18 pieces had converged by 14460.5 s, about 851 s each ("Pool test and two benchmark
+  runs"), which makes about 4.3 hours for 18 pieces without pools, and pools made `ph` iterations about 1.45
+  times faster in the pool test. The estimate counts pieces only as well, so its range may be high for
+  q-point 1 [Speculative: Γ ran under the default mixing there and runs under A's in the split folder].
+  Nothing carries this over to q-point 3.
+- Each limit is about twice the top of its range, a factor the main session chose, and within the 96 hours
+  of `normal`. `decider`'s point 2 asked that each limit be set from its q-point's size, up to those 96
+  hours.
+
+### The commands as run
+
+On the Hazel login node, from `$WORK/RT-SuperConductor`, on 2026-12-12. Each was first run in the cloud
+container on a copy of the aluminium test laid out as on Hazel (`al` in place of `zr6ga2ni`), including a
+folder that already existed, which step 2 left alone. The first draft of the dry-run filter in step 4 matched
+`error`, which every `sbatch` line holds in `--error=`; that local run showed it, and the word was dropped
+before the command was given.
+
+**1. Limits:** `sacctmgr show qos -P | grep -E '^(Name|normal)\|'` (result under condition 3 above).
+
+**2. The five folders,** made by the recipe of the section above, in one loop that leaves an existing folder
+alone:
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; for n in 1 3 4 5 6; do d=$WORK/rtsc/zr6ga2ni-q$n-a; if [ -e $d ]; then echo "q$n: $d already exists, left alone"; continue; fi; mkdir -p $d/run/tmp $d/logs && cp -r $s/pp $d/ && cp $s/package.json $s/CHAIN_MODE.txt $d/ && cp $s/run/*.in $d/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $d/run/tmp/ && sed -i "s/recover  = .true./recover  = .false.\n    start_q  = $n\n    last_q   = $n\n    alpha_mix(1) = 0.3\n    nmix_ph  = 8/" $d/run/ph.in && echo "q$n: made" || echo "q$n: FAILED"; done
+```
+
+It printed `q1: made`, `q3: made`, `q4: made`, `q5: made` and `q6: made`.
+
+**3. The edits and the coupling file:**
+
+```bash
+for n in 1 3 4 5 6; do d=$WORK/rtsc/zr6ga2ni-q$n-a; echo "== q$n: $(grep -c -E "^ +(recover  = \.false\.|start_q  = $n|last_q   = $n|alpha_mix\(1\) = 0\.3|nmix_ph  = 8)\$" $d/run/ph.in) of 5"; diff $WORK/rtsc/zr6ga2ni-q2-a/run/ph.in $d/run/ph.in; done; sha256sum $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp/zr6ga2ni.a2Fsave $WORK/rtsc/zr6ga2ni-q?-a/run/tmp/zr6ga2ni.a2Fsave
+```
+
+It printed `5 of 5` for each folder; each `diff` against q-point 2's `ph.in` showed only lines 16 to 18
+(`recover`, `start_q`, `last_q`); and all seven files (`zr6ga2ni-full-nk4` and `zr6ga2ni-q1-a` to
+`zr6ga2ni-q6-a`) had the SHA-256
+`43854bfed6aeadc4a94a44019b12f9d13d7e77ca96d2287a8256a027cc07489e`, the single hash `decider`'s point 4 asked
+for.
+
+**4. Dry run:**
+
+```bash
+cd $WORK/RT-SuperConductor && for nt in 1=16:00:00 3=16:00:00 4=48:00:00 5=96:00:00 6=48:00:00; do n=${nt%%=*}; t=${nt#*=}; echo "== q$n, limit $t"; CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=$t LAUNCHER="mpirun -np 16" DRY_RUN=1 scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q$n-a compute normal 16 2>&1 | grep -E -i 'resuming|refus|fail|missing|incomplete|traceback|job-name=rtsc-zr6ga2ni-ph '; echo "rc=${PIPESTATUS[0]}"; done
+```
+
+For each folder it printed "resuming at ph; inputs in … are left as they are", one `sbatch` line for `ph`
+with that folder's `--time` and `--chdir` and `--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"`, and
+`rc=0`.
+
+**5. Submit, then cancel the jobs queued behind each `ph`:**
+
+```bash
+cd $WORK/RT-SuperConductor && for nt in 1=16:00:00 3=16:00:00 4=48:00:00 5=96:00:00 6=48:00:00; do n=${nt%%=*}; t=${nt#*=}; CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=$t LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q$n-a compute normal 16 > $WORK/rtsc/zr6ga2ni-q$n-a.ids; echo "q$n rc=$?"; done
+```
+
+```bash
+for n in 1 3 4 5 6; do f=$WORK/rtsc/zr6ga2ni-q$n-a.ids; echo "== q$n"; cat $f; scancel $(awk '$1=="q2r"||$1=="matdyn"||$1=="report"{print $2}' $f); done; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"
+```
+
+It printed `q1 rc=0` to `q6 rc=0`, and these job numbers:
+
+| q-point | Folder under `$WORK/rtsc/` | `ph` job | Limit | `q2r`, `matdyn`, `report` (given to `scancel`) |
+| --- | --- | --- | --- | --- |
+| 1 | `zr6ga2ni-q1-a` | 2702043 | 16:00:00 | 2702044 to 2702046 |
+| 3 | `zr6ga2ni-q3-a` | 2702047 | 16:00:00 | 2702048 to 2702050 |
+| 4 | `zr6ga2ni-q4-a` | 2702051 | 2-00:00:00 | 2702052 to 2702054 |
+| 5 | `zr6ga2ni-q5-a` | 2702055 | 4-00:00:00 | 2702056 to 2702058 |
+| 6 | `zr6ga2ni-q6-a` | 2702059 | 2-00:00:00 | 2702060 to 2702062 |
+
+`squeue` then listed only the five `ph` jobs, all `PENDING` (reason `None` or `Priority`), with the limits
+above.
+
+### Found, not fixed
+
+At `START_AT=ph` the chain refuses `tmp/<prefix>.a2Fsave` only when it can read the file's mesh and that
+mesh differs from `scf_fit.in`'s. In the aluminium copy, an `a2Fsave` replaced by a file holding the word
+"garbage" passed the dry run with `rc=0`. Here the seven identical hashes of step 3 are the check. Not fixed,
+and no test.
+
+### Next, and still open
+
+- When each job ends: the check of q-point 2 above, with that folder and job number, and for q-point 1 the
+  comparison with Γ from `zr6ga2ni-full-nk4` under the tolerances of "Changed here, by the main session".
+  A job stopped at its limit is resumed as the recipe says, after copying its `ph.out` aside.
+- The commands that copy each q-point's files into the two join folders are not written yet.
+- **Open, for the owner:** whether the joined run is the benchmark's run of record (asked in chat on
+  2026-12-11 and 2026-12-12; point 4 of `decider`'s advice above quotes the owner's words "pooled one is
+  official I think").
