@@ -1,0 +1,7 @@
+event_utc,entry,event,file,sha256,note
+2026-12-05T08:41:15Z,2026-12-05-srauh3,opened,RT-HOPEFULLY/entries/2026-12-05-srauh3/prediction.md,ff5d6b6427072914915b07f0a5f7cd4ccca84cdfd31f4f6601837cf196188579,"retrospective entry, opened after the outcome of 2026-12-04; template v1"
+2026-12-05T08:41:15Z,2026-12-05-srauh3,opened,RT-HOPEFULLY/entries/2026-12-05-srauh3/process.md,7a2ae60ca1d4adfc56e940a2959cf6e53b668a8e63fa8fa07c6ddbcf531efaf4,retrospective; reconstructed from the repository's records
+2026-12-05T08:41:15Z,2026-12-05-srauh3,outcome,RT-HOPEFULLY/entries/2026-12-05-srauh3/outcome-2026-12-04.md,101d4b1881edc18d7832adc4ee34ac7d07c7d606a7559b9838a689970d67db87,verdict and limits only; points to the pre-check section of docs/hazel-candidates.md and restates none of its numbers
+2026-12-05T08:41:15Z,2026-12-05-srauh3,postmortem,RT-HOPEFULLY/entries/2026-12-05-srauh3/postmortem-2026-12-05.md,57486784dc396ad17c96ed8c83dcbb4d2d803fcc58a63b4c30750561abf90ad1,failure modes 1 to 4 of the folder README
+2026-12-05T08:41:15Z,2026-12-05-srauh3,fix,RT-HOPEFULLY/entries/2026-12-05-srauh3/fix-2026-12-05.md,65b9509bdd04cd1a0560a44a18602bf5cb23471ccf0af8497812b087f757b871,proposals only; nothing built
+2026-12-05T08:41:15Z,data,data,RT-HOPEFULLY/data/calculated-claims-and-outcomes-2026-12-05.csv,d166fd6025a9a22f70cae29274b87e1d7b026368dd4dda063098adddaac78a89,"ten rows copied from docs/training-data-sources.md; a regression set for the stability gate in the SrAuH3 fix file, too few to train on"

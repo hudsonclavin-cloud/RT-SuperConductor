@@ -1,0 +1,12 @@
+ &input
+    asr    = 'simple'
+    flfrc  = 'li2ta3n5.fc'
+    flfrq  = 'li2ta3n5.freq'
+    dos    = .true.
+    fldos  = 'li2ta3n5.phdos'
+    nk1 = 20
+    nk2 = 20
+    nk3 = 8
+    ndos   = 500
+    la2F   = .true.
+ /

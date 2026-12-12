@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks commits that break the candidate-results privacy rule or the append-only rule of RT-HOPEFULLY/ in AGENTS.md.
+# pre-merge-commit runs this same script for a merge that needs no conflict resolution.
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+root="$(git rev-parse --show-toplevel)" || exit 1
+for py in python3 python py; do
+  # Run a trivial command first: on Windows the python3 entry can be a Store stub that only prints an error.
+  if "$py" -c "import sys" >/dev/null 2>&1; then
+    "$py" "$root/scripts/check_hazel_privacy.py" --staged || exit 1
+    exec "$py" "$root/scripts/check_rt_hopefully.py" --staged "$@"
+  fi
+done
+echo "pre-commit: no working Python found, so the candidate-results privacy check could not run. Commit refused." >&2
+exit 1

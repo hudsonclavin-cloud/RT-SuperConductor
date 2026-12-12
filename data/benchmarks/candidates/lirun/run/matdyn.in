@@ -1,0 +1,12 @@
+ &input
+    asr    = 'simple'
+    flfrc  = 'lirun.fc'
+    flfrq  = 'lirun.freq'
+    dos    = .true.
+    fldos  = 'lirun.phdos'
+    nk1 = 24
+    nk2 = 16
+    nk3 = 8
+    ndos   = 500
+    la2F   = .true.
+ /

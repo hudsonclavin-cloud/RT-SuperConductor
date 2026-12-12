@@ -69,6 +69,32 @@ CANDIDATES = {
                "smoke_k": (6, 6, 6), "smoke_q": (2, 2, 2), "matdyn_k": (24, 24, 24), "ph_time": "24:00:00"},
     "kinh3": {"alexandria_id": "agm002490653", "formula": "KInH3", "k": (12, 12, 12), "q": (4, 4, 4),
               "smoke_k": (6, 6, 6), "smoke_q": (2, 2, 2), "matdyn_k": (24, 24, 24), "ph_time": "24:00:00"},
+    # Passed its metallicity gate (docs/eph-candidate-reading.md, "Gate checks"). 20 atoms, the largest package so
+    # far: k spacing about 0.16 per angstrom, and a coarse q mesh (2, 2, 1) to keep the phonons affordable.
+    # Its jobs outgrow the chain's default limits (estimates in docs/hazel-candidates.md, 2026-11-29): the fit
+    # run has 852 k-points, and the phonon step is estimated at 56-230 hours on 16 cores, so 96 hours (the
+    # normal QOS maximum) still expects resubmissions with START_AT=ph.
+    "li2ta3n5": {"mp_id": "mp-aaaabqfb", "formula": "Li2Ta3N5", "k": (10, 10, 4), "q": (2, 2, 1),
+                 "smoke_k": (4, 4, 2), "smoke_q": (1, 1, 1), "matdyn_k": (20, 20, 8), "ph_time": "96:00:00",
+                 "fit_time": "06:00:00", "smoke_ph_time": "08:00:00"},
+    # Passed its magnetism gate (docs/eph-candidate-reading.md, "LiRuN gate result"): every collinear order tried
+    # ended with no moment. Pnma, 12 atoms. k spacing |b_i|/n_i of 0.18, 0.17 and 0.16 per angstrom (equal to
+    # 2*pi/(a*n) for this orthorhombic cell; Li2Ta3N5: 0.16 on each axis by |b_i|/n_i; by k-points per reciprocal
+    # volume this mesh is about 35% sparser). In PBE LiRuN is a low-carrier metal, with small hole and electron
+    # pockets no deeper than the 0.02 Ry smearing on the 12x8x4 mesh (docs/hazel-candidates.md, "LiRuN package:
+    # independent checks, cost, and status"). q spacing about 0.54 and 0.66 per angstrom in the a-b plane of the Ru
+    # net (at the relaxed cell each Ru has four Ru at 2.79 angstrom along the a/2 + b/2 diagonals and two at 2.93
+    # along a; 2.80 and 2.95 at the Materials Project cell). nq3 = 1 gives a step of 2*pi/c = 0.65 per angstrom
+    # along c, like the in-plane steps, but computes no q with q_z = 1/2 (Z, U, T, R). The slabs are not decoupled:
+    # Li bonds to N of both neighbouring slabs at 2.08 and 2.10 angstrom, and Ru-Ru across slabs is 5.0 angstrom or
+    # more. Six irreducible q points. Phonons are estimated at 23-80 hours on 16 cores, central about 40, scaled
+    # from the local 4-core zone-centre pre-check, so 96 hours covers the whole range (about 1.2 times margin at the
+    # top); a START_AT=ph resubmission is needed only if Hazel runs slower than assumed. The fit run (585
+    # irreducible k-points, about 12-22 minutes) fits the default FIT_TIME. The smoke phonon step (four q points:
+    # Gamma, X, Y, S) is estimated at 3-9.5 hours, central about 5, so it gets 12 hours.
+    "lirun": {"mp_id": "mp-aaacgoop", "formula": "LiRuN", "k": (12, 8, 4), "q": (4, 2, 1),
+              "smoke_k": (6, 4, 2), "smoke_q": (2, 2, 1), "matdyn_k": (24, 16, 8), "ph_time": "96:00:00",
+              "smoke_ph_time": "12:00:00"},
 }
 
 # Starting structures that are not in the Materials Project snapshot: the Alexandria PBE database
@@ -275,8 +301,11 @@ def cmd_package(name: str, relax_out: Path) -> None:
     (package / "run").mkdir(parents=True, exist_ok=True)
     fit = tuple(2 * k for k in spec["k"])
     smoke_fit = tuple(2 * k for k in spec["smoke_k"])
+    # Only the fit run sets la2F. pw.x writes prefix.a2Fsave whenever la2F is set, so a coarse scf.in with it
+    # overwrites the fit mesh's file, and ph.x then takes the coupling from the coarse mesh without any error
+    # (as in Quantum ESPRESSO's PHonon example03; docs/hazel-candidates.md, correction of 2026-11-29).
     files = {"run/scf_fit.in": pw_input(name, "scf", cell, sites, fit, la2f=True),
-             "run/scf.in": pw_input(name, "scf", cell, sites, spec["k"], la2f=True),
+             "run/scf.in": pw_input(name, "scf", cell, sites, spec["k"], la2f=False),
              "run/ph.in": ph_input(name, spec["q"]), "run/q2r.in": q2r_input(name),
              "run/matdyn.in": matdyn_input(name, spec["matdyn_k"])}
     for relative, text in files.items():
@@ -296,7 +325,9 @@ def cmd_package(name: str, relax_out: Path) -> None:
     (package / "chain.conf").write_text("\n".join([
         "# Read by scripts/hpc/submit_phonon_chain.sh. Paths are relative to this directory.",
         f"CHAIN_NAME={name}", f"PREFIX={name}", "RUN_DIR=run", 'COPY_ITEMS="../pp run"',
-        f"FULL_PH_TIME={spec['ph_time']}", ""]), encoding="utf-8")
+        f"FULL_PH_TIME={spec['ph_time']}"]
+        + [f"{key.upper()}={spec[key]}" for key in ("fit_time", "scf_time", "smoke_ph_time") if key in spec]
+        + [""]), encoding="utf-8")
     source = "Materials Project" if "mp_id" in spec else "Alexandria"
     meta = {"name": name, "formula": spec["formula"], **source_fields(spec),
             **({"target_pressure_kbar": spec["press_kbar"]} if spec.get("press_kbar") else {}), "atoms": len(sites),

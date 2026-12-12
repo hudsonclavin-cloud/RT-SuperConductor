@@ -161,6 +161,7 @@ are scaled from the rehearsal on 2 cores, not measured on Hazel.
 | `headline` | The 0.020 Ry row, with Allen-Dynes Tc at μ* = 0.10 and 0.13. |
 | `scf_pressure_kbar`, `scf_total_force_ry_bohr` | Should be near zero. They check the cell is relaxed. |
 | `verdict` | The candidate rule applied. For the benchmark, apply rule 1 by hand to `headline.lambda`. |
+| `coupling_fit_mesh` | Added 2026-11-29. The k mesh inside `tmp/<prefix>.a2Fsave` against the one in `scf_fit.in`. λ and Tc count, for the benchmark's rule 1 too, only when `matches` is true. Keep `tmp/` until the report has run: without it the verdict is "coupling unverified". |
 
 ## Second read of the two candidates
 
@@ -236,6 +237,9 @@ to run here.
 
 **What.** For Re3Ir and SbTe2: the package's own `scf.in` unchanged (full
 k mesh), then `ph.x` at the zone centre only, with no electron-phonon step.
+(Note, 2026-11-29: the `la2F` line was later removed from every package's
+`scf.in`. It only writes an extra eigenvalue file, so it has no effect on the
+frequencies or on any pre-check. See the correction of 2026-11-29.)
 For Re3Ir also the zone corner (½ ½ ½), where the smoke run was softest.
 
 **Rule.**
@@ -644,6 +648,8 @@ the whole six-step chain here in smoke mode with nothing to fix.
   state, q 4×4×2 for phonons, 24×24×16 for the interpolation.
 - 90 Ry; phonon job limit 24 hours.
 - The package's `run/scf.in` is the file the pre-check used, unchanged.
+  - Note, 2026-11-29: except for the `la2F` line, removed later, which has
+    no effect on the frequencies (correction of 2026-11-29).
 - The pseudopotentials are the shared ONCV set in `pp/`.
 
 **Smoke rehearsal on this machine** (`LOCAL=1`, 4 cores, coarse meshes)
@@ -851,3 +857,2560 @@ check first):
   which can shift both the stability verdict and λ. This is one reason the
   calibration compounds run first.
 - **Before Hazel.** No pre-check has been run on these packages yet.
+
+## Reordered by the electron-phonon network, owner approved 2026-11-28
+
+The owner's words: "Yes use the new networks to reorder." The network and
+its limits: `docs/eph-surrogate.md`. The reading of its top compounds:
+`docs/eph-candidate-reading.md`. Nothing here has run on Hazel.
+
+**1. Rung 4, next to package.** This replaces the expected-Tc list of
+2026-11-27 above.
+
+| # | Compound | Network Tc (calculated, predicted) | Gate before packaging |
+| --- | --- | --- | --- |
+| 1 | La3Cr2N6 | 19.0 K | Spin-polarised SCF: the non-magnetic state must be lowest |
+| 2 | Li2Ta3N5 | 12.0 K | Density of states: it must stay metallic |
+| 3 | LiRuN | 10.5 K | Spin-polarised SCF. It is hypothetical, so no experiment can test its result until someone makes it |
+
+- **Taken off the list:**
+  - ScTaN2: a measured semiconductor. Alexandria gives λ = 0.05–0.07, and
+    a published DFPT run gives Tc = 0.0 K.
+  - Nb2GeC, V2GaN and TaNbRe2: Alexandria has already calculated them (1.4,
+    0.85 and 0.0 K), so a Hazel run would only repeat that calculation.
+- **When a gated compound goes ahead.** Once it passes its gate, is
+  packaged and passes the local pre-check, it goes ahead of the four
+  packaged compounds below.
+
+**2. The four packaged rung-4 compounds keep their order:** LiGaIr, SbTe2,
+CsIr2P2, then cubic NaMgPb2 last.
+- The network puts all four at 1.3 K or less. That is below what it can
+  separate, so it gives no reason to reorder them.
+- **Their role changes.** They are now the low-end test of the network,
+  and still the test of the ranking of record, which scores the chance of a
+  measured superconductor, not a calculated Tc.
+- **SbTe2:** Alexandria's PBEsol phonons have an imaginary mode.
+
+**3. Room-temperature track.**
+- The calibration compounds C1–C3 still run first. They measure the
+  method's error.
+- The candidates follow Alexandria's own values, as the plan says for
+  compositions Alexandria has:
+  1. **KInH3 first:** stable at 0 GPa in Alexandria, λ = 1.33, Allen–Dynes
+     Tc 66 K at μ* = 0.10 and 59 K at 0.13.
+  2. **SrAuH3 second:** an imaginary mode at 0 GPa in Alexandria, the
+     outcome this track gave 50%.
+  3. **LiZrH6Ru third:** still no structure.
+- For comparison only, Alexandria at 0 GPa (the calibration runs are at
+  pressure): Mg2RhH6 52 K, SrB3C3 32 K, LiB2C2 29 K, all Allen–Dynes at
+  μ* = 0.10.
+
+**4. The network's predictions, recorded before any Hazel run.** These are
+predictions, not Hazel results. When Hazel results arrive, the comparison
+stays private under `data/raw/hazel/` with the results (AGENTS.md).
+
+| Compound | λ | ωlog (K) | Tc (K) | Spread, ln(1 + Tc) |
+| --- | --- | --- | --- | --- |
+| LiGaIr | 0.29 | 162 | 0.12 | 0.08 |
+| SbTe2 | 0.44 | 102 | 0.87 | 0.17 |
+| CsIr2P2 | 0.33 | 167 | 0.17 | 0.11 |
+| Cubic NaMgPb2 | 0.47 | 114 | 1.28 | 0.21 |
+| LiMgPb2 (packaged, not queued) | 0.50 | 111 | 1.44 | 0.26 |
+| La3Cr2N6 | 0.92 | 290 | 19.0 | 0.24 |
+| Li2Ta3N5 | 0.74 | 290 | 12.0 | 0.14 |
+| LiRuN | 0.79 | 271 | 10.5 | 0.32 |
+
+**Correction, 2026-11-29: the two room-temperature relaxations had not run.**
+- The 2026-11-27 table above says `mg2rhh6` and `srb3c3` were "relaxing".
+  They were not: both launches failed at once (`mpirun` refused to run as
+  root), leaving empty outputs.
+- They are now queued, at 500 and 400 kbar, after the two gate checks in
+  `docs/eph-candidate-reading.md` (`scripts/gate_checks.py`).
+
+**Gate result, 2026-11-29: Li2Ta3N5 passes its metallicity gate.**
+- Density of states at the Fermi level: 1.64 states/eV per formula unit in
+  PBE, against 0.5 needed. Details and caveats: `docs/eph-candidate-reading.md`.
+- Main caveat: Ta–Ta pairing could open a small gap in the real material.
+- The package relaxation is queued.
+- La3Cr2N6's gate is running.
+
+**Gate result, 2026-11-29: La3Cr2N6 fails its magnetism gate. It is off
+the queue.**
+- PBE puts the ferromagnetic state 56 meV per Cr below the non-magnetic one,
+  with Cr moments of about 0.9–1.1 μB.
+  - Update, 2026-11-29 21:22 UTC: a layer-alternating antiferromagnet lies
+    lower still, 74 meV per Cr below the non-magnetic state. The fail
+    stands.
+- Details and caveats: `docs/eph-candidate-reading.md`.
+- Li2Ta3N5 now leads the gated list. LiRuN, third, is non-magnetic in the
+  Materials Project record but still needs its own spin-polarised check
+  before packaging.
+
+**Room-temperature track, 2026-11-29: the two calibration packages are built.**
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `mg2rhh6` (500 kbar) | Fm-3m, 9 atoms; primitive a = 4.177 Å (conventional 5.907 Å), 51.5 Å³ | 6 BFGS steps; residual 499.8 kbar against the 500 target | built |
+| `srb3c3` (400 kbar) | Pm-3n, 14 atoms; a = 4.660 Å, 101.2 Å³ | 4 BFGS steps; residual 400.0 kbar | built |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: Mg2RhH6
+  k 8×8×8 and q 4×4×4; SrB3C3 k 8×8×8 and q 2×2×2.
+- As with the other room-temperature packages, no local pre-check or smoke
+  rehearsal has been run on these two yet.
+  - Update, 2026-11-29 22:19 UTC: both have now been smoke-rehearsed here
+    (last section). No pre-check at full settings has been run.
+
+**Li2Ta3N5 package built, 2026-11-29 15:36 UTC.**
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `li2ta3n5` | C2/m, 20 atoms; conventional a = 9.857, b = 4.214, c = 9.668 Å, β = 90.99°; 200.77 Å³ per primitive cell, 0.95% above the Materials Project input | 11 BFGS steps across four 110-minute windows; final pressure 0.01 kbar | built; independent checks running |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: k 10×10×4,
+  q 2×2×1, fit mesh 20×20×8.
+- **One threshold was changed during the run, and is recorded here.**
+  - In the fourth window the pressure threshold went from 0.1 kbar to
+    0.5 kbar, the Quantum ESPRESSO default.
+  - The reason: for five steps the remaining pressure error had swung
+    between 0.25 and 0.46 kbar while energy and forces were already
+    converged.
+  - [Certain] It made no difference. The converged step's pressure error
+    was 0.083 kbar, inside the original 0.1.
+  - The original input is kept next to the run as `relax.in.thr0.1`.
+- Each self-consistent step took about 25 minutes on 4 cores here. That
+  makes it the costliest package so far.
+- No local pre-check or smoke rehearsal has been run on it yet.
+
+## Correction, 2026-11-29: the coarse ground state overwrote the fit mesh's coupling file
+
+**Main idea:** in every package, λ would have come from the coarse k mesh,
+not the fit mesh. No error would have shown. The fix is in place for all
+14 packages, including the Zr6Ga2Ni benchmark. No Hazel run has used the old
+inputs.
+
+**What was wrong.**
+- Both `run/scf_fit.in` and `run/scf.in` set `la2F = .true.`
+  (`scripts/prepare_phonon_candidate.py`).
+- pw.x writes `<prefix>.a2Fsave`, the eigenvalues that ph.x interpolates
+  the coupling onto, whenever `la2F` is set.
+- The chain runs the fit run first and the coarse run second, in the same
+  folder. So the coarse run overwrote the fit mesh's file.
+- ph.x with `electron_phonon = 'interpolated'` then read the coarse mesh as
+  its fit mesh. It raises no error, because the coarse mesh is also a
+  multiple of the q mesh.
+- So the fit run was wasted, and `fit_k_mesh` in `package.json` misstated
+  the mesh that λ used.
+- Quantum ESPRESSO's own example (PHonon example03) sets `la2F` in the fit
+  run only.
+
+**Evidence [Certain].**
+- In the LiGaIr smoke rehearsal, the file `ligair.a2Fsave` holds 21
+  k-points on a 6×6×4 mesh. That is the coarse run (21 points). The fit run
+  had 95 points on 12×12×8.
+- The file's time stamp is the moment the coarse run finished, before ph.x
+  started.
+- After the fix, the Re3Ir smoke inputs were run here: fit run (12×12×12,
+  84 points), then coarse run (6×6×6, 20 points). The file still holds the
+  12×12×12 mesh.
+
+**What it affected.**
+- Every package's planned λ and Tc. None has been computed on Hazel.
+- The λ of every local smoke rehearsal, such as Zr6Ga2Ni's smoke λ of 1.03
+  above. Smoke values were never results under rule 3, and they stay
+  unquoted for the candidates.
+- Not the phonon frequencies, and so not the pre-checks or any imaginary-mode
+  verdict. `la2F` only writes an extra file of eigenvalues.
+
+**The fix.**
+- The generator now sets `la2F` in the fit run only. The line was removed
+  from all 14 packages' `run/scf.in`. Regenerating `li2ta3n5` from its
+  relaxation gives the same file byte for byte.
+- `scripts/hpc/submit_phonon_chain.sh` refuses, with exit code 7, any
+  package whose `scf.in` sets `la2F` or whose `scf_fit.in` does not.
+- `scripts/phonon_chain_report.py` now records `coupling_fit_mesh`: the
+  mesh inside `tmp/<prefix>.a2Fsave` against the one in `scf_fit.in`. A
+  full run where they differ gets the verdict "invalid coupling". Its
+  frequencies still stand.
+  - On the old LiGaIr rehearsal it reads 6×6×4 against 12×12×8, a mismatch.
+  - On the fixed Re3Ir run it reads 12×12×12 against 12×12×12, a match.
+- Tests: `tests/test_phonon_candidate.py`.
+- **For the owner:** any copy of the packages made before this commit should
+  be replaced from the repository before a Hazel run. The chain would refuse
+  an old copy anyway, if it is run with the new script.
+
+**How it was found:** two of the independent checks of the Li2Ta3N5
+package found it separately (package fidelity and Hazel cost). The smoke
+rehearsals could not show it: they checked that every step ran, not which
+mesh λ used.
+
+## Li2Ta3N5 package: independent checks, cost, and status, 2026-11-29
+
+**Main idea:** the package copies the relaxed structure faithfully. But it
+is far costlier than any other package, and the 2×2×1 q mesh cannot settle
+the dimer-gap risk. It is not queued. It has no local pre-check, which the
+rule above requires ("passes the local pre-check, it goes ahead").
+
+**What the three checks confirmed [Certain].**
+- The lattice rows match the relaxation's final block character for
+  character. The positions agree to 5×10⁻¹⁰, rounded to 9 decimals.
+- The pseudopotential checksums match `package.json` and the files the
+  relaxation used. The cell is right-handed.
+- Each smoke edit matches exactly once.
+- The relaxation is one trajectory across its four windows. Its last step
+  meets all the original thresholds. The final run with a fresh basis gives
+  0.01 kbar.
+
+**Cost, from this machine's timings [Likely, scaled; Hazel's cores assumed
+as fast as these].**
+
+| Step | Estimate on 16 cores | Limit now |
+| --- | --- | --- |
+| Fit run (852 irreducible k-points against 117) | 1.2–2.4 h | 6 h (was a fixed 1 h 50 min) |
+| Phonons: 3 irreducible q-points, 60 modes each | 56–230 h, central about 120 h | 96 h, the normal QOS maximum (was 48 h) |
+| Smoke run (Γ only, 4×4×2) | 3–5 h | 8 h (was 1 h 50 min) |
+
+- So even at 96 hours, expect one or two resubmissions with `START_AT=ph`.
+  `recover = .true.` makes that safe. After a timeout, the chain's waiting
+  q2r, matdyn and report jobs must be cancelled by hand.
+- [Speculative] Memory: about 45–55 GB per node at 16 processes, mostly
+  the fit run's wavefunctions and ph.x's coupling matrix. MEM=16G would
+  fail. The Hazel node's memory should be checked first.
+- For scale: LiGaIr's phonon step was estimated at 12 to 24 hours.
+  Li2Ta3N5 is roughly 5 to 10 times costlier.
+- The new time limits are package settings (`fit_time`, `smoke_ph_time`
+  and `ph_time` in `scripts/prepare_phonon_candidate.py`), read from
+  `chain.conf`. The other packages keep the old defaults.
+
+**What the phonon run can and cannot show.**
+- The 2×2×1 mesh samples Γ and two zone-boundary points in the a–b
+  plane, and nothing along c.
+- It would catch an unstable mode there. It cannot see a pairing that
+  modulates along c, that doubles a single axis, or that is incommensurate.
+- So a clean result would not clear the dimer-gap risk.
+
+**Status: not queued. The owner's call.**
+- The rule needs a local pre-check first. At the zone centre at full
+  settings, 60 modes on 117 k-points, that is about 41 hours on this
+  machine's 4 cores [Speculative, scaled from the LiGaIr pre-check]. That
+  is about 23 of this machine's 110-minute windows.
+- The literature search found no measurement that would settle the
+  metal-or-semiconductor question (`docs/eph-candidate-reading.md`).
+
+## The `la2F` fix: independent review and hardening, 2026-11-29
+
+**Main idea:** three independent reviewers could not refute the fix. They
+read the Quantum ESPRESSO 7.6 source, which matches the installed build. The
+gaps they found were in the safeguards around it, and those are now closed.
+
+**What the source confirms [Certain, QE 7.6].**
+- pw.x uses `la2F` in one place only: `IF ( la2F ) CALL a2Fsave()`
+  (`PW/src/punch.f90`). A coarse run without it leaves the fit mesh's file
+  alone, and ph.x never reads pw.x's `la2F`.
+- ph.x (`PHonon/PH/elphon.f90`, `elphsum`) computes the coupling matrix
+  elements on the coarse mesh. It interpolates them onto the fit mesh, and
+  takes the Fermi level, the density of states and the double-delta weights
+  from the fit mesh's eigenvalues.
+  - This is more exact than the earlier wording "λ is computed on the fit
+    mesh".
+- It needs the fit mesh to be a whole multiple of the coarse mesh, and a
+  multiple of the q mesh. The program stops if the q condition fails. If the
+  coarse-mesh condition fails, the results are silently wrong.
+  - All 14 packages meet both, in full and smoke mode: the fit mesh is
+    exactly twice the coarse one, and the q mesh divides both.
+- q2r.x and matdyn.x have their own `la2F` switches, which are unaffected.
+- The file's layout is as the report reads it. Its second number counts
+  every k-point (`nkstot`), doubled for spin polarisation. On both real
+  files the weights sum to 2.
+
+**Gaps found, and what was done.**
+- **The guard checked the package, not the folder that runs.** An old run
+  folder resumed with `START_AT` passed.
+  - Now the chain checks the run folder's own copies after the smoke edits,
+    on fresh runs and resumes alike.
+  - On a resume at `ph` or later, it also refuses an `a2Fsave` that does not
+    hold the fit mesh.
+- **A fresh start into a folder with an earlier run** could let ph.x's
+  `recover` reuse old coupling results, and the report would then call them
+  valid. That was already possible before this fix.
+  - Now such a start is refused, with exit code 8, when the folder holds
+    `tmp/` or `elph_dir/`.
+- **The guard's pattern missed other spellings** a namelist reads as true
+  (`.t.`, `T`, `true`, and settings sharing a line). It now matches them
+  and ignores `!` comments.
+- **The report passed silently when the evidence was missing.** That covered
+  `tmp/` deleted before the report, a cut-short file, and an unusual
+  `K_POINTS` line.
+  - A full run without a readable mesh check now gets "coupling unverified"
+    instead of a Tc verdict.
+  - A cut-short file now reads as no mesh rather than a wrong one.
+  - More `K_POINTS` spellings are read.
+  - Keep `tmp/` until the report has run. The report guide above has a new
+    row for this.
+- **The new time limits could not be overridden** from the environment.
+  Now `FIT_TIME`, `SCF_TIME` and `SMOKE_PH_TIME` in the environment win over
+  `chain.conf`, as `PH_TIME` does.
+  - Li2Ta3N5's 6-hour fit run still cannot use the 2-hour partner-node
+    route. It needs the `compute`/`normal` QOS.
+- The owner note above said "the chain would refuse an old copy anyway".
+  That held only for an old package copy. It now also holds for an old run
+  folder.
+- Tests: an LiGaIr `a2Fsave` from QE 7.6, as a fixture; every la2F
+  spelling; resumes; stale folders; every package in both modes.
+  `tests/test_phonon_candidate.py`.
+
+**Still open.** No run since the fix has taken the coupling through the fit
+mesh to the end. The Re3Ir smoke run here is in its phonon step. When it
+finishes, its report will be checked for `matches: true`. Its λ will not be
+quoted.
+
+**Closed, 2026-11-29: a run with the fixed inputs has taken the coupling
+through the fit mesh to the end.** This was the Re3Ir smoke run here, in QE
+7.6, on one core. Re3Ir failed its stability pre-check, so the run tests the
+tools only.
+- Its inputs have the fix: `scf.in` has no `la2F`, and `scf_fit.in` has it.
+  The run folder and its smoke edits were made by a chain dry run
+  (`DRY_RUN=1`) at 16:30 UTC.
+- All five steps finished: scf_fit, scf, ph, q2r and matdyn.
+- Most steps ran by hand, outside the chain.
+  - The two ground-state runs were run by hand, 16:30 to 16:38.
+  - The chain (`LOCAL=1 START_AT=ph`) then started ph.x at 16:38. It ran
+    the version of the script committed six minutes later as a45627d
+    (16:44), without the resume check and the run-folder checks that the
+    hardening added (5e52e70, 17:14).
+    So those checks did not guard this run. They were run on its files
+    afterwards (below).
+  - ph.x was stopped once, after 2 hours, by the limit on background
+    commands in this session. It was on the third of its four q-points
+    (representation 4 of 9). It was resumed by hand from its saved state
+    (`recover`), finished that q-point and computed the fourth.
+  - q2r.x, matdyn.x and the report were then run by hand.
+- The report's `coupling_fit_mesh` reads `a2fsave_mesh` [12, 12, 12] and
+  `scf_fit_mesh` [12, 12, 12], so `matches` is true.
+  - The report reads the file itself: `tmp/re3ir.a2Fsave` holds 84
+    k-points, the fit run's count.
+  - The coarse scf (6×6×6, 20 k-points) ran after the fit run (12×12×12,
+    84 k-points) and did not write the file. The file's time stamp is the
+    fit run's end, before the coarse run started.
+  - The LiGaIr rehearsal, made before the fix, reads [6, 6, 4] against
+    [12, 12, 8], so `matches` is false.
+- The current chain's resume check, run afterwards as a dry run
+  (`DRY_RUN=1`) on a copy of this run's inputs and `a2Fsave`:
+  - with the real `re3ir.a2Fsave`, `START_AT=ph` and `START_AT=report`
+    pass (exit 0);
+  - with the LiGaIr coarse file in its place, `START_AT=ph` refuses with
+    exit 7: "holds the mesh [6, 6, 4], not the fit mesh [12, 12, 12]".
+- The verdict reads "smoke run: checks the tools only, no verdict", the
+  fixed text for any smoke run. Its λ and phonon results stay out of the
+  repository, under the 2026-11-19 rule.
+- What this does not show [Certain]:
+  - A full-mode run on Hazel. ph.x and the report's mesh check are the same
+    code, but the meshes are larger. No full-mode run has been made here
+    or recorded from Hazel since the fix.
+  - The Slurm chain. Its jobs, their dependencies and a resubmission with
+    `START_AT=ph` after a time-out were not exercised; the Slurm path is
+    still not rehearsed (see above).
+  - The full-mode verdicts. A smoke report's verdict does not depend on
+    `matches`, so no real full-mode run has produced the "invalid coupling"
+    or "coupling unverified" verdicts. They have run only in the tests and,
+    for "invalid coupling", in one reviewer's check on LiGaIr files
+    relabelled as full mode.
+
+## Rehearsal: the two calibration packages run end to end, 2026-11-29 22:19 UTC
+
+**Main idea:** `mg2rhh6` and `srb3c3` each ran all six steps in smoke mode
+here, with nothing to fix. They are the first packages to run the hardened
+chain (commit 5e52e70) from a fresh start to the report.
+
+| Package | Fit run | Ground state | Phonons (smoke q-points) | q2r, matdyn, report | Whole chain |
+| --- | --- | --- | --- | --- | --- |
+| `mg2rhh6` | 27 s (8×8×8, 29 k) | 10 s (4×4×4, 8 k) | 1,341 s (2×2×2, 3 points) | 29 s | 23 min |
+| `srb3c3` | 287 s (8×8×8, 35 k) | 35 s (4×4×4, 10 k) | 1,414 s (zone centre only) | 54 s | 30 min |
+
+- **How it ran:** QE 7.6 with `LOCAL=1 CHAIN_MODE=smoke`. pw.x and ph.x ran
+  on 4 MPI processes, one thread each; q2r.x and matdyn.x ran on one.
+  - It ran from a copy of `scripts/` taken at f66a72c, so that edits to the
+    repository during the run could not reach it. That copy's chain and
+    report are the same as 5e52e70's.
+- **What the chain checked on the way:**
+  - the package's `scf.in` without `la2F`, and its `scf_fit.in` with it;
+  - a fresh run folder;
+  - each smoke edit applied exactly once;
+  - the run folder's own copies after the smoke edits;
+  - input staging: inputs and pseudopotentials present.
+  - The `a2Fsave` resume check runs only on `START_AT=ph` or later, so it
+    did not run here.
+- **The report:** both read `all_finished` true and
+  `coupling_fit_mesh.matches` true, with [8, 8, 8] against [8, 8, 8]. The
+  verdict is the fixed smoke text, "smoke run: checks the tools only, no
+  verdict".
+- **Memory:** pw.x estimated more than 30 MB (Mg2RhH6) and 78 MB (SrB3C3)
+  per process in the fit run, the larger of its two runs. ph.x estimated
+  more than 15 MB for Mg2RhH6 and printed no estimate for SrB3C3. QE's
+  estimates are lower bounds. Peak memory was not measured. These are
+  smoke meshes; the full fit mesh holds several times more k-points.
+- **What stays private:** frequencies, the stability fields and λ. The
+  calibration compounds' results stay out of the repository under the
+  2026-11-19 rule, as the room-temperature section above says.
+
+**For planning Hazel time [Speculative, within a factor of about 3].**
+These are scalings from the smoke runs by k-points and q-points, not
+measurements.
+- The phonon time follows the irreducible k-points summed over the
+  irreducible q-points. The Mg2RhH6 smoke run took 34 to 45 s per such
+  k-point at each of its three points.
+- **Mg2RhH6 full phonons:** 8 irreducible q-points on 4×4×4, with about
+  580 irreducible k-points in all on the 8×8×8 coarse mesh, against 34 in
+  the smoke run. That is about 17 times the smoke work: about 6 hours of
+  4 cores here, or 1.5 to 3 hours on 16 Hazel cores.
+- **SrB3C3 full phonons:** 4 irreducible q-points on 2×2×2. R keeps the
+  full cubic symmetry, like the zone centre (35 k-points each); X and M
+  have lower symmetry (75 each). That is about 220 k-points against 10 in
+  the smoke run, about 22 times the smoke work: about 9 hours of 4 cores
+  here, or 2 to 4 hours on 16 Hazel cores.
+- So the two should take similar times, within a factor of about 1.5.
+  These counts are a reviewer's, from the packages' symmetry, and were
+  not run.
+- Both fit inside the packages' 24-hour `FULL_PH_TIME`. The fit runs
+  (16×16×16) should take well under the 1 hour 50 minute `FIT_TIME`
+  default on 16 cores.
+- **Not yet done:** a pre-check at full settings for either package.
+
+## Queue update, 2026-12-01: Li2Ta3N5 set aside; LiRuN's gate next
+
+- **The owner's decision (2026-12-01):** Li2Ta3N5 is set aside. Its package
+  (`data/benchmarks/candidates/li2ta3n5/`) stays built and is not queued.
+  Its local pre-check is not run.
+- LiRuN, third on the gated list, has its magnetism gate run here next. The
+  plan, rule and prediction were written before any result:
+  `docs/eph-candidate-reading.md`, "Li2Ta3N5 set aside; the LiRuN gate
+  planned".
+- Update, 2026-12-01 22:43 UTC: **LiRuN passed its magnetism gate.** All eight
+  spin-polarised runs lost their moment and ended non-magnetic
+  (`docs/gate-checks-lirun.json`; write-up in `docs/eph-candidate-reading.md`,
+  "LiRuN gate result"). Its relaxation at the package settings started at
+  22:42 UTC. The package follows, as for Li2Ta3N5.
+
+## LiRuN package built; zone-centre pre-check started, 2026-12-02
+
+**LiRuN package built, 2026-12-02 00:44 UTC** (rebuilt 01:39 UTC; see below).
+
+| Package | Relaxed here (PBE, ONCV, 90 Ry) | Relaxation | Status |
+| --- | --- | --- | --- |
+| `lirun` | Pnma, 12 atoms; a = 2.935, b = 4.735, c = 9.731 Å; 135.24 Å³, 0.82% below the Materials Project input | 20 BFGS steps across two 110-minute windows; final pressure 0.00 kbar (stress components 0.05, 0.03, −0.08 kbar) after the final run with a fresh basis | built; independent checks to rerun; zone-centre pre-check running |
+
+- The meshes are as in `scripts/prepare_phonon_candidate.py`: k 12×8×4,
+  q 4×2×1, fit mesh 24×16×8.
+- The phonon job limit is 96 hours and the smoke phonon limit 6 hours
+  (`chain.conf`). The fit run keeps the default 1 h 50 min.
+- No threshold was changed during the relaxation. It ran with the package's
+  pseudopotentials, cutoff and k mesh, not spin-polarised.
+- **The container restarted between 01:00 and 01:35 UTC.**
+  - The restart erased this machine's scratch space, the ignored
+    `data/raw/` folder and the package, which had not yet been committed.
+    That took the relaxation's output files, the gate runs' output files
+    and the local Quantum ESPRESSO install with them.
+  - The package was rebuilt with the same command from the relaxation's
+    final-coordinates block, which this session's transcript kept verbatim.
+  - [Certain] The rebuilt `chain.conf`, `package.json`, `smoke-edits.tsv`
+    and five `run/*.in` files match the listing of the originals, also kept
+    in the transcript, byte for byte. `lirun.cif` was not in that listing.
+    It is written from the same inputs.
+  - The relaxation numbers in the table come from the same transcript. The
+    output files themselves are gone.
+  - The gate's results are kept in `docs/gate-checks-lirun.json`, committed
+    on 2026-12-01.
+- **Magnetism at the relaxed cell.** The gate ran at the Materials
+  Project's unrelaxed cell. The ferromagnetic start was run again at the
+  relaxed cell, with otherwise the gate's own settings (starting moment 0.6,
+  k 12×7×4, 0.01 Ry), from 00:46 to 00:59 UTC.
+  - It lost its moment, as at the unrelaxed cell: total and absolute
+    magnetization 0.00 μB per cell, and every site moment 0.0000.
+  - The other seven spin-polarised runs were not repeated.
+
+**Zone-centre pre-check: plan, written before any result.**
+- **The owner's request (2026-12-02):** "run the LiRuN pre-check at the zone
+  centre".
+- **Method:** as before. The package's own `run/scf.in`, unchanged except
+  for the pseudopotential path. Then `ph.x` at Γ only, with no
+  electron-phonon step, `tr2_ph` 1e-14. Then `dynmat.x` with the acoustic
+  sum rule (`asr = 'crystal'`), as a cross-check on the three translations.
+- **Rule:** unchanged. A mode below −5 cm⁻¹ fails, except the three
+  whole-crystal translations at the zone centre.
+- **Started 01:42 UTC** on this machine's 4 cores, in 110-minute windows.
+  `ph.x` resumes with `recover = .true.` after each pause.
+- **Cost [Speculative].**
+  - At Γ the full point group (D2h) keeps the 105 k-points of the ground
+    state. Its 36 modes fall into 36 one-dimensional irreducible
+    representations.
+  - Estimate: 5 to 10 hours, about three to six windows. That is far below
+    Li2Ta3N5's 41 hours.
+- **Prediction [Speculative]:** a pass at the zone centre, 88%.
+  - For: all seven earlier zone-centre pre-checks at full settings passed
+    (`data/benchmarks/candidates/precheck.csv`). LiRuN is a metal, which
+    tends to screen the polar distortions that drive zone-centre
+    instabilities.
+  - Against: Pnma with 12 atoms and free coordinates on every site has
+    more low-lying optical modes than the earlier small cells.
+- **What a pass means, and does not mean.**
+  - A pass meets the pre-check as this file states it for Li2Ta3N5 ("at the
+    zone centre at full settings"). Queuing LiRuN stays the owner's call.
+  - It says nothing about the zone boundary. LiGaIr was checked at every
+    boundary point; LiRuN's X, Y, S and Z are not checked here.
+  - It does not show that LiRuN can be made. It has never been made.
+  - It does not give its coupling or Tc. Those would come from a full Hazel
+    run, and stay private under the 2026-11-19 rule.
+
+## LiRuN package: independent checks, cost, and status, 2026-12-02 03:00 UTC
+
+**Main idea:** the package copies the relaxed structure faithfully and
+passes every check the chain applies. Three findings matter more than the
+details:
+- **Small pockets.** In PBE, LiRuN is a low-carrier metal, with small hole
+  and electron pockets. On the 12×8×4 mesh they are no deeper than the
+  package's 0.02 Ry smearing.
+- **Nothing computed at q_z = ½.** The phonon run computes no point with
+  q_z = ½. The repo's force-field screen found its lowest frequency,
+  +20.3 cm⁻¹ and stable, at Z = (0 0 ½), the zone-boundary point nearest Γ.
+  That screen failed its validation.
+- **Smoke limit raised.** By a [Speculative] scaled estimate, the 6-hour
+  smoke phonon limit had too little margin. It is now 12 hours.
+
+**Status:** built and checked. The zone-centre pre-check is running (4 of
+36 modes done at 02:59 UTC). LiRuN is not queued; queuing it is the
+owner's call after the pre-check.
+
+**How it was checked.** Five independent checks ran from 01:44 to 02:42
+UTC, then a completeness critic.
+- They raised 20 problems. A skeptic re-examined each of the 13 that were
+  not cosmetic; the 7 cosmetic ones were not re-examined.
+- They edited nothing in the repository or the pre-check.
+- Two readers then reviewed this write-up against the evidence before
+  commit.
+- **One change to the pre-check afterwards** (02:44 UTC): its `dynmat.in`
+  got `filout = 'lirun.gamma.modes'`. `dynmat.x`'s default output file is
+  `dynmat.out`, the same file its screen output is saved to. Nothing else
+  in the pre-check changed.
+
+**Axis labels used below.** In the package's axes (a = 2.935, b = 4.735,
+c = 9.731 Å): X = (½ 0 0), Y = (0 ½ 0), Z = (0 0 ½), S = (½ ½ 0),
+U = (½ 0 ½), T = (0 ½ ½), R = (½ ½ ½). `lirun.cif` uses the standard Pnma
+setting: its a, b and c are the package's c, a and b.
+
+**What the checks confirmed [Certain].**
+- **Structure.** The lattice rows equal the relaxation's final block
+  exactly. Every position agrees to 5×10⁻¹⁰, a correct rounding to 9
+  decimals. `lirun.cif` is the same structure.
+- **The rebuild.**
+  - The generator's own functions, run on the saved final block, reproduce
+    all five `run/*.in` files and `lirun.cif` byte for byte.
+  - Diffed directly against the pre-restart listing, the eight listed files
+    were identical.
+  - Since the smoke-limit change below, `chain.conf` differs from that
+    listing in `SMOKE_PH_TIME` only.
+- **The relaxed structure is a stationary point, checked again here.** The
+  pre-check's ground state at the packaged structure reproduced the
+  relaxation's final run:
+  - total energy −949.50305432 Ry, identical;
+  - total force 0.000106 Ry/bohr;
+  - pressure 0.00 kbar.
+  So the lost output files are not needed to show this.
+- Symmetry: Pnma kept, at tolerances from 10⁻⁷ to 10⁻¹ Å.
+- **Pseudopotentials.** The checksums match `package.json`. The relaxation
+  read the same directory and, [Likely], the same bytes: the three files
+  are unchanged in Git since before it started.
+- Of the two `pw.x` inputs, only `scf_fit.in` sets `la2F`. (`q2r.in` and
+  `matdyn.in` also set it, as the coupling step needs.) Each smoke edit
+  matches once.
+- **Chain.** `DRY_RUN=1` exits cleanly in smoke and full mode, and again
+  after the smoke-limit change, with the smoke phonon job at 12:00:00.
+  - The three `la2F` refusals (exit 7) and the stale-run refusal (exit 8)
+    fire when their conditions are planted in a scratch copy. The package
+    passes them.
+  - The other refusals (exits 2, 3, 5 and 6) were not planted.
+- The tests pick up the new package automatically
+  (`tests/test_phonon_candidate.py`).
+- **Counts.** spglib gives the following. The 585, the six q-points and
+  the four smoke q-points are the code comment's figures, and all match.
+  - Irreducible k-points: 105 for 12×8×4 (Quantum ESPRESSO prints the
+    same), 585 for the fit mesh and 24 for the smoke mesh.
+  - Irreducible q-points: six on 4×2×1 (Γ, (¼ 0 0), X, Y, (¼ ½ 0), S) and
+    four on 2×2×1 (Γ, X, Y, S).
+- **Gate.** `docs/gate-checks-lirun.json` supports the comment's "every
+  collinear order tried ended with no moment".
+
+**LiRuN's small pockets.** The figures come from the pre-check's ground
+state, on the 12×8×4 mesh. The critic found them, and they were checked
+again here.
+- [Certain] **Band edges.**
+  - Hole bands top out at +0.165 and +0.248 eV above the Fermi level.
+  - An electron band bottoms out at −0.067 eV.
+  - The next band up starts 0.029 eV above the Fermi level.
+  - The true band edges between mesh points may lie further out.
+  - On this mesh the top hole band and the electron band touch. So whether
+    LiRuN is a semimetal in the strict sense is not settled.
+- [Certain] **Carriers.**
+  - Only 28 of 6,090 eigenvalues lie within 0.1 eV of the Fermi level.
+  - A step count gives 0.14 holes and 0.05 electrons per 12-atom cell. In
+    a compensated semimetal the two would be equal, so this mesh is too
+    coarse to count them well.
+- [Certain] **Density of states at the Fermi level.**
+  - It is 2.6–2.8 states/eV per cell, counting both spins. That uses a
+    Gaussian exp(−(E/σ)²) with σ = 0.05–0.27 eV; with σ as a standard
+    deviation, 0.27 eV gives 3.3.
+  - That is 0.65–0.70 per formula unit and 0.22–0.23 per atom.
+  - This is not low by itself: Li2Ta3N5 had about 0.16 per atom.
+  - It is not directly comparable with Li2Ta3N5's gate, which used a
+    tetrahedron density of states and a no-gap test.
+- **What sets LiRuN apart** is not that density but where it sits: in
+  small pockets holding about 0.05–0.14 carriers per cell.
+- [Likely] **Consequences.**
+  - The package's smearing, 0.02 Ry (0.27 eV), is about as deep as the
+    pockets. The report's headline coupling broadening is the same size.
+  - So the phonons and the coupling may depend on the smearing. No earlier
+    package was checked for this.
+  - A wide smearing spreads occupations over the whole depth of the
+    pockets. That can overstate metallic screening at Γ, and wash out
+    softening from the Fermi surface at q ≠ 0.
+  - So a zone-centre pass at 0.02 Ry may be weaker evidence here than for
+    compounds with larger Fermi surfaces (not checked for the earlier
+    packages).
+  - The ground-state mesh is also sparse for pockets this small: 209
+    k-points per Å⁻³, about 35% fewer than Li2Ta3N5's 324, and the 4th
+    sparsest of the 15 packages.
+- **Correction to the plan above.** Its prediction cites "LiRuN is a
+  metal, which tends to screen the polar distortions".
+  - That reason is weaker than it looks: how strongly LiRuN screens
+    depends on the smearing.
+  - The 88% is left as recorded, because it was set before any result.
+    With one of its two reasons weakened, it may be optimistic.
+- **The network's 10.5 K.** The electron-phonon network's prediction for
+  LiRuN is a machine-learning estimate, already listed in
+  `docs/eph-candidate-reading.md`, not a Hazel result. It does not use the
+  band structure. [Speculative] Which way the small pockets move the real
+  coupling is not known.
+- **Not run (the owner's call):** the zone-centre point again at 0.01 Ry on
+  a denser k mesh. It would show whether the frequencies depend on the
+  smearing.
+
+**What LiRuN's phonon run can and cannot show.**
+- [Certain] The 4×2×1 q mesh computes Γ, (¼ 0 0), X, Y, (¼ ½ 0) and S.
+  - It computes nothing with q_z = ½ (Z, U, T, R).
+  - The report judges stability only from the points it computed.
+- The plan above says "X, Y, S and Z are not checked here". That is about
+  the local pre-check. Hazel's run will compute X, Y and S, but not Z.
+- **The force-field screen.**
+  - [Certain] The CHGNet screen of shortlist 2
+    (`data/benchmarks/rung4/shortlist2-screened.csv`, row 33) gives LiRuN's
+    lowest mode as +20.3 cm⁻¹ at (0 0 ½), against +28.5 cm⁻¹ at Γ. None of
+    its 8 points was unstable.
+  - [Likely] (0 0 ½) there is Z along the package's long c axis.
+  - [Likely] It is weak evidence. The screen failed its validation: it
+    flagged 17 of 60 made compounds, against a 20% limit
+    (`docs/rung4-shortlist2.md`, "Step 7").
+  - Because it errs towards soft modes, its stable +20.3 cm⁻¹ at Z leans
+    towards stability, but cannot establish it.
+- [Speculative] **Why the computed points do not cover Z.**
+  - If the slabs were only weakly coupled, Γ, X, Y and S would bound the
+    frequencies at q_z = ½.
+  - But Li–N bonds of 2.08–2.10 Å link the slabs, so that bound is loose.
+  - An instability at Z, U, T or R would double the cell along c, for
+    example one driven by the Fermi surface. It would go unseen.
+- The package keeps 4×2×1. A 4×2×2 mesh would have 12 irreducible points,
+  about twice the cost.
+- **Not run (the owner's call):** a local pre-check point at Z. Being away
+  from Γ, it costs about 1 to 1.4 times as much per mode, roughly 10 to 14
+  hours on these 4 cores [Speculative].
+
+**Cost on Hazel, 16 cores [Speculative, scaled from the local zone-centre
+pre-check].**
+- **Measured here:** the first three modes at Γ took 16.0, 18.3 and 15.8
+  minutes on 4 cores with 4 k-point pools. They needed 9, 10 and 9
+  iterations, about 111 s each after a shorter first one.
+- **The scaling assumes:**
+  - Hazel's cores are as fast as these;
+  - a parallel efficiency of 0.5–0.9 for 16 processes in one k-point pool;
+  - 8–11 iterations per mode;
+  - 1.2–1.4 times the cost per mode and k-point away from Γ, from the
+    LiGaIr pre-check;
+  - 1.05–1.3 times for the electron-phonon step.
+
+| Step | Estimate on 16 cores | Limit |
+| --- | --- | --- |
+| Fit run (585 k-points) | 12–22 min | 1 h 50 min (default) |
+| Ground state | 2–4 min | 1 h (default) |
+| Phonons, six q-points | 23–80 h, central about 40 h | 96 h |
+| Smoke phonons (Γ, X, Y, S on 6×4×2) | 3–9.5 h, central about 5 h | **12 h (was 6 h)** |
+
+- **Smoke limit.** It was raised from 6 to 12 hours.
+  - 6 hours was only about 1.2 times the central estimate, and below the
+    9.5-hour high end. 12 hours covers the high end.
+  - The package was rebuilt with `python3
+    scripts/prepare_phonon_candidate.py package lirun <saved final block>`.
+    Only `chain.conf` changed.
+- **Phonon time.** The code comment's earlier 15–45 h was low throughout.
+  - 96 hours covers the new 23–80 h range, with about 1.2 times margin at
+    the top.
+  - If Hazel's cores or scaling are worse than assumed, one resubmission
+    with `START_AT=ph` may be needed.
+- **Memory [Speculative].**
+  - About 9.5–11 GB per node for the fit run, and 7–10 GB for the phonons.
+  - That is under the `MEM=16G` in "Update, 2026-11-16 19:11 UTC: Hazel
+    storage granted", by about 1.5 times for the fit run.
+  - The chain requests memory only when `MEM` is set. Hazel's default per
+    job was not checked.
+
+**The zone-centre pre-check's cost, measured so far.**
+- [Likely] At the first three modes' mean of 16.7 minutes, the 36 modes
+  need about 10 hours of `ph.x` (9.5–11 hours at 16–18 minutes per mode).
+- That is six or seven 110-minute windows. They would end around 12:00 to
+  12:45 UTC if each window starts as soon as the last ends, and later for
+  any gap. Each window is restarted by hand.
+- So the run lands at or just past the top of the plan's "5 to 10 hours,
+  about three to six windows". The lower half of that range was too
+  optimistic.
+
+**Corrections to the section above, and to the code comment** (the section
+is kept as written and corrected here).
+- **Status.** The independent checks have now run. The smoke phonon limit
+  is now 12 hours, not 6.
+- **The "metal" reason** for the 88% prediction is weakened (see "LiRuN's
+  small pockets").
+- **The 5–10 hour estimate** is at its top end (see the measured cost).
+- **"X, Y, S and Z are not checked here"** refers to the pre-check only.
+  Hazel will not compute Z either.
+- **Site moments.**
+  - The relaxed-cell ferromagnetic re-check's output file was lost in the
+    restart.
+  - The surviving excerpt shows site moments only for atoms 1 to 6 (four Li
+    and two of the four Ru), all 0.0000. The command that displayed them
+    cut the block off.
+  - The absolute magnetization of 0.00 μB per cell bounds every other site
+    below 0.005 μB.
+  - The text above says "every site moment 0.0000", which goes beyond what
+    survives.
+- **Rebuild time.** The package files were rewritten at 01:41 UTC, not
+  01:39. They were rewritten again at 02:44 UTC for the 12-hour smoke
+  limit; only `chain.conf` changed.
+- **The code comment** (`scripts/prepare_phonon_candidate.py`, from commit
+  a803d7d).
+  - It now gives the relaxed cell's Ru–Ru distances: 2.79 and 2.93 Å (2.80
+    and 2.95 Å at the Materials Project cell).
+  - It explains nq3 = 1 by q spacing, not by a gap between slabs. Li bonds
+    to N of both neighbouring slabs, at 2.08 and 2.10 Å.
+
+**Raised, not fixed here (a separate question).** The chain's Slurm jobs
+do not set `OMP_NUM_THREADS=1`, and the Quantum ESPRESSO build uses both
+MPI and OpenMP.
+- If Hazel does not bind each process to one core, every job could start
+  too many threads, and every time estimate would be optimistic.
+- This affects every package, not just LiRuN.
+
+## LiRuN pre-check at Z planned, before any result, 2026-12-02 07:00 UTC
+
+**Main idea:** the owner asked (2026-12-02) for the pre-check at Z = (0 0 ½)
+as well. Hazel's 4×2×1 run computes no point with q_z = ½. Of the
+force-field screen's 8 points, its lowest frequency (+20.3 cm⁻¹, stable)
+was at Z. This plan and its prediction are written before the Z run starts,
+and before the zone-centre result is known. Three independent reviewers and
+a skeptic for each problem they raised checked it, and the scripts, before
+commit.
+
+**Method.** The same as at the zone centre.
+- The package's `run/scf.in`, unchanged except for an absolute path to the
+  same `pp/` files: relaxed cell, k 12×8×4, 90 Ry, 0.02 Ry smearing.
+- Then `ph.x` at Z only, `tr2_ph` 10⁻¹⁴, with no electron-phonon step.
+- [Certain] The cell's axes lie along x, y and z, so Z is q = (0, 0,
+  0.150807470142) in units of 2π/a. That is half of c* to 12 decimals, with
+  a = 2.934957589 Å and c = 9.730809708 Å. In the standard Pnma setting of
+  `lirun.cif` the same point is labelled X = (½ 0 0).
+- [Certain] It is the point the screen called (0 0 ½). The screen and the
+  package standardize the cell with the same pymatgen call
+  (`scripts/rung4_shortlist2.py`, line 115;
+  `scripts/prepare_phonon_candidate.py`, line 201). Run again here, it puts
+  this cell's long axis third. This settles the "[Likely]" in "What
+  LiRuN's phonon run can and cannot show". The cell actually screened was
+  lost in the restart, so it could not be re-read.
+- `dynmat.x` diagonalizes the matrix again as a cross-check. It applies no
+  sum rule, because none applies away from the zone centre.
+- The run goes in 110-minute windows on 4 cores and resumes with `recover`
+  after each pause.
+- **What the output should show when it starts [Likely].**
+  - q printed as (0, 0, 0.1508075).
+  - 9 symmetry operations "with q -> -q+G".
+  - 210 k-points: the 105 k and the 105 k + q.
+  - 18 representations of two modes each. In Pnma every mode at this point
+    comes in a degenerate pair, so a soft mode would show as two equal
+    frequencies.
+  - Any other count would mean the point or the symmetry is not as planned.
+
+**When it runs.**
+- The 4 cores are all in use by the zone-centre run: 19 of its 36 modes
+  were done at 06:52 UTC. Running both at once would not finish either
+  sooner, and would delay the zone-centre result.
+- So Z starts in the window in which the zone-centre run ends, expected
+  around 11:00–11:30 UTC.
+- From the next window on, a wrapper in the scratch space
+  (`chain-gamma-then-z.sh`) does this.
+  - It continues the zone-centre run.
+  - If that run finishes inside the window, the wrapper deletes the run's
+    scratch and starts Z with the time left. The results stay in
+    `ph.out`, `lirun.gamma.dyn` and `lirun.gamma.modes`.
+  - It refuses to start while any pre-check process is running.
+
+**Rule** (unchanged since 2026-11-16): a mode below −5 cm⁻¹ fails. Only the
+three whole-crystal translations at the zone centre are excused, so at Z
+all 36 modes count.
+
+**Cost [Speculative].**
+- Z is a zone-boundary point that keeps the whole point group (D2h, 8
+  operations). So `ph.x` keeps the zone centre's 105 k-points, and also
+  computes the 105 points k + q.
+- The zone-centre run has averaged about 16 minutes per mode so far. Away
+  from the zone centre a mode costs about 1.2 to 1.4 times as much per
+  k-point (from the LiGaIr pre-check; see "LiRuN package: independent
+  checks, cost, and status").
+- So Z's `ph.x` needs about 11.5 to 13.5 hours, plus about 8 minutes for its
+  own ground state: about 12 to 14 hours, seven or eight windows.
+- If each window starts as soon as the last ends, it ends between about
+  23:00 UTC on 2 December and 01:30 UTC on 3 December.
+- **Scratch space.**
+  - The zone-centre run uses 5 GB, and Z may need about twice that.
+  - A LiGaIr point once filled this machine's disk
+    (`docs/rung4-shortlist3.md`). So the zone-centre scratch is deleted
+    before Z starts.
+
+**Prediction [Speculative]: a pass at Z, 75%.**
+- For:
+  - The CHGNet screen gave +20.3 cm⁻¹ at Z, stable.
+    - [Likely] The screen errs towards soft modes, so a stable call there
+      leans towards stability.
+    - But it is weak evidence. The screen failed its validation: it flagged
+      17 of 60 made compounds, against a 20% limit (`docs/rung4-shortlist2.md`,
+      "Step 7").
+    - That validation measured only over-flagging, so how often its stable
+      calls are wrong is not known.
+  - 7 of the 9 earlier zone-boundary points at package settings passed
+    (`precheck.csv`). They come from six compounds; Re3Ir and tetragonal
+    NaMgPb2 each failed at one.
+  - Li–N bonds of 2.08–2.10 Å tie each slab to both of its neighbours, so
+    the slabs cannot move against each other freely.
+- Against:
+  - Z was picked partly because it is the screen's softest point.
+    - Re3Ir's corner was also picked as the softest point of a coarse run,
+      and it failed.
+    - But that corner was already imaginary before the full check: −88.8
+      cm⁻¹ in its smoke run (DFT, k 6³).
+    - So Re3Ir shows that picking the softest point matters. It is weak
+      precedent for a point that no coarse run has found soft.
+  - LiRuN has never been made. Its 12-atom cell has free coordinates on
+    every site, so [Speculative] more low-lying modes than the earlier
+    small cells.
+  - An instability that doubles the cell along c would show at Z, U, T or
+    R. Z is the only one of those checked anywhere.
+- The 0.02 Ry smearing is about as deep as LiRuN's pockets (see "LiRuN's
+  small pockets"). It would blur any softening driven by the Fermi surface.
+  So a pass here is weaker evidence against that kind of instability than
+  against others.
+
+**What a result means.**
+- **Fail** (any mode below −5 cm⁻¹): LiRuN fails the candidate rule now. As
+  for Re3Ir, the package stays, a `PRECHECK_FAILED.txt` is added, and it is
+  not submitted.
+- **Pass:** Z is covered. The other points with q_z = ½ (U, T and R) stay
+  unchecked, both here and on Hazel. Queuing LiRuN stays the owner's call.
+- Neither result gives LiRuN's coupling or Tc.
+- If the zone-centre run fails the rule first, Z still runs, as asked,
+  unless the owner stops it.
+- If the zone-centre job itself crashes, the wrapper stops before Z. Z
+  then has to be started by hand.
+
+## Update, 2026-12-02 09:30 UTC: Z runs here, and only after a zone-centre pass
+
+- **The owner's decision (2026-12-02):** "keep it here, stop Z if Γ fails".
+  - Both pre-checks stay on this machine, and Z does not run if the
+    zone-centre run fails.
+  - This replaces "If the zone-centre run fails the rule first, Z still
+    runs, as asked, unless the owner stops it" in the plan above.
+  - It also changes "If the zone-centre job itself crashes ... Z then has to
+    be started by hand": Z now waits until the zone-centre run has
+    completed and passed.
+- **How the wrapper applies it.** It starts Z only on a clear pass of the
+  zone-centre run, checked by a script in the scratch space
+  (`gate_gamma.py`). A clear pass needs all of these:
+  - **From the raw `ph.x` output** (`lirun.gamma.dyn`), where the rule is
+    read, as in `precheck.csv`:
+    - 36 modes at q = 0;
+    - exactly three of them translations, by the report's own test: the
+      mass-weighted overlap with a whole-crystal slide is at least 0.9,
+      with the masses read from the file's header (see the 2026-11-17
+      update). A file without masses is unclear; the report's older
+      fallback test is not used;
+    - every other mode at or above −5 cm⁻¹.
+  - **From `dynmat.x`, with the sum rule applied, as an extra condition:**
+    - 36 modes;
+    - the three closest to zero below 1 cm⁻¹ in size;
+    - every other mode at or above −5 cm⁻¹;
+    - its output no older than the `.dyn` file.
+- **When it took effect.** The window now running (started 08:46 UTC) runs
+  the fixed wrapper and the guarded queue; both were in place before it
+  started. No version of the gate has run yet. The wrapper calls the gate
+  only when the zone-centre run ends, so the version in the scratch space at
+  that moment decides.
+- **Why the raw check comes first.** Independent reviewers found the first
+  version of the gate unsafe before it ever ran.
+  - It judged the counted modes only after the sum rule. On the raw output
+    it only checked that no more than three modes were below −5 cm⁻¹,
+    without telling translations from other modes. So a translation below
+    −5 cm⁻¹ could hide an optical mode below it.
+  - [Likely] The sum rule can move a raw soft mode from just below −5 cm⁻¹
+    to above it.
+  - In synthetic tests (made-up files), two such cases gave "clear pass"
+    although they fail the rule. The fixed gate rejects both.
+    - It still passes a normal case, and a case like SbTe2's, with two of
+      its translations at −10.7 cm⁻¹ (paired with the normal case's
+      `dynmat.x` output).
+    - A second review fuzzed it with 400 random cases and found no false
+      pass.
+  - The gate has not yet read a real 36-mode file. The report functions it
+    calls read the real `ph.x` files in `tests/fixtures/phonon/` correctly.
+    This `dynmat.x` build was run once on one of them and gave the format
+    the gate reads.
+- **Anything else leaves Z unstarted:** a fail, or a result the script
+  cannot call clearly. That covers output it cannot read, other than three
+  translations, `dynmat.x` disagreeing with the raw check, and `dynmat.x`
+  output older than the `.dyn` file.
+  - The zone-centre result is then judged by hand under the rule, as for the
+    earlier pre-checks: the raw `ph.x` frequencies, translations found by the
+    same test, and `dynmat.x` as a cross-check.
+  - The verdict is written here and in `precheck.csv`.
+  - Z is started by hand only if that verdict is a pass. It then continues
+    with its own queue in later windows, not the wrapper.
+- **The verdict always comes from reading the output under the rule.** The
+  script only decides whether Z may start at once, and with it whether the
+  zone-centre scratch is deleted at once.
+- **The zone-centre scratch** (`lirun/tmp`, about 5 GB).
+  - The wrapper deletes it only after a clear pass, and before Z starts.
+  - On a fail, an unclear result or a crash it is kept.
+  - If the result is then judged a pass by hand, it is deleted before Z is
+    started by hand. After a fail it stays until the owner decides.
+- **After a crash** (the wrapper exits 1), nothing is rerun until the output
+  has been read.
+  - The zone-centre queue now refuses to restart a run that ended without a
+    clean finish or a pause. Before, it would have started `ph.x` again from
+    the first mode and overwritten its output. The Z queue has had the same
+    guard from the start.
+  - A `dynmat.x` failure shows as exit 4 (unclear), and `dynmat.x` is then
+    rerun by hand. A Z crash shows as exit 11.
+- **The gate and the wrapper live only in the scratch space.** If a restart
+  erases it, Z does not start by itself.
+- **The 75% prediction for Z is kept as written, with this scoring note.**
+  - It was set when Z was to run whatever the zone-centre result.
+  - It is scored only if Z runs to a result. If Z does not run, it is left
+    unscored: it counts neither as a pass nor as a fail.
+  - The figure scored stays 75%.
+  - [Speculative] Given a zone-centre pass, a pass at Z is if anything a
+    little more likely, because a structure that is stable at the centre is
+    less likely to be unstable elsewhere. If the two results are not
+    negatively related, that chance lies between 75% (if they are
+    independent) and about 85% (0.75 ÷ 0.88, if every pass at Z comes with
+    a pass at the centre). This range is not a new prediction.
+
+## LiRuN passes the pre-check at the zone centre; Z under way, 2026-12-02 12:45 UTC
+
+**Main idea:** LiRuN passes at the zone centre. The lowest counted mode is
++62.1 cm⁻¹, far above the −5 cm⁻¹ line. The three translations, which the
+rule leaves out, are at −4.2, +7.0 and +12.0 cm⁻¹. The 88% prediction came
+true. Z then started on its own at 11:43 UTC: the wrapper starts it only on
+a clear pass at the zone centre, which is how the 09:30 update applies the
+owner's decision ("keep it here, stop Z if Γ fails").
+
+**Result [Certain]** (raw `ph.x` output, `lirun.gamma.dyn`, read under the
+rule).
+- 36 modes at q = 0 in 36 one-dimensional representations of D2h, and 105
+  k-points, as planned. (`ph.x` prints "9 Sym.Ops. (with q -> -q+G)": the
+  8 operations of D2h plus q → −q+G.)
+- **The three translations**, by the report's own test (mass-weighted
+  overlap at least 0.9, masses from the file's header): −4.2, +7.0 and
+  +12.0 cm⁻¹.
+  - Their overlaps are 1.0000, 1.0000 and 0.9999. The highest of the other
+    33 modes is 0.014, so the split is clear.
+  - They are left out, as the rule says. Even the lowest of them is above
+    −5 cm⁻¹, so no raw mode of any kind is below the line, and the pass
+    does not rest on the translation exception.
+- **The 33 counted modes** run from +62.1 to +673.0 cm⁻¹. None is below
+  −5 cm⁻¹. The two lowest are 62.1 and 64.1 cm⁻¹.
+- **`dynmat.x`** with the sum rule (`asr = 'crystal'`) agrees.
+  - It brings the three translations to 0.00 cm⁻¹ (under 10⁻⁴ in size).
+  - It leaves the lowest counted mode at 62.1 cm⁻¹.
+  - Matched by eigenvector, the largest change is the 269.8 cm⁻¹ mode, the
+    one with the most translation character (0.014). It drops 4.5 cm⁻¹ to
+    265.3 cm⁻¹, below the unchanged 268.6 cm⁻¹ mode. Every other counted
+    mode moves less than 0.8 cm⁻¹.
+- The frequencies are in `data/benchmarks/candidates/precheck.csv`, as for
+  the earlier pre-checks.
+- This is a pre-check frequency, not a Hazel result. It gives no coupling
+  and no Tc.
+
+**What this pass does not show.**
+- As noted in "LiRuN's small pockets", the 0.02 Ry smearing is about as deep
+  as LiRuN's pockets. So a zone-centre pass may be weaker evidence here
+  than for compounds with larger Fermi surfaces. The check that would settle
+  this (the zone centre again at 0.01 Ry on a denser k mesh) has not been
+  run; that is the owner's call.
+- It says nothing about the zone boundary. Z is still running. X, Y and S
+  are not checked locally, and U, T and R are checked nowhere.
+- It does not show that LiRuN can be made.
+- LiRuN is not queued. Queuing it stays the owner's call.
+
+**The gate's first real run.** At 11:43:38 UTC `gate_gamma.py` read the
+same two files and called a clear pass. Its printed numbers match those
+above. The wrapper (`chain-gamma-then-z.sh`) then deleted the zone-centre
+scratch (`lirun/tmp`) and started Z's queue in the time left in the window
+(`chain.log`: "gamma clear pass: Z may start", "gamma scratch deleted").
+The verdict here comes from the reading above, not from the gate.
+
+**The 88% prediction: a pass, as predicted.** One outcome says little about
+calibration. All eight zone-centre pre-checks at full settings have now
+passed (`precheck.csv`).
+
+**Cost, measured.**
+- Ground state 01:42–01:50 UTC (8 minutes). Then `ph.x` in six windows,
+  01:50 to 11:43 UTC: 9.9 hours of `ph.x` wall time (from the windows'
+  start and end times), 16.5 minutes per mode on average. The whole run
+  took 10.0 hours.
+- Modes finished per window: 5, 7, 8, 5, 7 and the last 4.
+- That is inside the revised estimate (9.5 to 11 hours, six or seven
+  windows) and at the top of the plan's first estimate (5 to 10 hours).
+
+**Z, so far.**
+- [Certain] Its output matches the four planned checks:
+  - q = (0, 0, 0.1508075);
+  - 9 symmetry operations "with q -> -q+G";
+  - 210 k-points;
+  - 18 representations of two modes each.
+- Its own ground state ran 11:43 to 11:51 UTC. The queue then gave `ph.x`
+  the rest of the window less its 5-minute margin, a limit of 1557 s. `ph.x`
+  checks that limit only between iterations, so it ran 1705 s and paused
+  at 12:19:36 UTC.
+  - By then the first representation's sixth iteration was already below
+    `tr2_ph`. The resumed run marked it converged at once and moved on to
+    the second.
+  - The pause shows in `ph.out.0` as "Maximum CPU time exceeded". That is
+    the marker the queue checks (`queue.log`: "ph paused at the window").
+- **Z now runs without the wrapper.** The next window was started by hand at
+  12:19:51 UTC, with `recover = .true.`. It runs Z's own queue
+  (`lirun-z/queue.sh`) directly, because the wrapper's only remaining step
+  would be to re-run the gate.
+  - This changes the 09:30 update's "A Z crash shows as exit 11", which was
+    the wrapper's code. Z's windows are now logged only in
+    `lirun-z/queue.log`.
+  - There, a pause shows as "paused at the window" (exit 3) and a crash as
+    "FAILED ... queue stopped" (exit 1). A run that ended without a clean
+    finish is not restarted ("check by hand", exit 1).
+- [Speculative] **When Z ends.**
+  - Iterations take about 255 to 305 s for a two-mode representation. Per
+    mode and iteration that is about 1.15 to 1.4 times the zone centre's
+    111 s for a one-mode representation, close to the 1.2–1.4 assumed.
+  - The first representation took 6 iterations. The zone centre's modes
+    took 9 on average.
+  - At 6 to 9 iterations of 255 to 300 s, the 17 representations left need
+    about 7 to 13 hours from 12:20 UTC. Z would end between about 19:30 UTC
+    on 2 December and 01:30 UTC on 3 December. More iterations or gaps
+    between windows would make it later.
+- **Scoring.** Z is running. Under the scoring note in the 09:30 update,
+  the 75% prediction is scored, at 75%, only if Z runs to a result. If Z
+  stops without one (a crash, a lost scratch space, or a stop by the
+  owner), it stays unscored: neither a pass nor a fail.
+
+**Correction.** The section "Update, 2026-12-02 09:30 UTC" was written and
+committed at about 09:04 UTC, not 09:30. Its content is unchanged.
+
+**Files.** The zone-centre outputs (`ph.out*`, `lirun.gamma.dyn`,
+`lirun.gamma.modes`) stay in this machine's scratch space, not in the
+repository. A container restart would erase them. The frequencies survive
+in `precheck.csv`.
+
+## LiRuN passes the pre-check at Z; both local points are done, 2026-12-03 08:19 UTC
+
+**Main idea:** LiRuN passes at Z. All 36 modes are positive, and the lowest
+is +33.6 cm⁻¹, far above the −5 cm⁻¹ line. At q ≠ 0 there are no whole-crystal
+translations, so the rule leaves nothing out: all 36 modes count. The 75%
+prediction came true. With the zone centre (62.1 cm⁻¹ lowest counted mode),
+both local points now pass. This is a
+pre-check frequency, not a Hazel result. It gives no coupling and no Tc.
+Queuing LiRuN stays the owner's call.
+
+**Result [Certain]** (raw `ph.x` output; the `dynmat.x` modes file agrees
+with `ph.out` to 0.000 cm⁻¹).
+- q = (0, 0, 0.1508075) in 2π/a, which is ½ c* of the package axes. Output
+  matches the four planned checks: 9 symmetry operations "with q -> -q+G",
+  210 k-points, 18 representations of two modes each.
+- 36 modes, none negative. The lowest are 33.6, 48.6 and 87.6 cm⁻¹, and the
+  highest is 667.2 cm⁻¹. Each frequency appears twice, once per mode of its
+  two-mode representation: 18 pairs. All 36 are in
+  `data/benchmarks/candidates/precheck.csv`.
+- Settings: the package `scf.in` with one change, the `pseudo_dir` path
+  (checked with `diff`). Mesh 12×8×4, `ecutwfc` 90 Ry, `degauss` 0.02 Ry,
+  `conv_thr` 1e-12, `tr2_ph` 1e-14.
+- The CHGNet screen gave +20.3 cm⁻¹ at Z (stable). The lowest DFT mode is
+  +33.6 cm⁻¹: the same sign.
+
+**What this pass does not show.**
+- The 0.02 Ry smearing is about as deep as LiRuN's pockets, so the same
+  caveat as at the zone centre applies. The check that would settle it (0.01
+  Ry on a denser mesh) has not been run; that is the owner's call.
+- Z is covered. The other points with q_z = ½ (U, T and R) are checked
+  nowhere. X, Y and S are not checked locally either.
+- It does not show that LiRuN can be made. LiRuN is not queued.
+
+**The 75% prediction: a pass, as predicted.** Scored at 75%, because Z ran
+to a result (the 09:30 update's scoring note). One outcome says little about
+calibration. By the plan's count, 7 of the 9 earlier zone-boundary points at
+package settings passed; with this one it is 8 of 10. The outcome fits both
+ends of the note's range (75% if the two results are independent, about 85%
+if every pass at Z comes with a pass at the centre), so it does not separate
+them.
+
+**Cost, measured.**
+- Ground state 11:43 to 11:51 UTC on 2 December. Then `ph.x` from 11:51 UTC
+  on 2 December to 08:16 UTC on 3 December: 20.4 hours elapsed, including
+  the interruptions below. `ph.x` took 312 iterations in all over the 18
+  representations. The last window took 1 hour 4 minutes of wall time.
+- That is about 34 minutes per mode, 2.1 times the zone centre's 16.5.
+
+**The end estimate was wrong, and why [Certain].**
+- The 12:45 UTC section on 2 December assumed 6 to 9 iterations per
+  representation and an end between about 19:30 UTC on 2 December and 01:30
+  UTC on 3 December. The iterations ran from 5 to 28 per representation
+  (mean 17.3), and Z ended at 08:16 UTC on 3 December, 6.8 hours after the
+  late end of that range.
+- The estimate rested on the first representation (6 iterations, the low
+  end) and the zone centre's average (9, the high end). The first three took
+  6 each. The next two took 22, and two later ones took 28. One
+  representation is a poor basis for the rest; the running mean was the
+  better guide.
+- [Likely] The interruptions explain little of the gap. Each cost at most
+  one iteration plus a relaunch delay of one to four minutes, so at most
+  about half an hour in all.
+
+**Interruptions.**
+- Four container restarts killed `ph.x` (about 00:05, 01:02, 03:23 and 05:23
+  UTC on 3 December). Each time Z was relaunched from its recover files.
+- At 07:11 UTC the relaunch failed within a second. I had switched the shared
+  working tree to `origin/main` to start other work, which removed the
+  pseudopotential files in `data/benchmarks/candidates/pp/` that `ph.x`
+  reads at every start. I put the tree back at 07:12 and relaunched; the
+  recover files were untouched, and about a minute was lost. `queue.log`
+  labels that 07:12 line "container restart", which is wrong. Other branch
+  work now uses a separate git worktree, so a running job's inputs stay put.
+
+**Files.** The Z outputs (`ph.out*`, `lirun.z.dyn`, `lirun.z.modes`) and the
+scripts (`queue.sh`, `continue-z.sh`) stay in this machine's scratch space,
+not in the repository. A container restart would erase them. The
+frequencies survive in `precheck.csv`.
+
+## Hazel run readiness, six days out, 2026-12-03 23:54 UTC
+
+**Main idea:** everything that can be checked without Hazel has been
+checked. What decides the week can only be learned on Hazel, and the first
+steps learn it in minutes: what the account may request, whether QE starts,
+and how 16 ranks scale. The plan below puts those first. The one likely way
+to lose days is LiRuN's phonon job reaching its 96-hour limit. That costs a
+requeue, not the work done.
+
+**Assumption.** "Six days" is taken as the date the real runs start. This
+file does not say what sets that date. Nothing below assumes the owner's
+Hazel hours, the limit on concurrent jobs, or how far sections 3 to 5 of
+`docs/hazel-runbook.md` have got.
+
+**Checked here [Certain].**
+- `DRY_RUN=1` of the chain for the benchmark and every package in the queue
+  below prints six well-formed `sbatch` lines.
+- `python -m pytest -q` passes on the branch.
+- The thread and pool changes below were reviewed twice by a separate agent.
+  The first review found three faults (octal and overlong values for `NK`
+  and `OMP_THREADS`, and an untested `LOCAL` branch). The second found that
+  the task count had the same octal fault. All are fixed, and each fix has a
+  test that fails without it.
+
+**Not checked from here.** Slurm itself, Hazel's QE build, the account's
+`long` QOS and hour budget, the cores' speed against this machine, default
+memory per job, and the limit on concurrent jobs.
+
+**Changed in the chain script (`scripts/hpc/submit_phonon_chain.sh`).**
+- Every job now carries `--export=ALL,OMP_NUM_THREADS=1`, and a `LOCAL=1`
+  run sets it too. The shell's own value is ignored on purpose. [Likely]
+  Without it, a site module that sets the thread count to the node's core
+  count would start 16 threads under each of 16 ranks. This was not seen on
+  Hazel; it is a guard. `OMP_THREADS=<n>` overrides it.
+- `NK=<n>` adds `-nk <n>` to the two `pw.x` jobs and to `ph.x`, and must
+  divide the number of tasks. Without `NK` nothing changes. Both switches
+  take a positive integer of at most four digits with no leading zero,
+  because bash reads `08` as octal, and so does the task count. `NK` is
+  checked against the task count, not against the rank count of a custom
+  `LAUNCHER`, which the script does not parse. Values bash accepted before
+  are now refused if they have a leading zero (`01`) or, for the task count,
+  five or more digits. Every call in this file passes `16` and still works.
+- No pool setting has been measured for 16 ranks. Pools raise memory per
+  rank [Speculative]; check `seff` after the first jobs.
+
+**Gaps found.**
+1. **LiB2C2 (the second calibration point) is unusable.** Plain PBE swells
+   its c axis by 14% (see the room-temperature table above). It needs a
+   D3 re-relaxation, and `scripts/prepare_phonon_candidate.py` has no
+   van der Waals option. So the calibration track has two points, Mg2RhH6
+   and SrB3C3, until that is built. The chain script still accepts
+   `lib2c2`: it carries no `PRECHECK_FAILED.txt`, so a submission would run.
+   Do not submit it.
+2. **No single-point pre-check is recorded for `kinh3`, `mg2rhh6`,
+   `srauh3` or `srb3c3`** in `data/benchmarks/candidates/precheck.csv`.
+   A package that is unstable at Γ would spend its Hazel hours for nothing.
+3. **LiRuN is not queued.** It passed both local points. Queuing it is the
+   owner's call.
+4. **A timed-out job leaves its dependants waiting.** The jobs after `ph`
+   use `afterok`, so a time-out leaves them pending, never run. After a
+   time-out, cancel the dependants with `scancel`, then resubmit with
+   `START_AT=ph`. The resubmission creates a new chain.
+5. **Where results go.** Step 8 of "Running it on Hazel" applies to the
+   benchmark only. Candidate reports and files go under `data/raw/hazel/`
+   (see "Candidate results stay private").
+
+**LiRuN's phonon time, with the Z measurement in.** The table above assumed
+1.2 to 1.4 times the Γ cost per mode away from Γ. Z took 2.06 times. Scaling
+the committed estimates by the ratio for five non-Γ points,
+(1 + 5 × 2.06) / (1 + 5 × 1.3) = 1.5, gives these:
+
+| Step | Committed estimate | Scaled by 1.5 | Limit |
+| --- | --- | --- | --- |
+| Phonons, six q-points, 16 cores | 23–80 h, central 40 h | about 35–120 h, central 60 h | 96 h |
+| Smoke phonons (3 non-Γ points, so 1.47) | 3–9.5 h, central 5 h | about 4.4–14 h, central 7.3 h | 12 h |
+
+- **Break-even.** The full job reaches 96 h if everything else is a further
+  1.6 times slower than the committed central estimate. The smoke job
+  reaches 12 h at 1.6 times.
+- **Probability [Speculative].** Roughly one in six to one in three that the
+  full phonon job needs a second submission. I could not narrow it. The
+  two things that decide it, how the cores compare with this machine and
+  how well 16 ranks in one pool scale, are both unmeasured.
+- **Cost of a miss.** A time-out loses at most the iteration in progress
+  (a forced kill was tested through five resumes). The price is a new place
+  in the queue, plus the cleanup in gap 4.
+- **Option.** If `sqos` shows a `long` QOS for the account, LiRuN can ask for
+  more than 96 hours there. The chain needs `CHAIN_MODE=full` and
+  `PH_TIME`, and `QOS` is an argument.
+
+**Proposed order** (the owner decides; this repeats the recorded queue and
+adds the checks).
+1. Runbook sections 3 to 5, if not done. On the login node run `sa`,
+   `sqos`, `si`, and write down the partitions, QOS limits, cores per node,
+   hours, and the limit on concurrent jobs. Run once per clone:
+   `git config core.hooksPath .githooks`.
+2. Cubic NaMgPb2 (`namgpb2`): `DRY_RUN=1`, then its smoke run. It takes
+   minutes and shows whether QE, MPI and the chain work. Keep its files
+   under `data/raw/hazel/`.
+3. Optional, on `compute_partners` with QOS `short` (under 2 hours,
+   preemptible): a copy of the benchmark with `NK=4 PH_TIME=01:00:00`,
+   against one with no `NK`. Compare the time per iteration in the two
+   `ph.out` files. This is the only way to learn the pool effect before
+   LiRuN. The benchmark is exempt from the privacy rule.
+4. Zr6Ga2Ni full run. Its smoke run is optional (4 to 6 hours on 16 cores).
+5. Only if the benchmark passes rule 1: the calibration points and the
+   candidates, in the recorded order. LiRuN goes ahead of the four older
+   rung-4 packages only if the owner queues it.
+
+**What would change this.** An account with no `long` QOS and a 96-hour
+ceiling, together with a LiRuN smoke phonon job that takes more than about
+11 hours (1.5 times its central estimate), would make a second LiRuN
+submission the expected case. A first benchmark job that fails to start QE
+would move every date.
+
+**Open questions for the owner.** Is LiRuN to be queued? Do you want local
+Γ pre-checks at full settings for the four room-temperature packages
+before the run? Does the smoke-run λ line at line 421 of this file (in
+"Rehearsal of the new packages on this machine") count under the privacy
+rule?
+
+## Owner decisions, 2026-12-04: LiRuN queued, pre-checks first, one λ line private
+
+The owner answered the three open questions in "Hazel run readiness, six
+days out". Nothing here has run on Hazel.
+
+1. **LiRuN is queued.** Its recorded position stands: ahead of the four older
+   rung-4 packages (LiGaIr, SbTe2, CsIr2P2, cubic NaMgPb2 last), because it
+   passed its gate and both local pre-check points. The owner did not say
+   where it goes relative to the room-temperature candidates. The recorded
+   rule only places it ahead of the four older packages, and that is what
+   stands. Its first Hazel job is its smoke run, as for the other packages.
+2. **Full-settings pre-checks run here, before the Hazel run, for `kinh3`,
+   `mg2rhh6`, `srauh3` and `srb3c3`.** The rule is the one in "Stability
+   pre-check at single points": the package's own `scf.in`, then `ph.x` at one
+   q-point, no electron-phonon step, and a mode below −5 cm⁻¹ fails (the three
+   zone-centre translations are left out). The plan, the points and the cost
+   follow in a later section, once one package has been timed.
+3. **The smoke-run λ line at line 421 of this file counts under the privacy
+   rule.**
+   - It stays in the file: `AGENTS.md` forbids deleting content under
+     `docs/`, and the owner did not waive that.
+   - It is already public. The commit that holds it, `cbb1892`, is on
+     `origin/main`. Removing it now would not undo that, which is the
+     reasoning of 2026-11-19 ("Candidate results stay private") above.
+   - From now on no new text quotes a candidate's λ or Tc from any run on
+     this machine either. Frequencies from the single-point pre-checks stay
+     in `precheck.csv`, by precedent.
+   - The ORC review should list this line with the rest.
+   - **Open:** line 450 gives a smoke λ for CsIr2P2 of the same kind. The
+     privacy check does not flag it, because the value and the compound are
+     not on the same line. The owner has not ruled on it. Lines 535 and
+     1018 concern Zr6Ga2Ni, which is exempt.
+   - **Open:** `AGENTS.md` says "Hazel results", which does not cover a λ
+     from this machine. Widening it changes the rule and the checker, so it
+     needs the owner's wording and a review first.
+
+**Hazel setup.** The owner can log in now. The first-login steps, the
+environment, `sa`/`sqos`/`si` and the first two jobs are not done yet. They
+are planned for the days before 9 December.
+
+## Room-temperature pre-checks, first results: KInH3 passes, SrAuH3 fails, 2026-12-04 10:20 UTC
+
+**Main idea:** KInH3 passes at four high-symmetry points, so it stays in the
+queue. SrAuH3 fails at 0 GPa, in the package's arrangement and in the
+published one. The package holds a far higher-energy arrangement than the
+published compound, so its first failure, taken alone, said little. A
+zone-centre check alone would have passed the published arrangement.
+Frequencies only; no coupling and no Tc. The owner's decision of 2026-12-04
+(item 2) asked for these. Mg2RhH6 and SrB3C3 are still running; their
+results will be appended.
+
+**Method [Certain].** The rule of "Stability pre-check at single points":
+the package's own `scf.in` (only `pseudo_dir` made absolute), then `ph.x`
+at one q-point with no electron-phonon step. A mode below −5 cm⁻¹ fails;
+the three zone-centre translations are left out, found by the report's own
+overlap test. Run here on 4 cores in 4 pools, QE 7.6. Frequencies are in
+`data/benchmarks/candidates/precheck.csv` (nine new rows). The raw
+`ph.x` output stays in this machine's scratch space.
+
+**KInH3 passes at Γ, X, M and R [Certain].** Lowest counted mode, cm⁻¹:
+
+| Point (2π/a) | Γ (0 0 0) | X (½ 0 0) | M (½ ½ 0) | R (½ ½ ½) |
+| --- | --- | --- | --- | --- |
+| Lowest counted mode | 86.2 | 63.7 | 73.6 | 92.0 |
+| Wall time, ground state and 15 modes | 13 min | 27 min | 29 min | 11 min |
+
+- At Γ the three translations come out at 3.7 cm⁻¹, left out by the rule.
+- The 4×4×4 mesh has ten inequivalent q-points. Six were not checked
+  ((¼ 0 0), (¼ ¼ 0), (¼ ¼ ¼), (½ ¼ 0), (½ ¼ ¼), (½ ½ ¼)). The track's prior
+  for an imaginary mode in KInH3 was 55%. Four clean points do not settle
+  the other six. [Likely] the likeliest sites in a cubic perovskite are the
+  zone-boundary points, but that is not checked here.
+- **Cost.** Each point took 10–30 minutes on 4 cores. By those timings the
+  six remaining points are a few hours in all.
+
+**SrAuH3 fails at 0 GPa [Certain for the numbers].**
+- **As packaged**, at R: six modes below −5 cm⁻¹, the lowest −719.5 cm⁻¹. The
+  cell was converged (residual pressure 0.09 kbar).
+- **The package's arrangement is not the published one [Certain].** The
+  package copies Alexandria's entry `agm002494931`
+  (`scripts/prepare_phonon_candidate.py`, lines 117–120): Sr at the origin
+  with the hydrogen octahedron around Sr, Au at the body centre. The
+  published structure recorded in "Room-temperature track" has Au at 1a and
+  Sr at 1b, with the octahedron around Au.
+- **The published arrangement is far lower in energy [Certain, PBE, these
+  pseudopotentials].** Relaxed here at 0 GPa it gives a = 3.969 Å and a total
+  energy 0.301 Ry (4.1 eV) per formula unit below the package's, at the same
+  cutoff, k mesh and smearing, both at about zero pressure. Its relaxed a is
+  3.7% above the 3.828 Å recorded for the published structure. The pressure
+  and method of that value are not recorded here, so this is not a check.
+- **The published arrangement is unstable at 0 GPa too [Certain for the
+  numbers].** At X, M and R, one to two modes between −487 and −449 cm⁻¹. At
+  Γ it is clean (lowest counted mode 76.4 cm⁻¹, translations 12.7).
+  - This agrees with the literature note that SrAuH3 is stable only above
+    about 7 GPa [from the papers, not rechecked].
+  - The Alexandria imaginary mode at 0 GPa, recorded above, belongs to the
+    package's arrangement.
+- **What follows.** `srauh3` now carries a `PRECHECK_FAILED.txt`, so the
+  chain script refuses a full run of it, and the test covers it. It leaves
+  the queue under the rule of 2026-11-16, and KInH3 is the first room-
+  temperature candidate.
+- **Open, the owner's call:** R1 was meant as an ambient-pressure
+  candidate. A pressure run in the published arrangement would need the
+  package rebuilt from that arrangement and relaxed at pressure (the builder
+  already has a pressure option). The relaxation took 3 minutes and the four
+  points 1.5 hours here. I have not done it.
+
+**Limits [Certain].** One functional (PBE), ONCV pseudopotentials, harmonic
+phonons, and hydrogen needs anharmonic corrections. A pre-check proves
+nothing at q-points it did not visit.
+
+**Updates to earlier text** (the earlier lines stay as written).
+- The room-temperature package table: `srauh3` is "built", and it is now also
+  marked failed at 0 GPa (see above). `kinh3` stays "built".
+- "Reordered by the electron-phonon network", item 3: SrAuH3 is not run second.
+  It is off the queue under the rule of 2026-11-16, and KInH3 is the first
+  room-temperature candidate.
+- "Hazel run readiness", gap 2: single-point pre-checks now exist for `kinh3`
+  and `srauh3`. `mg2rhh6` and `srb3c3` are still running.
+
+## Privacy rule widened to every machine, owner decision, 2026-12-04 14:51 UTC
+
+The owner answered the two open items in "Owner decisions, 2026-12-04".
+Nothing here has run on Hazel.
+
+1. **Line 450 counts under the privacy rule**, like line 421. It gives a
+   smoke-run λ for CsIr2P2. Both lines stay in this file, because `AGENTS.md`
+   forbids deleting content under `docs/` and the owner did not waive that.
+   Both are already public: the commit that holds them, `cbb1892`, is on
+   `origin/main`, so the ORC review should list them with the rest. Lines 535
+   and 1018 concern Zr6Ga2Ni, which is exempt.
+   - **Open, not ruled on:** the same commit, and earlier ones, also hold
+     smoke-run phonon frequencies for NaMgPb2, SbTe2, CsIr2P2 and LiMgPb2 in
+     the translation tables and bullets at about lines 411 to 414, 446 to 448
+     and 466 to 467 (a review of 2026-12-04 found them). They are results of
+     the same kind as the two λ lines, from smoke runs on this machine, and the
+     owner has named only the λ lines. The privacy check does not flag them.
+     They stay in the file for the same reason. The owner decides whether the
+     ORC list should include them.
+   - **Open, not ruled on, found by a second review:** more smoke-run text of
+     the same kind, which the owner has not ruled on, at lines 213 to 215
+     (Re3Ir frequencies and a smoke λ,
+     the same kind as lines 421 and 450),
+     669 (LiGaIr), and 1701 to 1702 (Re3Ir). The file
+     `tests/fixtures/phonon/ligair-smoke-coarse.a2Fsave` is a LiGaIr smoke
+     electron-phonon output. It was added in `5e52e70` (2026-11-29), is on the
+     pushed branch but not on `origin/main`, and the path rule skips
+     `tests/fixtures/`. Pre-check frequencies also appear in prose outside
+     `precheck.csv`, at about lines 384, 603, 1821 to 1848, 1936 to 1956 and
+     2192 to 2225. Re3Ir and LiGaIr have packages under
+     `data/benchmarks/candidates/`, but the 2026-11-19 decision named only
+     NaMgPb2, CsIr2P2, SbTe2 and LiMgPb2, so whether they count is also the
+     owner's call. None of this is deleted.
+2. **The rule is widened from "Hazel results" to results for candidate
+   compounds from any machine**, smoke or full: this container, a laptop, a
+   cluster. The wording is in `AGENTS.md`.
+   - **Kept private:** reports, `lambda` files, phonon files, and Tc, λ or ω_log
+     values, or text quoting them, until the owner says the ORC has reviewed
+     them. Hazel results go under `data/raw/hazel/`; results from any other
+     machine go under `data/raw/local/`. Both are ignored by git.
+   - **Still exempt:** the Zr6Ga2Ni benchmark and values calculated or
+     published by others. What was already public stays as it is; the decision
+     of 2026-11-19 says so of the single-point pre-checks in `precheck.csv`.
+     An earlier draft of this section and of `AGENTS.md` called all pre-check
+     frequencies "public by the 2026-11-19 decision". That overstated it, and a
+     review of 2026-12-04 caught it: the decision covers what was public on
+     that date, not rows added later (see "Pre-check rows, held" below).
+   - **Changed in the repository:** `AGENTS.md` (the privacy bullet and one
+     line of the tiers, plus a definition of "candidate compounds" and a note
+     that the network's predicted Tc values are not ruled on),
+     `results/README.md`, a comment in `.gitignore`, and the wording of
+     `scripts/check_hazel_privacy.py`, `.githooks/pre-commit` and
+     `tests/test_privacy_rules.py`. No check changed what it blocks: the path
+     rule and the line rule never asked which machine produced a result.
+   - **Not changed:** `.claude/agents/reviewer.md` still says "the Hazel
+     privacy rule" and lists "Tc values" but not λ or ω_log. It is the
+     reviewer's own instruction file, so the owner decides whether to widen it.
+
+**What protects it, and what does not.**
+
+| Layer | Stops | Misses |
+| --- | --- | --- |
+| `.gitignore` (`data/raw/`, `results/*`) | Files in those places | A file put anywhere else |
+| Path rule (hook, pytest, CI) | Output files by name or location | A result in a file with an ordinary name |
+| Line rule (hook only) | A line that names a candidate and gives a Tc, λ or ω_log number | A value on another line, or under a heading that names the candidate |
+| `AGENTS.md` and review | What the others miss, if the session follows it | A session that does not read it |
+
+- **Measured 2026-12-04:** a block-level version of the line rule flags 10
+  existing blocks in the tracked text files, and still misses line 450,
+  because CsIr2P2 is named in the heading above the paragraph. It was not
+  adopted. The hook, `--no-verify` and a commit through the GitHub API can all
+  be bypassed, and CI runs only the path rule.
+- **Not ruled on:** the electron-phonon network's predicted Tc values for the
+  candidates (section "Reordered by the electron-phonon network" and
+  `docs/eph-surrogate.md`). They are already in the public history. They are
+  predictions, not results of a calculation on the compound, but the words
+  "Tc values" in `AGENTS.md` can be read to cover them, so `AGENTS.md` now
+  says "ask the owner before adding new ones".
+- **Pre-check rows, held:** the 2026-11-19 decision keeps what was already
+  public as it is, the pre-checks included. Rows were added after it, in six
+  commits (`git log --follow` shows them; plain `git log` stops at the file's
+  rename in `cbb1892`): tetragonal NaMgPb2 (`e99b72f` of 2026-11-19 23:44 UTC,
+  `ae12206` of 2026-11-20, `79cccb5` of 2026-11-21, all on `origin/main`),
+  LiRuN (`045d179` of 2026-12-02 and `2bf7386` of 2026-12-03) and KInH3 and
+  SrAuH3 (`8b358fa` of 2026-12-04). So the practice of adding public
+  pre-check rows continued for weeks after the decision, which is real
+  precedent. The repository does not show an owner statement that settles it.
+  Line 2158 of this file says "by precedent" in the section that records the
+  owner's decisions of 2026-12-04, but the owner's own words recorded there
+  concern the λ line, so it is unclear whether the owner ruled on pre-checks.
+  This section treats it as not ruled on. Rows for Mg2RhH6, SrB3C3 and the
+  further KInH3 points are therefore not added to `precheck.csv` until the
+  owner says whether the pre-check frequencies stay public for results
+  computed after 2026-11-19. The runs continue; their output stays outside
+  the repository. The cost of holding is small and the cost of an
+  unwanted disclosure is not; the owner can lift the hold with one sentence.
+
+## First Hazel day: environment, launcher, tools check, benchmark submitted, 2026-12-09 22:38 UTC
+
+**Main result:** Quantum ESPRESSO runs on Hazel from the conda environment in
+research storage when started with `mpirun`. Under plain `srun` it starts
+separate one-process copies; `srun --mpi=pmix` was not tried. With `LAUNCHER="mpirun -np 16"`, the cubic
+NaMgPb2 smoke chain completed all six steps. The Zr6Ga2Ni benchmark's full run
+was then submitted. The owner typed every command on the login node; the
+assistant ran nothing on Hazel.
+
+**What was checked, in order [Certain].**
+
+| Check | Outcome |
+| --- | --- |
+| `sa`, `sqos` | Account `libstudents_cpu`, default QOS `normal`. On `compute`, `normal` allows 4 days, 256 CPUs and 8 nodes per job, and 1024 CPUs per user; `long` allows 10 days, 128 CPUs and 4 nodes per job, and 256 per user. `short` (2 hours) is on `compute_partners`. `xfer` allows 2 days and 4 CPUs. |
+| `scripts/hpc/setup_qe_env.sh <research_storage>` | Installed conda-forge `qe` 7.6 (the `mpi_openmpi` build, with Open MPI 5.0.11) in research storage. All seven programs and numpy report `ok`. After each login, put the environment's `bin` first on `PATH` (the script prints the line). |
+| Can compute nodes see research storage? | Yes. `scripts/hpc/check_qe_mpi.sbatch` (job 2521195) found the four programs it looks for (`pw.x`, `ph.x`, `epw.x`, `wannier90.x`) under the research-storage path on a compute node. |
+| Launcher | Plain `srun -n 2` gave `2 x Number of MPI processes: 1` (two separate copies). `mpirun -np 2` gave `1 x ... 2`. So every chain on Hazel needs `LAUNCHER="mpirun -np <n>"`, where `<n>` is the chain's task count. The script does not check that the two match. |
+| Default memory | 2 GB per core when `MEM` is unset: `sacct` shows `ReqMem` 32G at 16 tasks and 2G at 1. |
+| Tools check: cubic NaMgPb2 smoke chain (jobs 2521308 to 2521313) | All six jobs `COMPLETED`. `scf.out` shows 16 MPI processes and 1 thread per process. The report step completed, and its check that the coupling came from the fit mesh passed. |
+
+**Timings of the tools check [Certain].** Hazel on 16 cores, against the
+rehearsal on 4 cores in "Rehearsal of the new packages on this machine".
+
+| Step | Hazel, 16 cores | Rehearsal, 4 cores |
+| --- | --- | --- |
+| Dense ground state | 20 s | 52 s |
+| Ground state | 8 s | 12 s |
+| Phonons with electron-phonon coupling | 9 min 40 s | 22 min |
+| Force constants, a2F and λ, report | 11 s, 22 s, 8 s | 2 s, 10 s, 2 s |
+
+- The largest `MaxRSS` was about 3.1 GiB (3231948K), in the phonon step.
+- The first test job waited 23 s in the queue.
+- The phonon step took 2.3 times less wall time on Hazel. That does not
+  measure how the job scales with cores, because the two runs also differ in
+  machine and inputs:
+  - The rehearsal's `scf.in` still set `la2F` (removed in `a45627d`), so its
+    phonon step took the coupling from the coarse mesh, while Hazel's took it
+    from the fit mesh.
+  - The rehearsal predates the chain's `OMP_NUM_THREADS=1` (`7103fbb`).
+
+**The benchmark's full run, as submitted (jobs 2524441 to 2524446).**
+
+```bash
+CHAIN_MODE=full PH_TIME=96:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni <work>/rtsc/zr6ga2ni-full compute normal 16
+```
+
+- **Two changes from step 6 of "Running it on Hazel".**
+  - The launcher, for the reason above.
+  - The phonon job's limit is raised from the package's 24 hours to 96 hours,
+    the `normal` maximum. `sbatch --test-only` accepted it.
+- **Why the longer limit.** The "5 to 20 hours" above was scaled from a
+  2-core rehearsal, before the smoke rehearsal of 2026-11-18. That smoke
+  run's phonon step alone took about 9.2 hours on 4 cores, which that section
+  says overstates the computing needed. The full run's k-point grids hold 3.4
+  times as many points in both ground-state runs, and its q-mesh is 2×2×4
+  against the smoke run's 1×1×2.
+- **No forecast is made.** No point of this job has been timed on Hazel
+  (F25, F26 in `AGENTS.md`).
+- Before submitting, the dry run's copy was checked to read `mode=full` and
+  the `12 12 24` fit mesh.
+- For memory, `pw.x` estimated the fit run at 4.83 GB in total and 309 MB per
+  process, against the 32 GB default. Its estimate is a lower bound.
+
+**Housekeeping.**
+- `scripts/hpc/stage_inputs.sh` put `-maxdepth` after `-name` in the `find`
+  that lists pseudopotentials, so GNU find on Hazel printed a warning at every
+  submission. It warns only when its input is a terminal, which is why runs
+  here never showed it. Both versions list the same files, as was checked
+  here side by side. The options are now in order.
+  `tests/test_stage_inputs.py` runs the script with a pseudo-terminal as its
+  input and checks the listing and that no warning is printed; it fails on the
+  old line. It also checks the order in the source.
+- The NaMgPb2 smoke run was copied to research storage, without its `tmp/`.
+
+**Next.**
+- When the phonon job's first q-point is done, its time per irreducible
+  representation gives the first estimate of the whole run that is based on
+  Hazel.
+- `decider` advised on this plan on 2026-12-03 at 23:49 UTC. Its reply is in
+  that day's session, not in this repository. Its advice, in order:
+  - the setup checks, then the NaMgPb2 tools check;
+  - the benchmark's full run on `normal`;
+  - beside the full run, a copy with `NK=4 PH_TIME=01:00:00`, to compare the
+    seconds per `ph.x` iteration with and without pools.
+- Step 3 of "Proposed order" in "Hazel run readiness" above (`954fd40`) holds
+  that copy, without naming `decider` and changed in three ways:
+  - it is marked optional;
+  - it runs on `compute_partners` with QOS `short`;
+  - it comes before the full run, not beside it.
+- Today's runs skipped that step. The copy has not been submitted yet. It
+  decides the pool setting for LiRuN's long phonon job.
+- If the benchmark passes rule 1, `decider` reviews the changed plan before
+  any candidate's full run.
+
+## Pool test and two benchmark runs, 2026-12-10
+
+`$WORK` in this section is the owner's shell shortcut, set at each login with
+`export WORK=/share/$GROUP/$USER`; nothing in the repository sets it.
+
+**Pool test.** This is the copy `decider` advised on 2026-12-03 (see "Next"
+above). The command given to the owner was
+
+```bash
+CHAIN_MODE=full NK=4 PH_TIME=01:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-nk4 compute normal 16
+```
+
+on `compute`/`normal`, 16 ranks, one thread each, as jobs 2526205–2526210,
+with `q2r`, `matdyn` and `report` (2526208–2526210) cancelled at once. Its
+`pw.x` output reports `npool = 4`. Its `CHAIN_MODE.txt` reads `mode=full`
+[Certain], so it ran the package unchanged, like the run it is compared with. It ran beside the full run on `normal`, as
+`decider` advised, not as step 3 of "Proposed order" had it.
+
+`sinfo` lists c020n04, c022n03 and c025n01 each with 32 CPUs, 188000 MB and
+the features `intel,cascadelake,gold6226`. c021n04, where the pooled full run
+started (below), was not checked.
+
+| Step | No pools (2524441–2524443) | `NK=4` (2526205–2526207) |
+| --- | --- | --- |
+| `scf-fit`, wall time (`sacct`) | 13 min 46 s, c022n03 | 10 min 09 s, c025n01 |
+| `scf-fit`, MaxRSS of the batch step | 7.56 GiB | 8.12 GiB |
+| `scf`, wall time | 2 min 52 s, c022n03 | 2 min 12 s, c022n03 |
+| `ph`, iteration 1 (`total cpu time`) | 45.2 s, c020n04 | 30.7 s, c022n03 |
+| `ph`, mean gap over iterations 2–8 of the first representation at Γ | 51.7 s | 35.7 s |
+| `ph`, MaxRSS of the batch step | not available while it runs | 4.29 GiB |
+
+- Ratios: `ph` 1.45 on the mean gap (1.47 at iteration 1), `scf-fit` 1.36,
+  `scf` 1.30. `av.it.` agrees to within
+  0.4 at each of the eight iterations, so the work per iteration looks the
+  same.
+- Limits: one pair of runs on shared nodes; the `ph` figures come from
+  `ph.x`'s `total cpu time` column, which in local outputs of the same
+  conda-forge build tracks elapsed time since `ph.x` started (it carries
+  over after a `recover` restart); that neither job here had restarted is
+  [Likely], because `sacct` gives job 2524443 its first start time and job
+  2526207 one run to its limit; they cover
+  one representation at one q-point, and whether the ratio holds elsewhere is
+  not known.
+- Differences between the runs: `NK`, `PH_TIME`, the nodes and the time of
+  day. Both used the same package and were submitted from the same Hazel
+  clone; no update of the clone between them was recorded.
+- The copy's `ph` stopped at its 1-hour limit (`TIMEOUT`), as planned.
+
+**The benchmark's first q-point, without pools.** The 2×2×4 grid has 6
+irreducible q-points. Γ has 18 irreducible representations. 17 had converged
+at a `total cpu time` of 14460.5 s, about 851 s each, and the 18th was under
+way at 14693.8 s. After the last representation `ph.x` also computes the
+electron-phonon matrix elements at that q-point, so Γ takes longer than the
+representations alone. Job 2524443 started on 2026-12-09 at 17:53:35, Hazel
+time.
+
+**Decision.**
+- `decider` was asked on 2026-12-10 whether to restart the benchmark with
+  pools. Its reply is in that day's session; in summary:
+  - it advised, with probability 0.7, an option the brief had left out: run a
+    full pooled chain beside the running one, have the owner name the run of
+    record before either finishes, and compare the two runs' Γ dynamical
+    matrices once both have finished Γ, then cancel the slower or keep both;
+  - if only one run could go on, a restart rather than keeping the old one
+    (0.6), after checking how far Γ had got;
+  - its biggest risk was an hour budget for the account. `sacctmgr show
+    assoc` shows no `GrpTRESMins`, `GrpTRESRunMins` or `MaxTRESMins` for
+    `libstudents_cpu`; hour (TRES-minute) limits at the QOS level were not
+    checked. A second run
+    lowers the shared account's fair-share priority for a while [Likely].
+- The owner's decision of 2026-12-10, in their words: "yes run both, pooled
+  one is official I think". Read here as: the pooled run is the run of record.
+  The owner was asked to say before either run reaches a result if that
+  changes.
+- The pooled full chain, submitted the same day as jobs 2537613–2537618, with
+  `scf-fit` started on c021n04:
+
+  ```bash
+  CHAIN_MODE=full NK=4 PH_TIME=96:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-full-nk4 compute normal 16
+  ```
+
+  Its dry run showed `-nk 4` on `pw.x` and `ph.x`, `--time=96:00:00` on `ph`,
+  and `compute`/`normal` on every job. It also printed `find`'s warning about
+  `-maxdepth`, which `4e1e17e` removed. The Hazel clone is at `582a491`
+  (`git log -1` on Hazel, after both full runs were submitted), an ancestor of
+  `4e1e17e`. From `582a491` to this commit, `scripts/hpc/` and
+  `data/benchmarks/candidates/zr6ga2ni/` differ only in that `find` line
+  (`git diff --stat`), and both versions list the same files, as checked here
+  for `4e1e17e` [Certain for the diff; the listing was checked in this
+  container, not on Hazel].
+- The run without pools (2524441–2524446) goes on as the cross-check. The
+  two runs' Γ dynamical matrices should agree to numerical noise [Likely; not
+  yet checked].
+
+**Next.**
+- A Hazel-based estimate of the whole run once a q-point other than Γ has
+  been timed.
+- The pool result favours `NK=4` for LiRuN's long phonon job [Likely]. That
+  goes to the `decider` review of the changed plan that comes before any
+  candidate's full run, if the benchmark passes rule 1.
+
+## Mixing test on the stalled benchmark piece, 2026-12-10
+
+**Question.** Both benchmark runs (jobs 2524443 and 2537615) stopped with "No
+convergence has been achieved" after iteration 150 of the first piece of
+q-point 2 (the readings are in `docs/hazel-runbook.md`, "Live progress page").
+Does a different mixing setting, or a looser threshold, get past that piece?
+
+**What ran.** Two 3-hour copies of the `ph` step, resumed at q-point 2 only,
+one node each, submitted together on 2026-12-10 (`$WORK` is defined in "Pool
+test and two benchmark runs, 2026-12-10", above). Each used its own run
+directory, `zr6ga2ni-q2-a` and `zr6ga2ni-q2-b` under `$WORK/rtsc/`, made by
+hand from the stopped benchmark run, with `ph.in` edited by hand with `sed`
+(the commands are in that day's session). The queue then showed only the two
+`ph` jobs; the steps after them were not in the queue:
+
+```bash
+CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=03:00:00 LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q2-a compute normal 16
+```
+
+(and the same with `-q2-b`). `CHAIN_MODE.txt` reads `mode=full` in both
+[Certain, read on Hazel]. The settings below were read from each run's
+`ph.in` on Hazel with `grep`, not from what the commands were meant to set:
+
+| `ph.in` line | A (job 2589414) | B (job 2589418) |
+| --- | --- | --- |
+| `tr2_ph` | `1.0d-14` | `1.0d-12` |
+| `recover` | `.false.` | `.false.` |
+| `start_q`, `last_q` | 2, 2 | 2, 2 |
+| `alpha_mix(1)` | `0.3` | not set (ph.x's default) |
+| `nmix_ph` | `8` | not set (ph.x's default) |
+
+The two runs differ in more than one setting, and in the node they ran on
+(A on c205n14, B on c201n12; whether the two nodes have the same processor
+type was not checked). Both also differ from the earlier benchmark runs in
+`start_q`, `last_q` and `recover`, so they start at q-point 2 with no restart
+data.
+
+**Result [Certain].** Read with `scripts/hpc/progress_page.py`, and the counts
+checked against the raw `ph.out` with `grep -c`. The times are `ph.x`'s "total
+cpu time" column, which runs with elapsed time since `ph.x` started.
+
+| | A | B |
+| --- | --- | --- |
+| How it ended | `TIMEOUT` at 03:00:01 | cancelled by the owner at 02:07:28 (`sacct` gave the user number, which matched `id -u`; the reason was not recorded) |
+| Pieces converged, of 18 | 5 | 1 |
+| Pieces that ended "No convergence" | 0 | 0 |
+| First iteration at | 470.5 s | 475.0 s |
+| Pieces done at | 2506.5, 4387.0, 6394.9, 8573.5, 10675.7 s | 3979.0 s |
+| Time per piece (from the first iteration, then differences) | 2036.0, 1880.5, 2007.9, 2178.6, 2102.2 s (mean 2041 s) | 3504.0 s |
+| At the end | piece 6, iteration 1 | piece 2, iteration 27, 1.7e-12 against a target of 1e-12 |
+
+B's first piece took 1.72 times as long as A's first piece (3504.0 against
+2036.0 s), with a threshold 100 times looser. That is one piece, on another
+node.
+
+**Reading.**
+- [Certain] With A's settings, the piece that stopped both earlier runs
+  converged, and so did the four after it.
+- [Likely] B's first piece converged because its threshold is looser, not
+  because the climb is gone: in job 2524443's readings the error was already
+  below 1e-12 by iteration 31, before it climbed. B is not shown to be a fix.
+- [Likely] If the other 13 pieces take as long as these five, the rest of
+  q-point 2 under A needs about 7.4 hours if it resumes from A's saved state
+  (13 pieces of 2041 s), and all of it about 10.3 hours if it starts again
+  (470.5 s plus 18 pieces of 2041 s). The five pieces ranged from 1880 to
+  2179 s. Pieces with more modes may take longer; that was not checked.
+- [Speculative] About a 65% chance that all 18 pieces of q-point 2 converge
+  under A. It is a judgement with no calculation behind it: five pieces of
+  five converged, against a stall in the first piece of the earlier runs. It
+  is lower for q-points 3 to 6, which no test has touched. A piece whose error
+  climbs back up would lower it.
+- Not shown: pieces 6 to 18, and q-points 3 to 6. Which of A's two changes
+  matters is not known, since B changed a different setting.
+
+**Open question for the pull request:** does a full rerun converge with
+test A's mixing settings? The next step, pieces 6 to 18 of q-point 2 under A
+(about 7.4 hours if resumed [Likely]), answers it for q-point 2 only. Nothing
+is timed beyond q-point 2. If q-points 3 to 6 take anything like q-point 2,
+a rerun of q-points 2 to 6 is over a day, so `decider` is to see it before any
+such run (AGENTS.md: a compute campaign of more than a day).
+
+**Found when the progress script first read real Hazel output.** Its counts
+matched the raw files, and it raised no warning that was not true. Two things
+in it are wrong and not yet fixed: for a run that has stopped, its "time left"
+adds the time since the last write to the piece in progress, so once hours have
+passed that piece counts as finished and the figure is one piece short (12 pieces
+at the page's median of 2102 s, 7.0 hours, where 13 are left), and it is shown
+for a run that is not running; and a q-point's first piece includes the time up
+to the end of its first iteration (470 s here, of the first 2506 s), so a
+median taken over very few pieces runs a little high.
+
+## Plan to run q-points 3 to 6 side by side, 2026-12-11 (written before any of those runs)
+
+**Question.** The benchmark's phonon step has six q-points. Γ is done, and q-point 2 is being finished
+under test A's settings (section above). Can q-points 3 to 6 run as separate jobs at the same time and be
+joined into one answer, instead of one after another in one job?
+
+**Not decided.** This section records a plan, the evidence for its bookkeeping, and `decider`'s advice. The
+owner has not yet said whether to run it. No benchmark λ had been computed or read when it was written.
+
+### The folder recipe
+
+One folder per q-point, made from the stopped pooled run `$WORK/rtsc/zr6ga2ni-full-nk4` (`$WORK` is defined
+in "Pool test and two benchmark runs, 2026-12-10"). It copies the ground state and leaves out the phonon
+scratch (`tmp/_ph0`), then edits `ph.in`. This is the recipe test A used for q-point 2; the section above
+left its commands out. For q-point `n`, with `n` set first (for example `n=3`):
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; d=$WORK/rtsc/zr6ga2ni-q$n-a; mkdir -p $d/run/tmp $d/logs && cp -r $s/pp $d/ && cp $s/package.json $s/CHAIN_MODE.txt $d/ && cp $s/run/*.in $d/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $d/run/tmp/ || echo "COPY FAILED for $n"
+```
+
+```bash
+sed -i "s/recover  = .true./recover  = .false.\n    start_q  = $n\n    last_q   = $n\n    alpha_mix(1) = 0.3\n    nmix_ph  = 8/" $WORK/rtsc/zr6ga2ni-q$n-a/run/ph.in
+```
+
+A `sed` that matches nothing changes nothing and says nothing, so the edit is checked:
+
+```bash
+grep -n -E 'recover|start_q|last_q|alpha_mix|nmix_ph' $WORK/rtsc/zr6ga2ni-q$n-a/run/ph.in
+```
+
+It must print five lines: `recover  = .false.`, `start_q` and `last_q` both equal to `n`,
+`alpha_mix(1) = 0.3` and `nmix_ph  = 8`.
+
+- **The job** is the chain's `ph` step alone. It is submitted with `START_AT=ph`, and the q2r, matdyn and
+  report jobs that the chain queues behind it are then cancelled, because they would act on one q-point.
+  (Of test A, the section above records only that those steps were not in the queue.)
+- **A resume.** A job stopped by its time limit is resumed by copying `run/ph.out` aside first (the chain's
+  `ph` step writes `> ph.out`, which would overwrite the record of the pieces already done), then setting
+  `recover = .true.` in that folder's `ph.in`, then submitting again.
+- **The join.** It has a folder of its own, `zr6ga2ni-joined`, made by the command below and not by the one
+  above, which would write into a q-point's folder:
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; j=$WORK/rtsc/zr6ga2ni-joined; mkdir -p $j/run/tmp $j/run/elph_dir $j/logs && cp -r $s/pp $j/ && cp $s/package.json $s/CHAIN_MODE.txt $j/ && cp $s/run/*.in $s/run/scf.out $s/run/scf_fit.out $j/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $j/run/tmp/ || echo "COPY FAILED for the join"
+```
+
+Into its `run/` goes `zr6ga2ni.dyn0` from `zr6ga2ni-full-nk4`, and for each q-point `N` from 1 to 6 its
+`zr6ga2ni.dynN`; into its `run/elph_dir/` that q-point's eleven files whose names end in `.N`
+(`a2Fq2r.51.N` to `a2Fq2r.60.N`, and `elph.inp_lambda.N`). Each is taken from the folder that ran that
+q-point, and that folder's `ph.out` is kept as `ph.qN.out`. After a resume that file holds the last run
+only, so the copies set aside before each resume (for q-point 2, `ph.out.test-a-3h`) go into the join too,
+under names that begin `ph.qN.`. Then the chain with `START_AT=q2r`. The
+commands for these copies are not written yet; the aluminium test's are in its driver, which is not in
+the repository.
+
+### Test of the recipe on aluminium (cloud container, 2026-12-11)
+
+**What ran.** Aluminium, one atom, the repository's `Al_ONCV_PBE_sr.upf`, 20 Ry, coarse k mesh 16×16×16,
+fit mesh 32×32×32, q grid 4×4×4 (8 q-points). `ph.in` was the benchmark's with the names and the q grid
+changed. QE 7.6 (the container's conda-forge build), 4 MPI ranks, `-nk 4`, one thread per rank, the chain
+script with `LOCAL=1`. Aluminium was chosen because it runs in seconds; it tests the bookkeeping only.
+
+- **Reference:** the whole chain in one folder.
+- **Base:** the same chain, killed with SIGKILL while inside q-point 2, as the stopped benchmark run is.
+  q-point 1 was taken from it.
+- **Split:** folders for q-points 2 to 8 by the recipe above. The test's driver started each `ph.x` itself
+  (the same launcher, then `ph.x -nk 4 -in ph.in > ph.out`) and not through the chain, which under `LOCAL=1`
+  goes on to the later steps.
+- **Kills.** Three split runs were killed with SIGKILL and resumed with `recover = .true.`: q-point 2 inside
+  its second piece; q-point 5 inside its second piece and, after the resume, again inside its third;
+  q-point 6 inside its first piece, once three iterations had been printed. The final run of each listed the
+  pieces finished before as "Done" (one for q-point 2, two for q-point 5, none for q-point 6, which had
+  finished none), ended with JOB DONE, and printed no "No convergence". So did the four runs that were not
+  killed (q-points 3, 4, 7 and 8).
+- **Tolerances, fixed before the joined result was read:** λ and ωlog within 0.5% at each of the ten
+  broadenings, frequencies within 0.1 cm⁻¹.
+
+| Comparison with the reference | λ, worst | ωlog, worst | Frequencies, worst | Verdict |
+| --- | --- | --- | --- | --- |
+| Joined run (Γ from the base) | 0.054% | 0.013% | 0.0075 cm⁻¹ | inside |
+| Joined run with Γ also from a split folder under A's mixing | 0.054% | 0.018% | 0.0075 cm⁻¹ | inside |
+| Control: the first joined run with q-point 5's ten `a2Fq2r` files multiplied by 1.5 | 19% | 1.9% | 0.0075 cm⁻¹ | outside, as it should be |
+
+- Headline λ at 0.020 Ry: 0.3812 in the reference, 0.3813 in both joined runs.
+- **Second control:** with q-point 4's coupling files replaced by q-point 3's, `q2r.x` stops with "nc already
+  filled: wrong q grid or wrong nr". A file from the wrong q-point cannot be joined unnoticed.
+- **Changed after a result, and why.** The comparison at first counted every mode, and the second row then
+  failed on 2.24 cm⁻¹. That difference is in aluminium's three zone-centre translations, which should be zero:
+  +1.75 cm⁻¹ with the default mixing, −0.50 cm⁻¹ with A's. A split folder with the default mixing gives
+  +1.748443, the reference's own value, so the split does not cause it; the mixing settings do. The comparison
+  now leaves the zone-centre translations out and prints them. The chain's report does that for a cell of two
+  or more atoms. For aluminium's one atom it does not (the joined run's report lists no translations and gives
+  +1.748443 as the lowest frequency; see "Found, not fixed" below), so the comparison script has a rule of its
+  own for that case: at Γ of a one-atom cell, all three modes are translations. The first version of the
+  script and its failing output were not kept; the comparison files in the test folder are from the changed
+  one.
+- The fit mesh's `al.a2Fsave` has one SHA-256 in all fifteen folders of the test (the reference, the base,
+  every q-point folder, both joined runs and both controls), and the joined run's report finds the coupling
+  on the fit mesh (32×32×32 in both places it reads).
+- The joined run's report shows `ph.out` as not present, because the phonon output is in one file per
+  q-point (copied in as `ph.qN.out`).
+
+**Limits.**
+- [Certain] For aluminium the joined answer agrees with the unsplit one within the tolerances fixed
+  beforehand (worst difference 0.054%), including after hard kills at the three moments tried. The table's
+  second row is inside them only under the measure as changed above. Not tried: a kill during the coupling
+  step at the end of a q-point, or during a file write.
+- [Likely] The same holds for the benchmark, since the programs, the chain and the file layout are the same.
+  Aluminium has one atom, and its pieces took 0.3 to 3.3 seconds in the reference run, after 12 to 17 seconds
+  between one q-point's last iteration and the next one's first. The benchmark has nine atoms and pieces of
+  about half an hour.
+- This says nothing on whether q-points 3 to 6 converge.
+- The test's scripts are in the container's scratch folder and are not in the repository.
+- **Found, not fixed:** `is_translation` in `scripts/phonon_chain_report.py` returns false for a cell of one
+  atom, so the report would count aluminium's three zone-centre modes as real modes. None of the fifteen
+  `scf.in` files under `data/benchmarks/candidates/*/run/` has one atom (searched for `nat = 1`).
+
+### Size of each q-point, read before submitting
+
+`ph.x` writes one `patterns.N.xml` per q-point when it starts, with the number of pieces
+(`NUMBER_IRR_REP`) and the number of symmetry operations that q-point keeps (`QPOINT_GROUP_RANK`). A folder
+run for one q-point holds these files for every q-point. In the aluminium reference run, the number of
+k-points of a q-point times its rank was between 8,704 and 11,168 for q-points 2 to 8 (within 14% of their
+mean), so fewer symmetries meant more k-points, roughly in proportion. Γ, with all 48 operations, gave 6,960.
+
+```bash
+for f in $WORK/rtsc/zr6ga2ni-q2-a/run/tmp/_ph0/zr6ga2ni.phsave/patterns.*.xml; do echo "$(basename $f): $(grep -o -E '<(QPOINT_GROUP_RANK|NUMBER_IRR_REP)>[0-9]+' $f | tr '\n' ' ')"; done
+```
+
+A scaled estimate for q-point `n`, to be replaced by its own first converged piece: pieces × 34 minutes ×
+(rank of q-point 2 ÷ rank of q-point `n`) [Speculative; 34 minutes is test A's mean over five pieces of
+q-point 2 (2041 s, section above), and time per piece is assumed to follow the number of k-points and to
+need as many iterations as those five did; nothing has timed a piece of q-points 3 to 6].
+
+### `decider`'s advice (2026-12-11), and what was changed in it
+
+**The options put to it.** A: wait until q-point 2 finishes, then decide. B: q-points 3 to 6 now, as four
+jobs under A's settings, each with a 24-hour limit and resumed on time-out. C: read the sizes, submit one
+q-point as a probe, and the rest once it has converged a few pieces. D: as B, once all 18 pieces of q-point 2
+have converged. The brief said the main session would read the sizes and then take B, or C if a q-point looked
+more than about three times the size of q-point 2. The brief held the aluminium figures of the first row of
+the table above and both controls; the second row was run afterwards, on its advice.
+
+**Its advice, at a stated confidence of 0.65.** Every point of its reply is here, reworded and reordered,
+each with the label it gave. Notes in brackets that begin "Main session" are not its words.
+
+1. **B, after the piece-count read, with two changes** (points 2 and 3). It named a hidden assumption in the
+   brief: that q-point 2 predicts q-points 3 to 6, and that a wrong setting wastes "most of" the compute.
+   Neither holds, it said:
+   - Γ converged under the defaults and q-point 2 did not, so waiting for q-point 2 (A or D) says little
+     about q-points 3 to 6 [Likely].
+   - `ph.x` keeps each converged piece (its basis: the brief's kill-and-resume runs), so a stall costs one
+     piece [Likely].
+   - In the benchmark's space group, P-62m, the q-points at (½,0,z) keep 2 to 4 of 12 symmetries, against 6 at
+     q-point 2
+     [Likely], so one may be three times its size [Speculative].
+2. **Set each job's time limit from its q-point's size**, up to the 96 hours of `normal` (which allows 1024
+   CPUs per user [Certain]), so that no job depends on a resume that Hazel has not yet shown.
+3. **Add a fifth job: Γ again, in a split folder under A's settings** (3 to 8 hours [Speculative]).
+   - The aluminium test alone is not enough for rule 1. It shows the mechanics [Likely; `decider` could not
+     check it, as the test is not in the repository].
+   - Its bad-join control needed a reference, the benchmark has none, and that control's 19% shift is as
+     wide as rule 1's band.
+   - The fifth job gives a reference: its Γ files against the unsplit Γ, under the tolerances already fixed.
+4. **Also for rule 1:**
+   - one SHA-256 for `tmp/zr6ga2ni.a2Fsave` across all folders, and a copy of that file in the joined one,
+     without which the report's verdict is "coupling unverified" and λ does not count for rule 1 [Certain]
+     (`coupling_fit_mesh`, in "Reading `report.json`" above);
+   - a six-row table of the q-point runs in place of the report's `ph.out` field;
+   - the deviation below recorded before any λ is read;
+   - the owner to be asked whether the joined run is the run of record. The pool section names the pooled
+     chain, in the owner's words "pooled one is official I think". [Main session: the owner was asked in
+     chat on 2026-12-11 and had not answered when this was written.]
+5. **A pass is not weakened** if `tr2_ph` is the same in all six [Likely]: the mixing changes the route and
+   not the answer, and was changed for convergence alone. Loosening `tr2_ph` would weaken it.
+6. **Its strongest argument against:** A's settings rest on five pieces of one q-point (the section above
+   gives q-point 2 about 65%, and less beyond), and five hand-made folders invite slips (it cited F24, F28 and F32). **For:** a stall is
+   cheap, no hour limit was found on the association, and waiting buys little.
+7. **Risks.** Biggest [Likely]: a joined λ that looks plausible and is wrong. Most likely failure
+   [Speculative]: a stall at a low-symmetry q-point, noticed hours late. Opportunity cost: the owner's typing
+   and watching, and fair-share priority [Speculative]. It noted that the brief did not say what a day's
+   delay costs, with access running to 2027-05-07.
+8. **What would change it:** q-point 2's resume not recognising pieces 1 to 5; a q-point estimated beyond 96
+   hours; an hour limit at the QOS level; an error figure that dips and then climbs under A.
+9. **Cheapest step first:** the piece-count read, with its search pattern checked on a local file first;
+   and q-point 2's `ph.out` copied aside before its resume starts, because the chain's `ph` step writes
+   `> ph.out` and overwrites the record of pieces 1 to 5 [Certain, if submitted through that script].
+   [Main session: the pattern was checked on the aluminium files. The owner's `ls -l` on Hazel showed the
+   copy, `ph.out.test-a-3h`, while the resume job was still waiting in the queue.]
+
+**Changed here, by the main session:** the measure for point 3 is fixed now and leaves out the three
+zone-centre translations, after the aluminium result above. The benchmark is joined twice, once with Γ from
+`zr6ga2ni-full-nk4` (in `zr6ga2ni-joined`) and once with Γ from the split folder (in `zr6ga2ni-joined-g`,
+made by the join's command with `j=$WORK/rtsc/zr6ga2ni-joined-g` in place of its `j=`, so that neither join
+writes into the other). The join passes if λ and ωlog of the two agree
+within 0.5% at every broadening and Γ's other 24 frequencies agree within 0.1 cm⁻¹. The three translations
+are printed and no limit is set on them: they show how nearly the sum rule is met under each mixing, not
+whether the join is right. Nothing else in the advice was changed.
+
+**What stands behind that measure, and what does not.**
+- No test stands behind the 0.1 cm⁻¹ at Γ: aluminium has no modes there but the three translations. The
+  nearest evidence is that aluminium's modes at q-points 2 to 8 agreed within 0.0075 cm⁻¹ between the
+  default mixing (unsplit) and A's (split).
+- Whether the benchmark's 24 other modes at Γ move by more than 0.1 cm⁻¹ between the two mixings is not
+  known [Speculative that they do not].
+- **If the check fails,** it has failed as written. The limits are not changed after the result. The
+  differences are reported, and no joined λ is compared with rule 1 until the owner has decided what follows.
+
+### Deviation from the plan rule 1 was written for (recorded before any λ)
+
+- The six q-points will not come from one `ph.x` job. Γ ran under the default mixing in
+  `zr6ga2ni-full-nk4`; q-points 2 to 6 run in separate folders with `alpha_mix(1) = 0.3` and `nmix_ph = 8`.
+- `tr2_ph = 1.0d-14`, the meshes, the pseudopotentials and the ground state are the same in all six.
+- The dynamical matrices and coupling files are joined by copying, as tested above.
+- Rule 1 itself is unchanged.
+
+**Open, for the owner** (both put to the owner in chat on 2026-12-11, neither answered when this was
+written): whether to run this; and, if so, whether the joined run is the benchmark's run of record.
+
+## q-point 2 finished; q-points 1, 3, 4, 5 and 6 submitted side by side, 2026-12-12
+
+**What happened.** q-point 2's resume under test A's settings (job 2636458) ended `COMPLETED` after
+09:42:09 of wall time, at 2026-12-11T11:50:50 by Hazel's clock (`sacct`). After the checks below, the owner
+submitted the plan of the section above on 2026-12-12 (in chat: "submitted, here's the squeue output"),
+read here as the owner's answer to the first of its two open questions, whether to run it; the owner gave no
+other answer to it. `$WORK` is defined in "Pool test and two benchmark runs,
+2026-12-10". No benchmark λ has been computed or read.
+
+### q-point 2: the check, and what it showed
+
+Run on Hazel. Its patterns were first checked on a local `ph.x` 7.6 run of aluminium that was killed and
+resumed: in a resumed run, each piece kept from before is listed as `Done`, and only the pieces computed in
+that run print "Convergence has been achieved".
+
+```bash
+q=$WORK/rtsc/zr6ga2ni-q2-a; awk '/Representation +[0-9]+ +[0-9]+ modes? +- +(Done|To be done)/{print} /iter #/{it=$3; t=$(NF-3)} /ddv_scf/{d=$NF; if(m==""||d+0<m+0)m=d} /Convergence has been achieved/{p++; printf "piece %d: %d iterations, done at %s s, lowest error %s, last %s\n", p, it, t, m, d; m=""} /No convergence/{print "NO CONVERGENCE"} /JOB DONE/{print}' $q/run/ph.out; ls -l $q/run/zr6ga2ni.dyn2; ls $q/run/elph_dir | grep -c '\.2$'; tail -n 5 $q/logs/*ph.2636458.err
+```
+
+**Result [Certain, read from its output].**
+- Representations 1 to 5, one mode each, are listed as `Done`, and 6 to 18 as `To be done`. The resume
+  kept test A's five pieces.
+- Representations 6 to 9 hold one mode each and 10 to 18 two modes each.
+- All 13 pieces computed in the resume converged, in 9 to 15 iterations each, and in each the last error
+  was its lowest. No "No convergence". The output ends `JOB DONE.`
+- `zr6ga2ni.dyn2` (60,960 bytes) and 11 files ending in `.2` in `elph_dir`.
+- The last five lines of the job's `.err` are each the Fortran runtime's note "The following
+  floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL" [Likely harmless: the
+  runtime prints it at exit when those flags are set].
+
+**Times** (`ph.x`'s "total cpu time" column, which runs with elapsed time since `ph.x` started):
+
+| Pieces | Modes each | Time per piece |
+| --- | --- | --- |
+| 1 to 5, test A (job 2589414, node c205n14) | 1 | 1880 to 2179 s, mean 2041 s ("Mixing test" above) |
+| 6, the resume's first | 1 | 1770.7 s from the resume's start, start-up included |
+| 7 to 9 | 1 | 1203.0, 1179.9, 1207.3 s (mean 1196.7 s) |
+| 10 to 18 | 2 | 3099.2 to 3678.8 s (mean 3259.0 s) |
+
+q-point 2 in all: 10675.7 s (test A, to the end of its fifth piece) plus 34691.8 s (the resume, to the last
+iteration of its last piece), 45367.5 s or 12.6 hours, two start-ups included. The resume's wall time was
+09:42:09 (34,929 s), so all that followed that iteration, the electron-phonon step at q-point 2 included,
+took about 237 s at most (`sacct` gives whole seconds).
+
+**Reading.**
+- [Certain] Under test A's settings all 18 pieces of q-point 2 converged. This answers the open question of
+  the mixing test for q-point 2 only.
+- The mixing test's estimate of about 7.4 hours for the resume [Likely] assumed that each piece takes as long
+  as test A's five, which held one mode each. The resume took 9.6 hours of `ph.x` time; its two-mode pieces
+  took 2.7 times as long as its one-mode pieces.
+- One-mode pieces took 1.7 times as long in test A as in the resume (2041 against 1196.7 s). The resume's
+  node was not read; a difference in processors is a guess [Speculative].
+
+### `decider`'s four conditions (point 8 of its advice), each read before submitting
+
+1. **q-point 2's resume not recognising pieces 1 to 5:** it recognised them (above).
+2. **A q-point estimated beyond 96 hours:** none; the highest estimate below is 45.9 hours.
+3. **An hour limit at the QOS level:** none found. `sacctmgr show qos -P`, filtered to its header and the
+   `normal` row, printed `GrpTRESMins`, `GrpTRESRunMins`, `MaxTRESMins`, `MaxTRESRunMinsPA` and
+   `MaxTRESRunMinsPU` empty, `MaxWall` 4-00:00:00, `MaxTRES` cpu=256,node=8, `MaxTRESPerNode`
+   mem=188000M, `MaxTRESPU` cpu=1024, `MaxJobsPU` empty, `MaxSubmitPU` 1000, `GrpTRES`
+   gres/cpu:sapphirerapids=0, and `Flags` DenyOnLimit,OverPartQOS. F33 had recorded the hour limits at the
+   QOS level as unchecked. The association's limits were read on 2026-12-10, also empty; the partition's own
+   limits were not read, but `sbatch --test-only` accepted 96 hours on `compute` on 2026-12-09 ("First Hazel
+   day").
+4. **An error figure that dips and then climbs under A:** no piece of the resume ended on a climb: in each
+   of the 13 the last error was its lowest. The command above prints only each piece's lowest and last
+   error, so a dip and a climb partway through a piece would not show in it. Test A's five pieces were not
+   read this way.
+
+### Sizes, estimates and time limits
+
+Read on Hazel with the command in "Size of each q-point, read before submitting" [Certain]. Every q-point has
+27 modes (nine atoms).
+
+| q-point | Symmetries kept (`QPOINT_GROUP_RANK`) | Pieces (`NUMBER_IRR_REP`) | Estimate [Speculative] | Time limit |
+| --- | --- | --- | --- | --- |
+| 1 (Γ, split folder) | 12 | 18 | 4.5 to 7.7 h | 16 h |
+| 2 | 6 | 18 | done, 12.6 h | |
+| 3 | 12 | 18 | 4.5 to 7.7 h | 16 h |
+| 4 | 4 | 27 | 13.5 to 23.0 h | 48 h |
+| 5 | 2 | 27 | 26.9 to 45.9 h | 96 h |
+| 6 | 4 | 27 | 13.5 to 23.0 h | 48 h |
+
+- **The estimate replaces the rule of pieces × 34 minutes** in "Size of each q-point", because q-points 4 to
+  6 have one mode per piece and q-point 2 had 1.5 on average. It is 27 modes × 1196.7 to 2041 s per mode
+  (one-mode pieces of the resume and of test A; the two-mode pieces, at 1629.5 s per mode, lie between) ×
+  (6 ÷ the q-point's rank). It counts the pieces only: start-up (470.5 s to the first iteration in test A)
+  and what follows the last piece (about 237 s at most at q-point 2, above) are not included.
+- It assumes that the time per mode goes as 1 ÷ the q-point's rank, and that pieces need as many iterations
+  as at q-point 2. Neither has been tested on q-points 1 and 3 to 6. The first has two parts:
+  - that the number of k-points goes as 1 ÷ rank. This is a count and not a timing: in the aluminium
+    reference run, k-points × rank lay within 14% of its mean for q-points 2 to 8 ("Size of each q-point").
+    Γ lay outside that band (6,960 against 8,704 to 11,168), so the count does not cover q-point 1;
+  - that time goes as the number of k-points, which nothing has timed.
+- For Γ there is one measured point, and it is a lower bound: under the default mixing and without pools,
+  the last iteration of job 2524443 before it began q-point 2 was at 15057.6 s (4.2 hours). The
+  electron-phonon step that `ph.x` runs at Γ after that iteration ("Pool test and two benchmark runs") is
+  not in it. Read on Hazel on 2026-12-10 with the command below, which printed `starts at 15057.6 s:` before
+  the second "Calculation of q" line:
+
+  ```bash
+  awk '/q-points\):/{print} /iter #/{t=$(NF-3)} /Calculation of q/{print "starts at", t, "s:", $0}' $WORK/rtsc/zr6ga2ni-full/run/ph.out
+  ```
+
+  A lower bound cannot show that the range is high. A figure that step does not touch can: in the same
+  run 17 of Γ's 18 pieces had converged by 14460.5 s, about 851 s each ("Pool test and two benchmark
+  runs"), which makes about 4.3 hours for 18 pieces without pools, and pools made `ph` iterations about 1.45
+  times faster in the pool test. The estimate counts pieces only as well, so its range may be high for
+  q-point 1 [Speculative: Γ ran under the default mixing there and runs under A's in the split folder].
+  Nothing carries this over to q-point 3.
+- Each limit is about twice the top of its range, a factor the main session chose, and within the 96 hours
+  of `normal`. `decider`'s point 2 asked that each limit be set from its q-point's size, up to those 96
+  hours.
+
+### The commands as run
+
+On the Hazel login node, from `$WORK/RT-SuperConductor`, on 2026-12-12. Each was first run in the cloud
+container on a copy of the aluminium test laid out as on Hazel (`al` in place of `zr6ga2ni`), including a
+folder that already existed, which step 2 left alone. The first draft of the dry-run filter in step 4 matched
+`error`, which every `sbatch` line holds in `--error=`; that local run showed it, and the word was dropped
+before the command was given.
+
+**1. Limits:** `sacctmgr show qos -P | grep -E '^(Name|normal)\|'` (result under condition 3 above).
+
+**2. The five folders,** made by the recipe of the section above, in one loop that leaves an existing folder
+alone:
+
+```bash
+s=$WORK/rtsc/zr6ga2ni-full-nk4; for n in 1 3 4 5 6; do d=$WORK/rtsc/zr6ga2ni-q$n-a; if [ -e $d ]; then echo "q$n: $d already exists, left alone"; continue; fi; mkdir -p $d/run/tmp $d/logs && cp -r $s/pp $d/ && cp $s/package.json $s/CHAIN_MODE.txt $d/ && cp $s/run/*.in $d/run/ && cp -r $(ls -d $s/run/tmp/* | grep -v '/_ph0$') $d/run/tmp/ && sed -i "s/recover  = .true./recover  = .false.\n    start_q  = $n\n    last_q   = $n\n    alpha_mix(1) = 0.3\n    nmix_ph  = 8/" $d/run/ph.in && echo "q$n: made" || echo "q$n: FAILED"; done
+```
+
+It printed `q1: made`, `q3: made`, `q4: made`, `q5: made` and `q6: made`.
+
+**3. The edits and the coupling file:**
+
+```bash
+for n in 1 3 4 5 6; do d=$WORK/rtsc/zr6ga2ni-q$n-a; echo "== q$n: $(grep -c -E "^ +(recover  = \.false\.|start_q  = $n|last_q   = $n|alpha_mix\(1\) = 0\.3|nmix_ph  = 8)\$" $d/run/ph.in) of 5"; diff $WORK/rtsc/zr6ga2ni-q2-a/run/ph.in $d/run/ph.in; done; sha256sum $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp/zr6ga2ni.a2Fsave $WORK/rtsc/zr6ga2ni-q?-a/run/tmp/zr6ga2ni.a2Fsave
+```
+
+It printed `5 of 5` for each folder; each `diff` against q-point 2's `ph.in` showed only lines 16 to 18
+(`recover`, `start_q`, `last_q`); and all seven files (`zr6ga2ni-full-nk4` and `zr6ga2ni-q1-a` to
+`zr6ga2ni-q6-a`) had the SHA-256
+`43854bfed6aeadc4a94a44019b12f9d13d7e77ca96d2287a8256a027cc07489e`, the single hash `decider`'s point 4 asked
+for.
+
+**4. Dry run:**
+
+```bash
+cd $WORK/RT-SuperConductor && for nt in 1=16:00:00 3=16:00:00 4=48:00:00 5=96:00:00 6=48:00:00; do n=${nt%%=*}; t=${nt#*=}; echo "== q$n, limit $t"; CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=$t LAUNCHER="mpirun -np 16" DRY_RUN=1 scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q$n-a compute normal 16 2>&1 | grep -E -i 'resuming|refus|fail|missing|incomplete|traceback|job-name=rtsc-zr6ga2ni-ph '; echo "rc=${PIPESTATUS[0]}"; done
+```
+
+For each folder it printed "resuming at ph; inputs in … are left as they are", one `sbatch` line for `ph`
+with that folder's `--time` and `--chdir` and `--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"`, and
+`rc=0`.
+
+**5. Submit, then cancel the jobs queued behind each `ph`:**
+
+```bash
+cd $WORK/RT-SuperConductor && for nt in 1=16:00:00 3=16:00:00 4=48:00:00 5=96:00:00 6=48:00:00; do n=${nt%%=*}; t=${nt#*=}; CHAIN_MODE=full START_AT=ph NK=4 PH_TIME=$t LAUNCHER="mpirun -np 16" scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/zr6ga2ni-q$n-a compute normal 16 > $WORK/rtsc/zr6ga2ni-q$n-a.ids; echo "q$n rc=$?"; done
+```
+
+```bash
+for n in 1 3 4 5 6; do f=$WORK/rtsc/zr6ga2ni-q$n-a.ids; echo "== q$n"; cat $f; scancel $(awk '$1=="q2r"||$1=="matdyn"||$1=="report"{print $2}' $f); done; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"
+```
+
+It printed `q1 rc=0` to `q6 rc=0`, and these job numbers:
+
+| q-point | Folder under `$WORK/rtsc/` | `ph` job | Limit | `q2r`, `matdyn`, `report` (given to `scancel`) |
+| --- | --- | --- | --- | --- |
+| 1 | `zr6ga2ni-q1-a` | 2702043 | 16:00:00 | 2702044 to 2702046 |
+| 3 | `zr6ga2ni-q3-a` | 2702047 | 16:00:00 | 2702048 to 2702050 |
+| 4 | `zr6ga2ni-q4-a` | 2702051 | 2-00:00:00 | 2702052 to 2702054 |
+| 5 | `zr6ga2ni-q5-a` | 2702055 | 4-00:00:00 | 2702056 to 2702058 |
+| 6 | `zr6ga2ni-q6-a` | 2702059 | 2-00:00:00 | 2702060 to 2702062 |
+
+`squeue` then listed only the five `ph` jobs, all `PENDING` (reason `None` or `Priority`), with the limits
+above.
+
+### Found, not fixed
+
+At `START_AT=ph` the chain refuses `tmp/<prefix>.a2Fsave` only when it can read the file's mesh and that
+mesh differs from `scf_fit.in`'s. In the aluminium copy, an `a2Fsave` replaced by a file holding the word
+"garbage" passed the dry run with `rc=0`. Here the seven identical hashes of step 3 are the check. Not fixed,
+and no test.
+
+### Next, and still open
+
+- When each job ends: the check of q-point 2 above, with that folder and job number, and for q-point 1 the
+  comparison with Γ from `zr6ga2ni-full-nk4` under the tolerances of "Changed here, by the main session".
+  A job stopped at its limit is resumed as the recipe says, after copying its `ph.out` aside.
+- The commands that copy each q-point's files into the two join folders are not written yet.
+- **Open, for the owner:** whether the joined run is the benchmark's run of record (asked in chat on
+  2026-12-11 and 2026-12-12; point 4 of `decider`'s advice above quotes the owner's words "pooled one is
+  official I think").
+
+## Join and comparison tools; the chain refuses an unreadable coupling file, 2026-12-12
+
+**What this is.** The section above left the join's copy commands unwritten and a gap in the chain unfixed.
+On 2026-12-12 the owner chose, from four options the main session put to them, "Join commands + guard
+(Recommended)". The option read: "Write and test, on aluminium, the commands that join the six q-points into
+one result when the Hazel jobs finish in about 2 days (the next step on the benchmark's path, still
+unwritten). Also make the chain refuse an unreadable coupling file, which I found today, with a test."
+Everything here ran in the cloud container. Nothing ran on Hazel, no output of the five jobs had been seen,
+and no benchmark λ has been computed or read. `$WORK` is defined in "Pool test and two benchmark runs,
+2026-12-10".
+
+### What was added
+
+| File | What it does |
+| --- | --- |
+| `scripts/join_phonon_q_points.py` | Checks the folders of a split run and, if every check passes, makes the joined folder. It stands in for the hand-typed join command of "The folder recipe". |
+| `scripts/compare_phonon_runs.py` | Compares two runs under the limits fixed in "Changed here, by the main session". It prints differences only. |
+| `scripts/hpc/submit_phonon_chain.sh` | Refuses a resume whose `a2Fsave` or fit mesh it cannot read, and refuses `pw.x` or `ph.x` in a joined folder. |
+| `scripts/phonon_chain_report.py` | `is_translation` now treats the three zone-centre modes of a one-atom cell as translations. |
+
+**The join tool** takes the join folder, the base folder and one folder per q-point, in the order of
+`<prefix>.dyn0`. It refuses, and creates nothing, unless:
+
+- every folder has the base's `scf.in`, `scf_fit.in`, `q2r.in`, `matdyn.in`, `<prefix>.dyn0`,
+  pseudopotentials, `tmp/<prefix>.a2Fsave` and `tmp/<prefix>.save/data-file-schema.xml`, by SHA-256;
+- every `ph.in` equals the base's except in `recover`, `start_q`, `last_q`, `alpha_mix(1)` and `nmix_ph`,
+  so `tr2_ph` is the same in all (point 5 of `decider`'s advice);
+- one version of `ph.x` wrote every `ph.out`;
+- each q-point's folder holds that q-point's `.dyn` file and coupling files, each naming the q-vector that
+  `<prefix>.dyn0` lists for it, and a `ph.out` in which the pieces kept from an earlier run ("Done") and those
+  that converged in this one add up to all of its pieces, with no "No convergence", followed by the next
+  q-point or by JOB DONE;
+- the join folder does not exist yet, does not lie inside the base's or a q-point's folder, and is not under
+  `$HOME` (links are followed in each).
+
+With `--check` it stops there. Without it, it copies into a folder with a temporary name and compares each
+copy with its source by SHA-256, except the files of `tmp/`. Those it compares by size, which catches a copy
+cut short and not one changed in place; of them, `<prefix>.a2Fsave` and `data-file-schema.xml` are compared by
+SHA-256 as well. On aluminium, `q2r`, `matdyn` and `report` gave the same `lambda` and `report.json` from a
+join whose `tmp/` held the `a2Fsave` alone [Certain], so there their results do not depend on the other files
+of `tmp/`. Whether a step opens one of those files was not looked at.
+It then writes `JOIN.json` (which folder each q-point came from, and the SHA-256 of each file) and renames the
+folder at the end. It prints one row per q-point and the SHA-256 of the `a2Fsave`: the six-row table and the
+single hash of point 4 of `decider`'s advice. It prints no frequency and no λ.
+
+In that table, a count of MPI processes or of pools that `ph.out` does not state is shown as "not stated",
+never as 1. `ph.x` prints the pool line only above one pool, and the line "Number of MPI processes" only in
+a build with OpenMP (`Modules/environment.f90` at tag `qe-7.6`, read on gitlab.com on 2026-12-12; the same
+at `qe-7.5` and `qe-7.4.1`).
+
+**The comparison tool** exits 0 inside the limits, 1 outside them, and 2 when the two runs cannot be put side
+by side (a file missing or unreadable, a run folder without exactly one `<prefix>.dyn0`, other q-points or
+broadenings, another number of q-points or of modes, the same folder or file twice, or a zone-centre file in
+which it does not find exactly three translations), or when its command line cannot be read. A fault of the
+tool itself that it can catch ends with 3. A verdict is the last line, which begins `RESULT:`, together with
+the status. A run that prints no such line gives no verdict, whatever its status; that was seen with the
+output closed, with a closed pipe and with `--help`. It prints the zone-centre translations and no
+other frequency, and no λ or ωlog, so a join can be judged before anyone has read its λ. The limits are
+constants in the script and it has no option that changes them.
+
+**The chain.** "Found, not fixed" in the section above is fixed: a resume at `scf`, `ph`, `q2r`, `matdyn` or
+`report` is refused (exit 7) when `tmp/<prefix>.a2Fsave` is missing or its mesh cannot be read, or when the
+mesh in `scf_fit.in` cannot be read. `ALLOW_UNVERIFIED=1` lets `q2r`, `matdyn` and `report` run all the same,
+and the report then says "coupling unverified". It has no effect at `scf` or `ph`, and it never excuses a mesh
+that was read and is wrong. In a folder that holds `JOIN.json`, `START_AT=scf` or `ph` is refused (exit 9):
+`pw.x` or `ph.x` there would write over the joined files [Likely that `ph.x`, finding no scratch of its own,
+would begin every q-point again; not tried]. `q2r`, `matdyn` and `report` run there. A fresh start into it is
+refused as into any folder that holds a run (exit 8). This widens the rule recorded in "The `la2F` fix:
+independent review and hardening, 2026-11-29", which read "On a resume at `ph` or later".
+
+### Where this goes beyond what the owner chose, or reads the plan in one way
+
+Each of these is the main session's choice. The owner has not been asked about any of them.
+
+- **The one-atom fix** closes the fault recorded under "Test of the recipe on aluminium". It was an item of
+  another option, "Backlog fixes", which the owner did not choose. It is here because the comparison tool
+  takes its translations from the report's reader, and the aluminium check of the tool needs them at Γ. None
+  of the fifteen packages has one atom (same search as in that section), so no report of a package changes.
+- **The chain's check now also runs at `START_AT=scf`.** Before, it ran from `ph` on, and a mesh that was read
+  and wrong passed at `scf`. `ALLOW_UNVERIFIED` and the `JOIN.json` rule are new switches that nobody asked
+  for.
+- **The join compares `data-file-schema.xml`,** which `decider` did not ask for. On aluminium, two separate
+  ground-state runs gave the same `a2Fsave` hash and different `data-file-schema.xml` files, so the hash of
+  the `a2Fsave` alone does not show that two folders hold one ground state. If a Hazel folder fails this
+  check, the tool has refused as written, and what follows is the owner's to decide.
+- **"Within 0.5%" is read as:** the difference divided by the smaller of the two values, at most 0.005. A
+  difference equal to a limit counts as within it (the script allows one part in 10⁹ for rounding in the
+  arithmetic).
+- **The 0.1 cm⁻¹ is applied at every q-point,** where the measure names Γ. In the two joins of the benchmark,
+  q-points 2 to 6 come from the same files, so this adds nothing there; the output says so for each ("the two
+  files are identical").
+- **No verdict without three translations.** When the comparison does not find exactly three translations in
+  a zone-centre file, it stops with exit 2 and judges nothing. The measure does not say what to do in that
+  case.
+- **Where the join folder may be.** The tool refuses one inside a folder it joins from (see "Found by review"
+  below) and one under `$HOME`, as the chain refuses a run directory there.
+
+### The evidence, on aluminium
+
+The folders are those of "Test of the recipe on aluminium", and a copy of them laid out as on Hazel
+(`al-full-nk4`, `al-q1-a` to `al-q8-a`).
+
+| Check | Result |
+| --- | --- |
+| Comparison tool, reference against the first joined run | λ 0.054%, ωlog 0.013%, frequencies 0.0075 cm⁻¹; exit 0. The first row of that section's table. |
+| Reference against the second joined run | λ 0.054%, ωlog 0.018%; exit 0. Its second row. |
+| Reference against the control with `a2Fq2r` files times 1.5 | λ 19%, ωlog 1.9%; exit 1. Its third row. |
+| Join tool, both joins, then the chain with `LOCAL=1 START_AT=q2r` | Both made. Each `lambda` file is byte-for-byte the one of the hand-made join of 2026-12-11. |
+| The two tool-made joins against each other | λ 0.027%, ωlog 0.0058%; q-points 2 to 8 named as identical files; exit 0. |
+| `--dyn` on the two Γ files | "no modes besides the three translations"; translations +1.7484 and −0.4960 cm⁻¹, which that section gives as +1.75 and −0.50. |
+| Join tool on eight wrong inputs | Refused each, and created nothing: folders in the wrong order; the base given for the q-point it was killed in; too few folders; a killed run's output as `ph.out`; a base against another run's ground state; a join folder that exists; q-point 4's coupling files replaced by q-point 3's; one `a2Fq2r` file from another q-point. |
+| Both tools under Python 3.8.20 | Same results. The join made there has the same files as the one made under 3.13. |
+| A join folder inside the base, inside the base's `tmp/`, and inside q-point 3's folder | Each refused, with and without `--check`, and nothing created. Before the fix of "Found by review" below, the first was made and the second copied itself into itself. |
+| `q2r`, `matdyn` and `report` on a join whose `tmp/` holds only the `a2Fsave` | `lambda` and `report.json` are byte-for-byte those of the whole join. |
+
+The seventh wrong input is the second control of that section. There only `q2r.x` caught it; the join tool
+now refuses it before anything is copied. The Python 3.8 row was run again after the fixes of "Found by
+review" below, with the same result.
+
+**Tests.** `tests/test_join_phonon_q_points.py` (117 tests) and `tests/test_compare_phonon_runs.py` (46) use
+small made-up folders. Two real `ph.x` 7.6 outputs of the aluminium test are fixtures
+(`tests/fixtures/phonon/al.split-q5.ph.out` and `al.base-killed-in-q2.ph.out`): the join tool's reader is
+tested on both, and one test checks the made-up `ph.out` lines against the first. One test takes the
+benchmark's own inputs through a chain dry run, the recipe, the join and a chain dry run at `q2r`, with
+made-up `ph.x` results. `tests/test_phonon_candidate.py` has the chain's new cases and three for the one-atom
+cell.
+
+- On the chain script as it was, 51 of the 78 selected chain tests fail (every unreadable-file case, and a
+  wrong mesh at `scf`); the other 27 are controls that pass on both. The selection is
+  `python -m pytest tests/test_phonon_candidate.py -k "resume or allow_unverified or fresh_start or fit_mesh_of_every"`,
+  run on a copy of the tree with the chain script of `db04984`; all 78 pass on the new script. One of the
+  three one-atom tests fails on the old `is_translation`; the other two are controls. With the `JOIN.json`
+  rule switched off, its test fails.
+- Of the 117 join tests, 14 were written after the reviews below. Thirteen fail on the tool as it was before
+  the fix they test; the other one is a control (a join folder beside the source folders, with a name that
+  begins like one of theirs). One earlier test, which had asserted the 1 that "Found by review" describes,
+  was replaced.
+- **Mutation check.** 77 one-line changes were made to the two tools, one at a time, on a copy of the tree.
+  73 made a test fail. Of the other four:
+  - two showed a missing test (two `There are N irreducible representations` lines in one q-point; a `$HOME`
+    whose path is only the first letters of the join's), and both tests were added;
+  - one was not applied, because the text it was to replace was not in the script as the check had it;
+  - one broke the tool, so that pytest stopped with an error before any test ran, which shows nothing about
+    the tests. Another change in the same function (the reader of `ph.in`) took its place.
+
+  After that, each of the four made a test fail. The 73 were not run again after those additions. Seven more
+  changes, to the checks added after the first review below, each made a test fail, and so did three to the
+  "not stated" change made after the second, and three to the comparison tool's handling of a fault, added
+  after the fourth. Four of the 77 no longer apply (counted from the list against
+  the tools as pushed): two because the first fix rewrote their lines, and two because the "not stated"
+  change did. A first run of the whole check was thrown away: Python had reused a compiled file, so one
+  change was reported as caught by a test that cannot see it.
+
+### Found by review, before anything was pushed
+
+`reviewer` passes ran before the push on the tools, on this section, and then on each round of fixes. Every
+finding of the first nine passes is below, with what was done about it. The main session's own tests
+and its 77 changes had found none of the first four items.
+
+- **A join folder inside a folder it joins from.** The tool made one inside the base's folder (exit 0). One
+  inside the base's `tmp/` was copied into itself until the path was too long (exit 3; about 3 GB in the
+  reviewer's own copy, which it deleted). `--check` had said "ready" to both. Both are now refused, and tests
+  cover seven such paths.
+- **The tool's own description,** and this section after it, said that every copy is compared with its
+  source. The files of `tmp/` are compared by size, as above, and both now say so.
+- **The message after a failed copy** named a partial folder that need not exist. It now says "nothing was
+  copied" in that case.
+- **A count the output did not state** was shown as 1 in the table. It is now "not stated".
+- **This section** said that `--check` refuses on any line it does not find, which is not so for those two
+  counts, and that each line the tool reads had been matched on Hazel, which is not so for the required
+  `Program PHONON` line; gave `df` for the room left, which need not show the project's allowance (F18);
+  left the check of each job out of "Next"; gave the four leftovers of the mutation check wrongly; gave "51
+  of the 78" without its selection; still said 104 join tests and did not name the new refusal, after the
+  tool had moved on; and did not list, among its readings of the plan, that the comparison gives no verdict
+  without three translations.
+- **The third pass,** on the fixes: this section said that two of the 77 changes no longer apply, where it is
+  four; this list said "each finding" and lacked two of the second pass's; the comparison tool's own
+  description lacked the case of the three translations, which its code has; this section and the join
+  tool's description said that the later steps read nothing else in `tmp/`, of a run that shows only that
+  their results are the same without it; and F37's guard line counted the control among the tests seen to
+  fail.
+- **The fourth pass,** on those fixes: the comparison tool's description, and this section's list after it,
+  still lacked one of the cases in which the tool gives no verdict, a run folder that does not hold exactly
+  one `<prefix>.dyn0`. Both lists were then checked against all thirteen such cases in the code.
+- **Found by the main session in that check:** a file that is there and cannot be opened ended the
+  comparison tool with a Python traceback and exit status 1, the status of "outside the limits", where its
+  description said 2. It now ends with 2, and any other fault that the tool can catch with 3. The read error
+  in its test is made up, because the tests may run as a user who can open every file.
+- **The fifth pass,** on that change: the words written with it, that a status of 1 always means outside the
+  limits, were not true. With its output pipe closed, or with a report module that cannot be imported, the
+  tool still ended with 1 and no `RESULT:` line. The text now ties a verdict to that line together with the
+  status, and the tool was left as it was. The join tool still ends with a traceback and status 1 on a file
+  that its checks read and cannot open; that is now under "Limits". The draft commit message still said two
+  passes. Two smaller points were left as they are. A write error on output written before the `RESULT:`
+  line is caught by the same handler as the read errors (read in the code, and tried in the ninth pass,
+  below); a run that prints no `RESULT:` line is no verdict, by the rule above. And the two new tests fail
+  on the tool as it was only because it had no `run`; that each sees its own fix is shown by the mutation
+  check (changes 88 and 89 of its list).
+- **The sixth pass,** on that rewording: the new limit on the join tool said that it reads every file before
+  it makes anything, which holds only for the files its checks read; "the status can be 1 with no such line"
+  left out that it can be 0, with the output closed; the join tool's description still said that the message
+  after a failed copy names the partial folder; and this list lacked the fifth pass's two smaller points.
+  All four are corrected above. It also asked which attribution line the commit should end with; that line
+  follows the session's own instruction and was left as it was.
+- **The seventh pass,** on those corrections: "0 or 1" still left statuses out, since with its output closed
+  the tool also ended with 2 and no `RESULT:` line. The text now gives the rule and no list of statuses: no
+  such line, no verdict. The fifth-pass bullet above still said that the join tool ends with status 1 on
+  any file it cannot open, and is narrowed to the files its checks read. The list of those files under
+  "Limits" lacked the base's `ph.in`. It raised the attribution line again, which was left for the same
+  reason, and it noted that a write error caught inside the tool would print "could not compare"; the
+  bullet above was then changed to say that this handler was read in the code and not tried.
+- **The eighth pass,** on those: nothing that had to be fixed before the push. One sentence of the
+  fifth-pass bullet said of every write error what the code does only for output written before the
+  `RESULT:` line, and is narrowed. It called two more points matters of taste. "Also ended with 2" in the
+  bullet above holds for the input tried there (the same file given twice); two copies of one file gave 0
+  with the output closed. The rule covers both, and the words were left as they are. And F37 named two of
+  the seventh pass's five findings without saying that it was a summary; it now says "among smaller
+  points".
+- **The ninth pass,** on those: the eighth-pass bullet lacked those two points, under a sentence that said
+  every finding (F35 again); they are added above. It also tried the write error that the fifth-pass
+  bullet had as not tried. With the output sent to `/dev/full`, a write inside the comparison raised the
+  error, the handler was reached and its own print failed, as did the one after it, and the run ended with
+  status 1 and no `RESULT:` line. The main session ran the same and saw the same.
+
+### Limits
+
+- [Certain] On aluminium the tools give the figures of the hand-made join and refuse the eight wrong inputs
+  above and the three misplaced join folders. Aluminium has one atom, pieces of one to three modes, and no
+  modes at Γ besides the translations.
+- **Not run on Hazel.** The Python there has not been read. The tools use the standard library only, and a
+  test checks their grammar against Python 3.8.
+- **The tool's patterns for `ph.out` were checked on the container's `ph.x` 7.6 outputs, not on Hazel's.**
+  Each line it reads has been matched on Hazel by a looser pattern of an earlier command: `Calculation of q`
+  ("Sizes, estimates and time limits" above), `Representation … Done` or `To be done`, `Convergence has been
+  achieved` and `JOB DONE` (the check of q-point 2 above), and `There are N irreducible` (F32). The text of
+  those lines was not recorded. If Hazel's differ in one of them, `--check` refuses and names the file and
+  what it did not find. The line `Program PHONON v.… starts` is required as well; no command recorded in this
+  document has matched it on Hazel. The lines for MPI processes and pools are not required: a count the tool
+  does not find is "not stated" in the table.
+- **Whether the comparison finds exactly three translations at Γ of the benchmark** is not known. If it does
+  not, it stops with exit 2 and gives no verdict.
+- **A file that is there and cannot be opened.** If it is one that the join tool's checks read (the four
+  inputs, `<prefix>.dyn0`, the pseudopotentials, `tmp/<prefix>.a2Fsave`, `data-file-schema.xml`, the base's
+  `ph.in`, and each q-point's `ph.in`, `ph.out`, `.dyn` file and coupling files), the tool ends with a
+  Python traceback and status 1, the status of a refusal, before anything is made [Certain for `ph.out`,
+  which `reviewer` made unreadable with a patched read; read in the code for the others]. Any other file is
+  opened only while copying: the tool then ends with status 3 and leaves the partial folder, and `--check`
+  does not see it [read in the code; the tests make a copy error up].
+- **A kept piece.** The tool reads each folder's `ph.in` as it is now. It cannot tell what settings an
+  earlier run in that folder used for a piece it lists as "Done".
+- **A smooth stop.** If `ph.x` is told to stop after a q-point's last piece and before its coupling files
+  are complete, and still prints JOB DONE, the tool would not see it. That needs `max_seconds` or a stop
+  file. The tool refuses a `ph.in` that sets `max_seconds` when the base's does not; a stop file it cannot
+  see. [Speculative that `q2r.x` would then stop on the short file; not tried.]
+- **`matdyn`'s limit** in the chain is 50 minutes, and `q2r`'s is 20. Neither step has been timed for the
+  benchmark. The cubic NaMgPb2 smoke chain's took 22 s and 11 s on Hazel ("First Hazel day").
+- **The copy.** The join copies the base's `tmp/` without `_ph0`, as the plan's command does, once for each
+  join. Its size on Hazel has not been read.
+- The tests of the chain's rules run it with `DRY_RUN=1`. They do not start Slurm or `ph.x`.
+
+### The commands for Hazel (none has been run there)
+
+For the Hazel login prompt, in `bash`, after the `PATH` line of "First Hazel day" and
+`export WORK=/share/$GROUP/$USER`. Each was run in the container on the aluminium copy, with `al` in place of
+`zr6ga2ni`, eight q-points and the aluminium package, except the update of the clone in step 1,
+`quota_display` in step 4 (a command of Hazel's own) and the submission in step 5.
+
+**1. The clone.** The record's last reading of it is `582a491` ("Pool test and two benchmark runs"). First
+read its state; this changes nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git status --short --branch | head -n 20; git log -1 --oneline; python3 --version
+```
+
+Its first line names the branch. If that is not `claude/practical-tesla-ctf6oq`, or if files under
+`scripts/` are listed as changed, stop there. Otherwise update it. This moves the clone forward or does
+nothing; the jobs that are queued or running call `ph.x` and no script of the clone (their `sbatch` lines
+are in step 4 of the section above):
+
+```bash
+cd $WORK/RT-SuperConductor && git fetch origin claude/practical-tesla-ctf6oq && git merge --ff-only FETCH_HEAD; echo "rc=$?"; git log -1 --oneline; ls scripts/join_phonon_q_points.py scripts/compare_phonon_runs.py
+```
+
+**2. When a job has ended: its own check, and for q-point 1 also Γ against Γ.** The join tool does not stand
+in for the check under "q-point 2: the check, and what it showed" above: it reads neither a job's `.err` file
+nor the error figures of a piece. So that check is run for each of the five jobs as it ends. As written it
+reads q-point 1's folder; for another job, change the 1 after `n=` to its q-point (3, 4, 5 or 6):
+
+```bash
+n=1; q=$WORK/rtsc/zr6ga2ni-q$n-a; awk '/Representation +[0-9]+ +[0-9]+ modes? +- +(Done|To be done)/{print} /iter #/{it=$3; t=$(NF-3)} /ddv_scf/{d=$NF; if(m==""||d+0<m+0)m=d} /Convergence has been achieved/{p++; printf "piece %d: %d iterations, done at %s s, lowest error %s, last %s\n", p, it, t, m, d; m=""} /No convergence/{print "NO CONVERGENCE"} /JOB DONE/{print}' $q/run/ph.out; ls -l $q/run/zr6ga2ni.dyn$n; ls $q/run/elph_dir | grep -c "\.$n\$"; tail -n 5 $q/logs/*ph.*.err
+```
+
+It should print every representation with `To be done` (none was kept from an earlier run unless the job was
+resumed), one `piece` line for each, no `NO CONVERGENCE`, `JOB DONE.`, the `.dyn` file, the count 11, and the
+last lines of the job's `.err` file. As in the check of q-point 2, it shows each piece's lowest and last
+error only, so a dip and a climb partway through a piece would not show.
+
+Then, for q-point 1 (job 2702043) only, Γ against Γ. This is the early check of the measure's frequency
+part. It prints the worst difference among the modes that are not translations, the translations of both
+files, and a verdict:
+
+```bash
+r=$WORK/rtsc; python3 $WORK/RT-SuperConductor/scripts/compare_phonon_runs.py --dyn $r/zr6ga2ni-full-nk4/run/zr6ga2ni.dyn1 $r/zr6ga2ni-q1-a/run/zr6ga2ni.dyn1; echo "rc=$?"
+```
+
+**3. When all five jobs have ended: check both joins.** These create nothing. Each should print six rows, the
+hash `43854bfe…7489e` of step 3 of the section above, a line that begins `ready:`, and `rc=0`:
+
+```bash
+r=$WORK/rtsc; cd $WORK/RT-SuperConductor && python3 scripts/join_phonon_q_points.py --check $r/zr6ga2ni-joined $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-q2-a $r/zr6ga2ni-q3-a $r/zr6ga2ni-q4-a $r/zr6ga2ni-q5-a $r/zr6ga2ni-q6-a; echo "rc=$?"
+```
+
+```bash
+r=$WORK/rtsc; cd $WORK/RT-SuperConductor && python3 scripts/join_phonon_q_points.py --check $r/zr6ga2ni-joined-g $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-q1-a $r/zr6ga2ni-q2-a $r/zr6ga2ni-q3-a $r/zr6ga2ni-q4-a $r/zr6ga2ni-q5-a $r/zr6ga2ni-q6-a; echo "rc=$?"
+```
+
+A job stopped at its limit is resumed first, as the recipe says. A refusal names the q-point and the file.
+
+**4. Make both joins.** First the size and the number of files of what each join copies, and the project's
+allowance:
+
+```bash
+du -sh --exclude=_ph0 $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp; du -s --inodes --exclude=_ph0 $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp; quota_display
+```
+
+The two joins together copy twice the first figure and twice the second. `quota_display` is the command that
+Hazel's storage page gives for the allowance of `/share/$GROUP`, in size and in number of files
+(https://hpc.ncsu.edu/Storage/Storage.php, read on 2026-12-12; it gives a project 20 TB and 1M files there,
+where `docs/hazel-runbook.md` has 10 TB from an earlier reading). The page describes it as showing quotas
+[Likely that it changes nothing]. It has not been run in this project, so the layout of what it prints is
+not known here. `df` is left out: on a shared file system it need not show the project's allowance (F18).
+If twice either figure does not fit in what `quota_display` shows as left for `/share/$GROUP`, stop there.
+
+Then the two commands of step 3 without `--check`. Each should end with a line that begins `made`.
+
+**5. The chain on both joins.** The dry run should print, for each, "resuming at q2r", three `sbatch` lines
+(`q2r`, `matdyn`, `report`) and `rc=0`:
+
+```bash
+cd $WORK/RT-SuperConductor && for j in zr6ga2ni-joined zr6ga2ni-joined-g; do echo "== $j"; CHAIN_MODE=full START_AT=q2r DRY_RUN=1 scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/$j compute normal 16 2>&1 | grep -E -i 'resuming|refus|fail|missing|incomplete|traceback|job-name=rtsc-zr6ga2ni-(q2r|matdyn|report) '; echo "rc=${PIPESTATUS[0]}"; done
+```
+
+```bash
+cd $WORK/RT-SuperConductor && for j in zr6ga2ni-joined zr6ga2ni-joined-g; do CHAIN_MODE=full START_AT=q2r scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/$j compute normal 16 > $WORK/rtsc/$j.ids; echo "$j rc=$?"; cat $WORK/rtsc/$j.ids; done; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"
+```
+
+**6. The comparison, before either `lambda` file or `report.json` is opened.** Once the six jobs of step 5
+have ended:
+
+```bash
+r=$WORK/rtsc; python3 $WORK/RT-SuperConductor/scripts/compare_phonon_runs.py $r/zr6ga2ni-joined/run $r/zr6ga2ni-joined-g/run; echo "rc=$?"
+```
+
+`rc=0` with a last line `RESULT: within the limits` is a pass of the measure, and `rc=1` with `RESULT: OUTSIDE
+the limits` a failure of it, as written. `rc=2` is neither: the two could not be compared, and the message
+says why. `rc=3`, or any status without a line that begins `RESULT:`, is neither as well: the tool itself
+failed. Only after a pass is a joined λ read and set against rule 1.
+
+### Next, and still open
+
+- The Hazel steps above, in that order, as the jobs end. Step 2's check of each job is the one that the
+  section above left under its own "Next"; a job stopped at its limit is resumed as the recipe says, after
+  copying its `ph.out` aside.
+- **Open, for the owner:** whether the joined run is the benchmark's run of record (as in the section
+  above); and whether any of the choices under "Where this goes beyond what the owner chose" should be
+  undone.

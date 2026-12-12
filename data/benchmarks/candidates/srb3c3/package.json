@@ -1,0 +1,48 @@
+{
+ "name": "srb3c3",
+ "formula": "SrB3C3",
+ "alexandria_id": "agm000999969",
+ "target_pressure_kbar": 400.0,
+ "atoms": 14,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  8,
+  8,
+  8
+ ],
+ "fit_k_mesh": [
+  16,
+  16,
+  16
+ ],
+ "q_mesh": [
+  2,
+  2,
+  2
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   4.660261857,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   4.660261857,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   4.660261857
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "B_ONCV_PBE_sr.upf": "81a927efe8734a1d427c03a7e4bff9e0814ea26d4f0023077c2cb3acf375e0b4",
+  "C_ONCV_PBE_sr.upf": "4ab09685e4bd338d8ef84a93cad9f02f5b0e948a0ce4eb8ae9abc615368ee259",
+  "Sr_ONCV_PBE_sr.upf": "531fef8e269a7d4a690478d33267bef7c1d5675a5db87814b76b98ac6babffd9"
+ },
+ "relaxed_from": "Alexandria structure, vc-relax with these pseudopotentials and cutoff"
+}
