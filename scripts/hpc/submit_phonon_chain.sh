@@ -42,10 +42,20 @@
 # mesh's <prefix>.a2Fsave, and ph.x then takes the coupling from the coarse mesh
 # without any error (docs/hazel-candidates.md, correction of 2026-11-29). So the
 # chain refuses (exit 7) inputs that get this wrong: the package's, the run
-# directory's copies after the smoke edits, and on a resume at ph or later an
-# a2Fsave that does not hold the fit mesh. A fresh start (no START_AT) into a run
-# directory that already holds an earlier run's tmp/ or elph_dir/ is refused
-# (exit 8): ph.x's recover would reuse its results.
+# directory's copies after the smoke edits, and on a resume at scf or later (the
+# fit run has then written the file) an a2Fsave that does not hold the fit mesh.
+# An a2Fsave that is missing or cannot be read, or a scf_fit.in whose mesh cannot
+# be read, is refused in the same way, because the chain then cannot tell which
+# mesh the coupling used. At scf and ph there is no way round that: ph.x reads
+# the file. At q2r, matdyn or report, ALLOW_UNVERIFIED=1 lets the steps run, and
+# the report then calls the coupling unverified. A fresh start (no START_AT) into
+# a run directory that already holds an earlier run's tmp/ or elph_dir/ is
+# refused (exit 8): ph.x's recover would reuse its results.
+#
+# A run directory made by scripts/join_phonon_q_points.py (it holds JOIN.json) has
+# its phonon results from other folders, one per q-point. Only q2r, matdyn and
+# report run in it. START_AT=scf or ph is refused there (exit 9): pw.x or ph.x
+# would write over what was joined.
 #
 # ph.in sets recover = .true., so a phonon job that hits its time limit, or is
 # preempted on partner nodes, can be resubmitted with START_AT=ph and continues
@@ -143,6 +153,14 @@ esac
 
 if [ "$start_at" != scf-fit ]; then
   [ -d "$run_dir/$RUN_DIR" ] || { echo "START_AT=$start_at needs an existing run directory: $run_dir" >&2; exit 2; }
+  if [ -e "$run_dir/JOIN.json" ]; then
+    case "$start_at" in
+      q2r|matdyn|report) ;;
+      *) echo "refusing: $run_dir was joined from other runs (JOIN.json), and START_AT=$start_at would write over them." >&2
+         echo "  Only q2r, matdyn and report run in a joined folder." >&2
+         exit 9 ;;
+    esac
+  fi
   echo "resuming at $start_at; inputs in $run_dir are left as they are" >&2
 else
   check_la2f "$package/$RUN_DIR"
@@ -182,16 +200,28 @@ fi
 # The files that will run: the copies after the smoke edits, or a resumed run's own inputs.
 check_la2f "$run_dir/$RUN_DIR"
 case "$start_at" in
-  ph|q2r|matdyn|report)  # the fit and coarse runs are done: their a2Fsave must hold the fit mesh
-    python3 - "$repo_root/scripts" "$run_dir/$RUN_DIR" "$PREFIX" <<'PY' || exit 7
+  scf|ph|q2r|matdyn|report)  # the fit run is done: its a2Fsave must be there and hold the fit mesh
+    python3 - "$repo_root/scripts" "$run_dir/$RUN_DIR" "$PREFIX" "$start_at" "${ALLOW_UNVERIFIED:-0}" <<'PY' || exit 7
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import phonon_chain_report as report
-check = report.fit_mesh_check(Path(sys.argv[2]), sys.argv[3])
+prefix, start_at, allowed = sys.argv[3], sys.argv[4], sys.argv[5] == "1"
+check = report.fit_mesh_check(Path(sys.argv[2]), prefix)
 if check["matches"] is False:
-    sys.exit(f"refusing: tmp/{sys.argv[3]}.a2Fsave holds the mesh {check['a2fsave_mesh']}, not the fit mesh "
+    sys.exit(f"refusing: tmp/{prefix}.a2Fsave holds the mesh {check['a2fsave_mesh']}, not the fit mesh "
              f"{check['scf_fit_mesh']}; start again in a new run_dir")
+if check["matches"] is None:   # one of the two could not be read, so the mesh the coupling used is not known
+    unread = [what for what, mesh in ((f"tmp/{prefix}.a2Fsave is missing or its mesh cannot be read", check["a2fsave_mesh"]),
+                                      ("the mesh in scf_fit.in cannot be read", check["scf_fit_mesh"])) if mesh is None]
+    cannot = f"cannot check that tmp/{prefix}.a2Fsave holds the fit mesh ({'; '.join(unread)})"
+    if start_at in ("scf", "ph"):
+        sys.exit(f"refusing: {cannot}, and ph.x reads the coupling's dense eigenvalues from that file; "
+                 "start again in a new run_dir")
+    if not allowed:
+        sys.exit(f"refusing: {cannot}, so the report would call the coupling unverified; put the file from this "
+                 f"run's fit step back, or set ALLOW_UNVERIFIED=1 to run {start_at} and the later steps anyway")
+    print(f"note: {cannot}; the report will call the coupling unverified (ALLOW_UNVERIFIED=1)", file=sys.stderr)
 PY
     ;;
 esac

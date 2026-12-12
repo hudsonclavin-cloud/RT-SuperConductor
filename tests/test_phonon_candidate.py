@@ -339,6 +339,32 @@ def test_translations_are_excused_only_at_the_zone_centre_with_unequal_masses():
     assert moved != text and min(R.frequencies(moved)) == -9.37198
 
 
+def test_the_modes_of_a_one_atom_cell_at_the_zone_centre_are_translations():
+    """Aluminium's zone-centre file from the split-and-join test of 2026-12-11 (docs/hazel-candidates.md). Its three
+    modes are the crystal sliding as a whole; until 2026-12-12 they were counted as ordinary modes (F35)."""
+    text = (PHONON_FIXTURES / "al.gamma.dyn").read_text(encoding="utf-8")
+    assert R.atom_masses(text) == [pytest.approx(24590.765679071552)]
+    found = R.modes(text)
+    assert [item["cm1"] for item in found] == [1.748443] * 3 and all(item["translation"] for item in found)
+    assert R.frequencies(text) == []
+    sunk = text.replace("0.052417 [THz] =       1.748443", "-0.269813 [THz] =      -9.000000")
+    assert sunk != text and R.frequencies(sunk) == []                  # below -5 cm-1, and still not a mode
+
+
+def test_a_one_atom_cell_away_from_the_zone_centre_has_three_modes_that_count():
+    text = (PHONON_FIXTURES / "al.gamma.dyn").read_text(encoding="utf-8")
+    moved = text.replace("q = (    0.000000000   0.000000000   0.000000000 )",
+                         "q = (    0.000000000   0.000000000   0.500000000 )")
+    assert moved != text and R.frequencies(moved) == [1.748443] * 3
+
+
+def test_a_single_vector_without_a_header_is_not_excused():
+    """No header means no atom count, so one vector per mode could be a file cut short."""
+    text = (PHONON_FIXTURES / "al.gamma.dyn").read_text(encoding="utf-8")
+    body = text[text.index("     Diagonalizing the dynamical matrix"):]
+    assert R.atom_masses(body) is None and R.frequencies(body) == [1.748443] * 3
+
+
 def test_the_overlap_is_one_for_a_pure_translation_and_zero_for_no_net_momentum():
     masses = [1.0, 9.0]
     assert R.translation_overlap([(0.3, 0.0, 0.0), (0.3, 0.0, 0.0)], masses) == pytest.approx(1.0)
@@ -616,6 +642,100 @@ def test_the_chain_checks_a_resumed_run_s_own_inputs_and_a2fsave(tmp_path):
     assert fit == [24, 24, 16]                                            # sbte2's full fit mesh
     (run / "tmp/sbte2.a2Fsave").write_text(_a2fsave(5, 7, fit), encoding="utf-8")
     assert _chain(tmp_path, package, START_AT="ph").returncode == 0
+
+
+BENCHMARK = ROOT / "data/benchmarks/candidates/zr6ga2ni"       # the published benchmark, not a candidate
+
+
+def _resumable(tmp_path):
+    """A full-mode run folder of the benchmark whose a2Fsave holds its fit mesh, as after a finished fit step."""
+    assert _chain(tmp_path, BENCHMARK).returncode == 0
+    run = tmp_path / "run/run"
+    (run / "tmp").mkdir()
+    good = _a2fsave(5, 7, R.input_mesh(run / "scf_fit.in"))
+    (run / "tmp/zr6ga2ni.a2Fsave").write_text(good, encoding="utf-8")
+    return run, good
+
+
+def _damage(run, good, damage):
+    saved, fit = run / "tmp/zr6ga2ni.a2Fsave", run / "scf_fit.in"
+    if damage in ("gone", "both"):
+        saved.unlink()
+    if damage == "garbage":
+        saved.write_text("garbage\n", encoding="utf-8")
+    if damage == "cut short":
+        saved.write_text(good[:len(good) // 2], encoding="utf-8")
+    if damage in ("no fit mesh", "both"):
+        text = fit.read_text(encoding="utf-8")
+        assert text.count("K_POINTS automatic") == 1
+        fit.write_text(text.replace("K_POINTS automatic", "K_POINTS crystal"), encoding="utf-8")
+
+
+UNREADABLE = ["gone", "garbage", "cut short", "no fit mesh", "both"]
+RESUME_STEPS = ["scf", "ph", "q2r", "matdyn", "report"]
+
+
+@pytest.mark.parametrize("start_at", RESUME_STEPS)
+def test_a_resume_passes_when_the_a2fsave_holds_the_fit_mesh(tmp_path, start_at):
+    _resumable(tmp_path)
+    resumed = _chain(tmp_path, BENCHMARK, START_AT=start_at)
+    assert resumed.returncode == 0 and f"rtsc-zr6ga2ni-{start_at}" in resumed.stderr
+
+
+@pytest.mark.parametrize("damage", UNREADABLE)
+@pytest.mark.parametrize("start_at", RESUME_STEPS)
+def test_a_resume_is_refused_when_the_mesh_of_the_coupling_cannot_be_checked(tmp_path, start_at, damage):
+    """Found on 2026-12-12: a resume at ph went through with an a2Fsave that held the word "garbage", because the
+    chain refused only a mesh it could read and that was wrong (docs/hazel-candidates.md, "Found, not fixed")."""
+    run, good = _resumable(tmp_path)
+    _damage(run, good, damage)
+    assert R.fit_mesh_check(run, "zr6ga2ni")["matches"] is None
+    refused = _chain(tmp_path, BENCHMARK, START_AT=start_at)
+    assert refused.returncode == 7 and "cannot check that tmp/zr6ga2ni.a2Fsave holds the fit mesh" in refused.stderr
+    assert "sbatch" not in refused.stderr                                  # nothing would have been submitted
+    named = {"gone": ["a2Fsave is missing"], "garbage": ["a2Fsave is missing"], "cut short": ["a2Fsave is missing"],
+             "no fit mesh": ["scf_fit.in cannot be read"], "both": ["a2Fsave is missing", "scf_fit.in cannot be read"]}
+    assert all(part in refused.stderr for part in named[damage])
+    if damage == "no fit mesh":
+        assert "a2Fsave is missing" not in refused.stderr                 # only what could not be read is named
+
+
+@pytest.mark.parametrize("damage", UNREADABLE)
+@pytest.mark.parametrize("start_at", RESUME_STEPS)
+def test_allow_unverified_lets_the_steps_after_ph_run_and_nothing_else(tmp_path, start_at, damage):
+    run, good = _resumable(tmp_path)
+    _damage(run, good, damage)
+    allowed = _chain(tmp_path, BENCHMARK, START_AT=start_at, ALLOW_UNVERIFIED="1")
+    if start_at in ("scf", "ph"):                                         # ph.x reads the file: no way round
+        assert allowed.returncode == 7 and "sbatch" not in allowed.stderr and "ph.x reads" in allowed.stderr
+    else:
+        assert allowed.returncode == 0 and "the report will call the coupling unverified" in allowed.stderr
+        assert f"rtsc-zr6ga2ni-{start_at}" in allowed.stderr and "rtsc-zr6ga2ni-ph" not in allowed.stderr
+    for not_one in ("0", "true", "yes", ""):                              # only ALLOW_UNVERIFIED=1 allows
+        assert _chain(tmp_path, BENCHMARK, START_AT=start_at, ALLOW_UNVERIFIED=not_one).returncode == 7
+
+
+@pytest.mark.parametrize("start_at", RESUME_STEPS)
+def test_allow_unverified_does_not_excuse_an_a2fsave_on_the_wrong_mesh(tmp_path, start_at):
+    run, _ = _resumable(tmp_path)
+    (run / "tmp/zr6ga2ni.a2Fsave").write_text(_a2fsave(5, 7, R.input_mesh(run / "scf.in")), encoding="utf-8")
+    for extra in ({}, {"ALLOW_UNVERIFIED": "1"}):
+        refused = _chain(tmp_path, BENCHMARK, START_AT=start_at, **extra)
+        assert refused.returncode == 7 and "not the fit mesh" in refused.stderr and "sbatch" not in refused.stderr
+
+
+def test_a_fresh_start_does_not_look_for_an_a2fsave(tmp_path):
+    """Nothing has run yet on a fresh start, so there is no file to check, with or without the switch."""
+    assert _chain(tmp_path / "a", BENCHMARK).returncode == 0
+    assert _chain(tmp_path / "b", BENCHMARK, ALLOW_UNVERIFIED="1").returncode == 0
+
+
+@pytest.mark.parametrize("package", PACKAGES, ids=lambda p: p.name)
+def test_the_fit_mesh_of_every_package_can_be_read_in_both_modes(tmp_path, package):
+    """Otherwise the check above would refuse every resume of that package."""
+    for mode in ("smoke", "full"):
+        assert _chain(tmp_path / mode, package, mode, ALLOW_FAILED="1").returncode == 0
+        assert R.input_mesh(tmp_path / mode / "run" / "run" / "scf_fit.in") is not None
 
 
 def test_a_fresh_start_into_a_folder_with_an_earlier_run_is_refused(tmp_path):

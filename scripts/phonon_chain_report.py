@@ -87,8 +87,11 @@ def is_translation(vectors: list[tuple[float, float, float]], masses: list[float
 
     With the atoms' masses (read from the file's header) this is the overlap test above. Without them it falls back
     to "every atom moves the same way by nearly the same amount", which is right only for atoms of similar mass.
+
+    A cell of one atom has no other kind of mode: when the header gives one mass and the mode one vector, the
+    overlap is 1. Without a header a single vector is not excused, because it could be a file cut short.
     """
-    if masses is not None and len(masses) == len(vectors) and len(vectors) >= 2:
+    if masses is not None and len(masses) == len(vectors) and len(vectors) >= 1:
         return translation_overlap(vectors, masses) >= TRANSLATION_OVERLAP
     if len(vectors) < 2:
         return False

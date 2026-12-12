@@ -3047,3 +3047,370 @@ and no test.
 - **Open, for the owner:** whether the joined run is the benchmark's run of record (asked in chat on
   2026-12-11 and 2026-12-12; point 4 of `decider`'s advice above quotes the owner's words "pooled one is
   official I think").
+
+## Join and comparison tools; the chain refuses an unreadable coupling file, 2026-12-12
+
+**What this is.** The section above left the join's copy commands unwritten and a gap in the chain unfixed.
+On 2026-12-12 the owner chose, from four options the main session put to them, "Join commands + guard
+(Recommended)". The option read: "Write and test, on aluminium, the commands that join the six q-points into
+one result when the Hazel jobs finish in about 2 days (the next step on the benchmark's path, still
+unwritten). Also make the chain refuse an unreadable coupling file, which I found today, with a test."
+Everything here ran in the cloud container. Nothing ran on Hazel, no output of the five jobs had been seen,
+and no benchmark λ has been computed or read. `$WORK` is defined in "Pool test and two benchmark runs,
+2026-12-10".
+
+### What was added
+
+| File | What it does |
+| --- | --- |
+| `scripts/join_phonon_q_points.py` | Checks the folders of a split run and, if every check passes, makes the joined folder. It stands in for the hand-typed join command of "The folder recipe". |
+| `scripts/compare_phonon_runs.py` | Compares two runs under the limits fixed in "Changed here, by the main session". It prints differences only. |
+| `scripts/hpc/submit_phonon_chain.sh` | Refuses a resume whose `a2Fsave` or fit mesh it cannot read, and refuses `pw.x` or `ph.x` in a joined folder. |
+| `scripts/phonon_chain_report.py` | `is_translation` now treats the three zone-centre modes of a one-atom cell as translations. |
+
+**The join tool** takes the join folder, the base folder and one folder per q-point, in the order of
+`<prefix>.dyn0`. It refuses, and creates nothing, unless:
+
+- every folder has the base's `scf.in`, `scf_fit.in`, `q2r.in`, `matdyn.in`, `<prefix>.dyn0`,
+  pseudopotentials, `tmp/<prefix>.a2Fsave` and `tmp/<prefix>.save/data-file-schema.xml`, by SHA-256;
+- every `ph.in` equals the base's except in `recover`, `start_q`, `last_q`, `alpha_mix(1)` and `nmix_ph`,
+  so `tr2_ph` is the same in all (point 5 of `decider`'s advice);
+- one version of `ph.x` wrote every `ph.out`;
+- each q-point's folder holds that q-point's `.dyn` file and coupling files, each naming the q-vector that
+  `<prefix>.dyn0` lists for it, and a `ph.out` in which the pieces kept from an earlier run ("Done") and those
+  that converged in this one add up to all of its pieces, with no "No convergence", followed by the next
+  q-point or by JOB DONE;
+- the join folder does not exist yet, does not lie inside the base's or a q-point's folder, and is not under
+  `$HOME` (links are followed in each).
+
+With `--check` it stops there. Without it, it copies into a folder with a temporary name and compares each
+copy with its source by SHA-256, except the files of `tmp/`. Those it compares by size, which catches a copy
+cut short and not one changed in place; of them, `<prefix>.a2Fsave` and `data-file-schema.xml` are compared by
+SHA-256 as well. On aluminium, `q2r`, `matdyn` and `report` gave the same `lambda` and `report.json` from a
+join whose `tmp/` held the `a2Fsave` alone [Certain], so there their results do not depend on the other files
+of `tmp/`. Whether a step opens one of those files was not looked at.
+It then writes `JOIN.json` (which folder each q-point came from, and the SHA-256 of each file) and renames the
+folder at the end. It prints one row per q-point and the SHA-256 of the `a2Fsave`: the six-row table and the
+single hash of point 4 of `decider`'s advice. It prints no frequency and no λ.
+
+In that table, a count of MPI processes or of pools that `ph.out` does not state is shown as "not stated",
+never as 1. `ph.x` prints the pool line only above one pool, and the line "Number of MPI processes" only in
+a build with OpenMP (`Modules/environment.f90` at tag `qe-7.6`, read on gitlab.com on 2026-12-12; the same
+at `qe-7.5` and `qe-7.4.1`).
+
+**The comparison tool** exits 0 inside the limits, 1 outside them, and 2 when the two runs cannot be put side
+by side (a file missing or unreadable, a run folder without exactly one `<prefix>.dyn0`, other q-points or
+broadenings, another number of q-points or of modes, the same folder or file twice, or a zone-centre file in
+which it does not find exactly three translations), or when its command line cannot be read. A fault of the
+tool itself that it can catch ends with 3. A verdict is the last line, which begins `RESULT:`, together with
+the status. A run that prints no such line gives no verdict, whatever its status; that was seen with the
+output closed, with a closed pipe and with `--help`. It prints the zone-centre translations and no
+other frequency, and no λ or ωlog, so a join can be judged before anyone has read its λ. The limits are
+constants in the script and it has no option that changes them.
+
+**The chain.** "Found, not fixed" in the section above is fixed: a resume at `scf`, `ph`, `q2r`, `matdyn` or
+`report` is refused (exit 7) when `tmp/<prefix>.a2Fsave` is missing or its mesh cannot be read, or when the
+mesh in `scf_fit.in` cannot be read. `ALLOW_UNVERIFIED=1` lets `q2r`, `matdyn` and `report` run all the same,
+and the report then says "coupling unverified". It has no effect at `scf` or `ph`, and it never excuses a mesh
+that was read and is wrong. In a folder that holds `JOIN.json`, `START_AT=scf` or `ph` is refused (exit 9):
+`pw.x` or `ph.x` there would write over the joined files [Likely that `ph.x`, finding no scratch of its own,
+would begin every q-point again; not tried]. `q2r`, `matdyn` and `report` run there. A fresh start into it is
+refused as into any folder that holds a run (exit 8). This widens the rule recorded in "The `la2F` fix:
+independent review and hardening, 2026-11-29", which read "On a resume at `ph` or later".
+
+### Where this goes beyond what the owner chose, or reads the plan in one way
+
+Each of these is the main session's choice. The owner has not been asked about any of them.
+
+- **The one-atom fix** closes the fault recorded under "Test of the recipe on aluminium". It was an item of
+  another option, "Backlog fixes", which the owner did not choose. It is here because the comparison tool
+  takes its translations from the report's reader, and the aluminium check of the tool needs them at Γ. None
+  of the fifteen packages has one atom (same search as in that section), so no report of a package changes.
+- **The chain's check now also runs at `START_AT=scf`.** Before, it ran from `ph` on, and a mesh that was read
+  and wrong passed at `scf`. `ALLOW_UNVERIFIED` and the `JOIN.json` rule are new switches that nobody asked
+  for.
+- **The join compares `data-file-schema.xml`,** which `decider` did not ask for. On aluminium, two separate
+  ground-state runs gave the same `a2Fsave` hash and different `data-file-schema.xml` files, so the hash of
+  the `a2Fsave` alone does not show that two folders hold one ground state. If a Hazel folder fails this
+  check, the tool has refused as written, and what follows is the owner's to decide.
+- **"Within 0.5%" is read as:** the difference divided by the smaller of the two values, at most 0.005. A
+  difference equal to a limit counts as within it (the script allows one part in 10⁹ for rounding in the
+  arithmetic).
+- **The 0.1 cm⁻¹ is applied at every q-point,** where the measure names Γ. In the two joins of the benchmark,
+  q-points 2 to 6 come from the same files, so this adds nothing there; the output says so for each ("the two
+  files are identical").
+- **No verdict without three translations.** When the comparison does not find exactly three translations in
+  a zone-centre file, it stops with exit 2 and judges nothing. The measure does not say what to do in that
+  case.
+- **Where the join folder may be.** The tool refuses one inside a folder it joins from (see "Found by review"
+  below) and one under `$HOME`, as the chain refuses a run directory there.
+
+### The evidence, on aluminium
+
+The folders are those of "Test of the recipe on aluminium", and a copy of them laid out as on Hazel
+(`al-full-nk4`, `al-q1-a` to `al-q8-a`).
+
+| Check | Result |
+| --- | --- |
+| Comparison tool, reference against the first joined run | λ 0.054%, ωlog 0.013%, frequencies 0.0075 cm⁻¹; exit 0. The first row of that section's table. |
+| Reference against the second joined run | λ 0.054%, ωlog 0.018%; exit 0. Its second row. |
+| Reference against the control with `a2Fq2r` files times 1.5 | λ 19%, ωlog 1.9%; exit 1. Its third row. |
+| Join tool, both joins, then the chain with `LOCAL=1 START_AT=q2r` | Both made. Each `lambda` file is byte-for-byte the one of the hand-made join of 2026-12-11. |
+| The two tool-made joins against each other | λ 0.027%, ωlog 0.0058%; q-points 2 to 8 named as identical files; exit 0. |
+| `--dyn` on the two Γ files | "no modes besides the three translations"; translations +1.7484 and −0.4960 cm⁻¹, which that section gives as +1.75 and −0.50. |
+| Join tool on eight wrong inputs | Refused each, and created nothing: folders in the wrong order; the base given for the q-point it was killed in; too few folders; a killed run's output as `ph.out`; a base against another run's ground state; a join folder that exists; q-point 4's coupling files replaced by q-point 3's; one `a2Fq2r` file from another q-point. |
+| Both tools under Python 3.8.20 | Same results. The join made there has the same files as the one made under 3.13. |
+| A join folder inside the base, inside the base's `tmp/`, and inside q-point 3's folder | Each refused, with and without `--check`, and nothing created. Before the fix of "Found by review" below, the first was made and the second copied itself into itself. |
+| `q2r`, `matdyn` and `report` on a join whose `tmp/` holds only the `a2Fsave` | `lambda` and `report.json` are byte-for-byte those of the whole join. |
+
+The seventh wrong input is the second control of that section. There only `q2r.x` caught it; the join tool
+now refuses it before anything is copied. The Python 3.8 row was run again after the fixes of "Found by
+review" below, with the same result.
+
+**Tests.** `tests/test_join_phonon_q_points.py` (117 tests) and `tests/test_compare_phonon_runs.py` (46) use
+small made-up folders. Two real `ph.x` 7.6 outputs of the aluminium test are fixtures
+(`tests/fixtures/phonon/al.split-q5.ph.out` and `al.base-killed-in-q2.ph.out`): the join tool's reader is
+tested on both, and one test checks the made-up `ph.out` lines against the first. One test takes the
+benchmark's own inputs through a chain dry run, the recipe, the join and a chain dry run at `q2r`, with
+made-up `ph.x` results. `tests/test_phonon_candidate.py` has the chain's new cases and three for the one-atom
+cell.
+
+- On the chain script as it was, 51 of the 78 selected chain tests fail (every unreadable-file case, and a
+  wrong mesh at `scf`); the other 27 are controls that pass on both. The selection is
+  `python -m pytest tests/test_phonon_candidate.py -k "resume or allow_unverified or fresh_start or fit_mesh_of_every"`,
+  run on a copy of the tree with the chain script of `db04984`; all 78 pass on the new script. One of the
+  three one-atom tests fails on the old `is_translation`; the other two are controls. With the `JOIN.json`
+  rule switched off, its test fails.
+- Of the 117 join tests, 14 were written after the reviews below. Thirteen fail on the tool as it was before
+  the fix they test; the other one is a control (a join folder beside the source folders, with a name that
+  begins like one of theirs). One earlier test, which had asserted the 1 that "Found by review" describes,
+  was replaced.
+- **Mutation check.** 77 one-line changes were made to the two tools, one at a time, on a copy of the tree.
+  73 made a test fail. Of the other four:
+  - two showed a missing test (two `There are N irreducible representations` lines in one q-point; a `$HOME`
+    whose path is only the first letters of the join's), and both tests were added;
+  - one was not applied, because the text it was to replace was not in the script as the check had it;
+  - one broke the tool, so that pytest stopped with an error before any test ran, which shows nothing about
+    the tests. Another change in the same function (the reader of `ph.in`) took its place.
+
+  After that, each of the four made a test fail. The 73 were not run again after those additions. Seven more
+  changes, to the checks added after the first review below, each made a test fail, and so did three to the
+  "not stated" change made after the second, and three to the comparison tool's handling of a fault, added
+  after the fourth. Four of the 77 no longer apply (counted from the list against
+  the tools as pushed): two because the first fix rewrote their lines, and two because the "not stated"
+  change did. A first run of the whole check was thrown away: Python had reused a compiled file, so one
+  change was reported as caught by a test that cannot see it.
+
+### Found by review, before anything was pushed
+
+`reviewer` passes ran before the push on the tools, on this section, and then on each round of fixes. Every
+finding of the first nine passes is below, with what was done about it. The main session's own tests
+and its 77 changes had found none of the first four items.
+
+- **A join folder inside a folder it joins from.** The tool made one inside the base's folder (exit 0). One
+  inside the base's `tmp/` was copied into itself until the path was too long (exit 3; about 3 GB in the
+  reviewer's own copy, which it deleted). `--check` had said "ready" to both. Both are now refused, and tests
+  cover seven such paths.
+- **The tool's own description,** and this section after it, said that every copy is compared with its
+  source. The files of `tmp/` are compared by size, as above, and both now say so.
+- **The message after a failed copy** named a partial folder that need not exist. It now says "nothing was
+  copied" in that case.
+- **A count the output did not state** was shown as 1 in the table. It is now "not stated".
+- **This section** said that `--check` refuses on any line it does not find, which is not so for those two
+  counts, and that each line the tool reads had been matched on Hazel, which is not so for the required
+  `Program PHONON` line; gave `df` for the room left, which need not show the project's allowance (F18);
+  left the check of each job out of "Next"; gave the four leftovers of the mutation check wrongly; gave "51
+  of the 78" without its selection; still said 104 join tests and did not name the new refusal, after the
+  tool had moved on; and did not list, among its readings of the plan, that the comparison gives no verdict
+  without three translations.
+- **The third pass,** on the fixes: this section said that two of the 77 changes no longer apply, where it is
+  four; this list said "each finding" and lacked two of the second pass's; the comparison tool's own
+  description lacked the case of the three translations, which its code has; this section and the join
+  tool's description said that the later steps read nothing else in `tmp/`, of a run that shows only that
+  their results are the same without it; and F37's guard line counted the control among the tests seen to
+  fail.
+- **The fourth pass,** on those fixes: the comparison tool's description, and this section's list after it,
+  still lacked one of the cases in which the tool gives no verdict, a run folder that does not hold exactly
+  one `<prefix>.dyn0`. Both lists were then checked against all thirteen such cases in the code.
+- **Found by the main session in that check:** a file that is there and cannot be opened ended the
+  comparison tool with a Python traceback and exit status 1, the status of "outside the limits", where its
+  description said 2. It now ends with 2, and any other fault that the tool can catch with 3. The read error
+  in its test is made up, because the tests may run as a user who can open every file.
+- **The fifth pass,** on that change: the words written with it, that a status of 1 always means outside the
+  limits, were not true. With its output pipe closed, or with a report module that cannot be imported, the
+  tool still ended with 1 and no `RESULT:` line. The text now ties a verdict to that line together with the
+  status, and the tool was left as it was. The join tool still ends with a traceback and status 1 on a file
+  that its checks read and cannot open; that is now under "Limits". The draft commit message still said two
+  passes. Two smaller points were left as they are. A write error on output written before the `RESULT:`
+  line is caught by the same handler as the read errors (read in the code, and tried in the ninth pass,
+  below); a run that prints no `RESULT:` line is no verdict, by the rule above. And the two new tests fail
+  on the tool as it was only because it had no `run`; that each sees its own fix is shown by the mutation
+  check (changes 88 and 89 of its list).
+- **The sixth pass,** on that rewording: the new limit on the join tool said that it reads every file before
+  it makes anything, which holds only for the files its checks read; "the status can be 1 with no such line"
+  left out that it can be 0, with the output closed; the join tool's description still said that the message
+  after a failed copy names the partial folder; and this list lacked the fifth pass's two smaller points.
+  All four are corrected above. It also asked which attribution line the commit should end with; that line
+  follows the session's own instruction and was left as it was.
+- **The seventh pass,** on those corrections: "0 or 1" still left statuses out, since with its output closed
+  the tool also ended with 2 and no `RESULT:` line. The text now gives the rule and no list of statuses: no
+  such line, no verdict. The fifth-pass bullet above still said that the join tool ends with status 1 on
+  any file it cannot open, and is narrowed to the files its checks read. The list of those files under
+  "Limits" lacked the base's `ph.in`. It raised the attribution line again, which was left for the same
+  reason, and it noted that a write error caught inside the tool would print "could not compare"; the
+  bullet above was then changed to say that this handler was read in the code and not tried.
+- **The eighth pass,** on those: nothing that had to be fixed before the push. One sentence of the
+  fifth-pass bullet said of every write error what the code does only for output written before the
+  `RESULT:` line, and is narrowed. It called two more points matters of taste. "Also ended with 2" in the
+  bullet above holds for the input tried there (the same file given twice); two copies of one file gave 0
+  with the output closed. The rule covers both, and the words were left as they are. And F37 named two of
+  the seventh pass's five findings without saying that it was a summary; it now says "among smaller
+  points".
+- **The ninth pass,** on those: the eighth-pass bullet lacked those two points, under a sentence that said
+  every finding (F35 again); they are added above. It also tried the write error that the fifth-pass
+  bullet had as not tried. With the output sent to `/dev/full`, a write inside the comparison raised the
+  error, the handler was reached and its own print failed, as did the one after it, and the run ended with
+  status 1 and no `RESULT:` line. The main session ran the same and saw the same.
+
+### Limits
+
+- [Certain] On aluminium the tools give the figures of the hand-made join and refuse the eight wrong inputs
+  above and the three misplaced join folders. Aluminium has one atom, pieces of one to three modes, and no
+  modes at Γ besides the translations.
+- **Not run on Hazel.** The Python there has not been read. The tools use the standard library only, and a
+  test checks their grammar against Python 3.8.
+- **The tool's patterns for `ph.out` were checked on the container's `ph.x` 7.6 outputs, not on Hazel's.**
+  Each line it reads has been matched on Hazel by a looser pattern of an earlier command: `Calculation of q`
+  ("Sizes, estimates and time limits" above), `Representation … Done` or `To be done`, `Convergence has been
+  achieved` and `JOB DONE` (the check of q-point 2 above), and `There are N irreducible` (F32). The text of
+  those lines was not recorded. If Hazel's differ in one of them, `--check` refuses and names the file and
+  what it did not find. The line `Program PHONON v.… starts` is required as well; no command recorded in this
+  document has matched it on Hazel. The lines for MPI processes and pools are not required: a count the tool
+  does not find is "not stated" in the table.
+- **Whether the comparison finds exactly three translations at Γ of the benchmark** is not known. If it does
+  not, it stops with exit 2 and gives no verdict.
+- **A file that is there and cannot be opened.** If it is one that the join tool's checks read (the four
+  inputs, `<prefix>.dyn0`, the pseudopotentials, `tmp/<prefix>.a2Fsave`, `data-file-schema.xml`, the base's
+  `ph.in`, and each q-point's `ph.in`, `ph.out`, `.dyn` file and coupling files), the tool ends with a
+  Python traceback and status 1, the status of a refusal, before anything is made [Certain for `ph.out`,
+  which `reviewer` made unreadable with a patched read; read in the code for the others]. Any other file is
+  opened only while copying: the tool then ends with status 3 and leaves the partial folder, and `--check`
+  does not see it [read in the code; the tests make a copy error up].
+- **A kept piece.** The tool reads each folder's `ph.in` as it is now. It cannot tell what settings an
+  earlier run in that folder used for a piece it lists as "Done".
+- **A smooth stop.** If `ph.x` is told to stop after a q-point's last piece and before its coupling files
+  are complete, and still prints JOB DONE, the tool would not see it. That needs `max_seconds` or a stop
+  file. The tool refuses a `ph.in` that sets `max_seconds` when the base's does not; a stop file it cannot
+  see. [Speculative that `q2r.x` would then stop on the short file; not tried.]
+- **`matdyn`'s limit** in the chain is 50 minutes, and `q2r`'s is 20. Neither step has been timed for the
+  benchmark. The cubic NaMgPb2 smoke chain's took 22 s and 11 s on Hazel ("First Hazel day").
+- **The copy.** The join copies the base's `tmp/` without `_ph0`, as the plan's command does, once for each
+  join. Its size on Hazel has not been read.
+- The tests of the chain's rules run it with `DRY_RUN=1`. They do not start Slurm or `ph.x`.
+
+### The commands for Hazel (none has been run there)
+
+For the Hazel login prompt, in `bash`, after the `PATH` line of "First Hazel day" and
+`export WORK=/share/$GROUP/$USER`. Each was run in the container on the aluminium copy, with `al` in place of
+`zr6ga2ni`, eight q-points and the aluminium package, except the update of the clone in step 1,
+`quota_display` in step 4 (a command of Hazel's own) and the submission in step 5.
+
+**1. The clone.** The record's last reading of it is `582a491` ("Pool test and two benchmark runs"). First
+read its state; this changes nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git status --short --branch | head -n 20; git log -1 --oneline; python3 --version
+```
+
+Its first line names the branch. If that is not `claude/practical-tesla-ctf6oq`, or if files under
+`scripts/` are listed as changed, stop there. Otherwise update it. This moves the clone forward or does
+nothing; the jobs that are queued or running call `ph.x` and no script of the clone (their `sbatch` lines
+are in step 4 of the section above):
+
+```bash
+cd $WORK/RT-SuperConductor && git fetch origin claude/practical-tesla-ctf6oq && git merge --ff-only FETCH_HEAD; echo "rc=$?"; git log -1 --oneline; ls scripts/join_phonon_q_points.py scripts/compare_phonon_runs.py
+```
+
+**2. When a job has ended: its own check, and for q-point 1 also Γ against Γ.** The join tool does not stand
+in for the check under "q-point 2: the check, and what it showed" above: it reads neither a job's `.err` file
+nor the error figures of a piece. So that check is run for each of the five jobs as it ends. As written it
+reads q-point 1's folder; for another job, change the 1 after `n=` to its q-point (3, 4, 5 or 6):
+
+```bash
+n=1; q=$WORK/rtsc/zr6ga2ni-q$n-a; awk '/Representation +[0-9]+ +[0-9]+ modes? +- +(Done|To be done)/{print} /iter #/{it=$3; t=$(NF-3)} /ddv_scf/{d=$NF; if(m==""||d+0<m+0)m=d} /Convergence has been achieved/{p++; printf "piece %d: %d iterations, done at %s s, lowest error %s, last %s\n", p, it, t, m, d; m=""} /No convergence/{print "NO CONVERGENCE"} /JOB DONE/{print}' $q/run/ph.out; ls -l $q/run/zr6ga2ni.dyn$n; ls $q/run/elph_dir | grep -c "\.$n\$"; tail -n 5 $q/logs/*ph.*.err
+```
+
+It should print every representation with `To be done` (none was kept from an earlier run unless the job was
+resumed), one `piece` line for each, no `NO CONVERGENCE`, `JOB DONE.`, the `.dyn` file, the count 11, and the
+last lines of the job's `.err` file. As in the check of q-point 2, it shows each piece's lowest and last
+error only, so a dip and a climb partway through a piece would not show.
+
+Then, for q-point 1 (job 2702043) only, Γ against Γ. This is the early check of the measure's frequency
+part. It prints the worst difference among the modes that are not translations, the translations of both
+files, and a verdict:
+
+```bash
+r=$WORK/rtsc; python3 $WORK/RT-SuperConductor/scripts/compare_phonon_runs.py --dyn $r/zr6ga2ni-full-nk4/run/zr6ga2ni.dyn1 $r/zr6ga2ni-q1-a/run/zr6ga2ni.dyn1; echo "rc=$?"
+```
+
+**3. When all five jobs have ended: check both joins.** These create nothing. Each should print six rows, the
+hash `43854bfe…7489e` of step 3 of the section above, a line that begins `ready:`, and `rc=0`:
+
+```bash
+r=$WORK/rtsc; cd $WORK/RT-SuperConductor && python3 scripts/join_phonon_q_points.py --check $r/zr6ga2ni-joined $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-q2-a $r/zr6ga2ni-q3-a $r/zr6ga2ni-q4-a $r/zr6ga2ni-q5-a $r/zr6ga2ni-q6-a; echo "rc=$?"
+```
+
+```bash
+r=$WORK/rtsc; cd $WORK/RT-SuperConductor && python3 scripts/join_phonon_q_points.py --check $r/zr6ga2ni-joined-g $r/zr6ga2ni-full-nk4 $r/zr6ga2ni-q1-a $r/zr6ga2ni-q2-a $r/zr6ga2ni-q3-a $r/zr6ga2ni-q4-a $r/zr6ga2ni-q5-a $r/zr6ga2ni-q6-a; echo "rc=$?"
+```
+
+A job stopped at its limit is resumed first, as the recipe says. A refusal names the q-point and the file.
+
+**4. Make both joins.** First the size and the number of files of what each join copies, and the project's
+allowance:
+
+```bash
+du -sh --exclude=_ph0 $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp; du -s --inodes --exclude=_ph0 $WORK/rtsc/zr6ga2ni-full-nk4/run/tmp; quota_display
+```
+
+The two joins together copy twice the first figure and twice the second. `quota_display` is the command that
+Hazel's storage page gives for the allowance of `/share/$GROUP`, in size and in number of files
+(https://hpc.ncsu.edu/Storage/Storage.php, read on 2026-12-12; it gives a project 20 TB and 1M files there,
+where `docs/hazel-runbook.md` has 10 TB from an earlier reading). The page describes it as showing quotas
+[Likely that it changes nothing]. It has not been run in this project, so the layout of what it prints is
+not known here. `df` is left out: on a shared file system it need not show the project's allowance (F18).
+If twice either figure does not fit in what `quota_display` shows as left for `/share/$GROUP`, stop there.
+
+Then the two commands of step 3 without `--check`. Each should end with a line that begins `made`.
+
+**5. The chain on both joins.** The dry run should print, for each, "resuming at q2r", three `sbatch` lines
+(`q2r`, `matdyn`, `report`) and `rc=0`:
+
+```bash
+cd $WORK/RT-SuperConductor && for j in zr6ga2ni-joined zr6ga2ni-joined-g; do echo "== $j"; CHAIN_MODE=full START_AT=q2r DRY_RUN=1 scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/$j compute normal 16 2>&1 | grep -E -i 'resuming|refus|fail|missing|incomplete|traceback|job-name=rtsc-zr6ga2ni-(q2r|matdyn|report) '; echo "rc=${PIPESTATUS[0]}"; done
+```
+
+```bash
+cd $WORK/RT-SuperConductor && for j in zr6ga2ni-joined zr6ga2ni-joined-g; do CHAIN_MODE=full START_AT=q2r scripts/hpc/submit_phonon_chain.sh data/benchmarks/candidates/zr6ga2ni $WORK/rtsc/$j compute normal 16 > $WORK/rtsc/$j.ids; echo "$j rc=$?"; cat $WORK/rtsc/$j.ids; done; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"
+```
+
+**6. The comparison, before either `lambda` file or `report.json` is opened.** Once the six jobs of step 5
+have ended:
+
+```bash
+r=$WORK/rtsc; python3 $WORK/RT-SuperConductor/scripts/compare_phonon_runs.py $r/zr6ga2ni-joined/run $r/zr6ga2ni-joined-g/run; echo "rc=$?"
+```
+
+`rc=0` with a last line `RESULT: within the limits` is a pass of the measure, and `rc=1` with `RESULT: OUTSIDE
+the limits` a failure of it, as written. `rc=2` is neither: the two could not be compared, and the message
+says why. `rc=3`, or any status without a line that begins `RESULT:`, is neither as well: the tool itself
+failed. Only after a pass is a joined λ read and set against rule 1.
+
+### Next, and still open
+
+- The Hazel steps above, in that order, as the jobs end. Step 2's check of each job is the one that the
+  section above left under its own "Next"; a job stopped at its limit is resumed as the recipe says, after
+  copying its `ph.out` aside.
+- **Open, for the owner:** whether the joined run is the benchmark's run of record (as in the section
+  above); and whether any of the choices under "Where this goes beyond what the owner chose" should be
+  undone.
