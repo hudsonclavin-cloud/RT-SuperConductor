@@ -3414,3 +3414,122 @@ failed. Only after a pass is a joined λ read and set against rule 1.
 - **Open, for the owner:** whether the joined run is the benchmark's run of record (as in the section
   above); and whether any of the choices under "Where this goes beyond what the owner chose" should be
   undone.
+
+## Privacy guard: a candidate folder accepts input files only, 2026-12-12
+
+**Why.** A review while the project textbook was written found that the privacy guard let through files that hold a
+candidate's results. Under `data/benchmarks/candidates/` the path rule skipped its result-file check, so in a
+candidate's folder `report.json`, `scf.out`, a packed run archive and `data-file-schema.xml` were not refused, and git
+did not ignore them. A run writes its outputs into the folder it ran in, so these are the files a plain `git add -A`
+after a run would have staged. `data/training/hazel-epw-records.json`, which `scripts/promote_dft_results.py` writes by
+default and which holds λ and ω_log values, was in the same position. None of these had been committed: no path of
+those kinds appears in the history of any of the 34 refs in the cloud clone (`git log --all --name-only`, searched for
+result-file names inside candidate folders and for `data/training/hazel-*`), and none is in the tree at `ad14219`. That
+covers this clone's refs only. The gap is the eighth slip of F38 in `AGENTS.md`; the owner asked for it to be closed
+on 2026-12-12 ("go ahead with the privacy-guard fix").
+
+**What changed.**
+
+| Layer | Before | Now |
+| --- | --- | --- |
+| `.gitignore` | `data/raw/`, `results/*` | and most of what a candidate folder holds that is not an input; `data/training/hazel-*` |
+| Path rule (hook, pytest, CI) | output file names anywhere; result-file names only outside the candidate folders | and, under `data/benchmarks/candidates/`, an allowlist: refused unless it is an input; `data/training/hazel-*` refused |
+| Line rule, `AGENTS.md`, review | unchanged | unchanged |
+
+- **The allowlist** (`candidate_folder_reason` in `scripts/check_hazel_privacy.py`, lower case): in a candidate
+  folder `<name>.cif`, `package.json`, `chain.conf`, `smoke-edits.tsv` and `run/*.in`; in `pp/`
+  only `*.upf`; in `data/benchmarks/candidates/` itself only `precheck.csv` and `pp-available.txt`. Anything else is
+  refused whatever its name, including in a folder for a candidate that has no pre-check row yet. The list is what
+  the 166 tracked files there use (none is refused) and what `scripts/prepare_phonon_candidate.py` writes.
+- **`PRECHECK_FAILED.txt` is not on the list.** The first version of this change listed it as an input. The three
+  copies in the tree (`namgpb2tet/`, `re3ir/` and `srauh3/` under `data/benchmarks/candidates/`) each carry pre-check
+  numbers, so a new one is a pre-check row for a candidate, and `AGENTS.md` lists those computed after 2026-11-19 as not
+  ruled on: ask the owner before adding one. `reviewer` found this: a `PRECHECK_FAILED.txt` for a new candidate was
+  staged by `git add -A` and committed by the real hook. Now a new one is ignored by git and refused by the hook, and
+  the three that were already public stay, matched on their exact, case-sensitive paths
+  (`PUBLIC_PRECHECK_NOTES`, and three lines in `.gitignore`); deleting them would not undo the disclosure. The two
+  `origin/main` ones were added on 2026-11-16 and 2026-11-20 (`da3df70`, `ae12206`). The third, from `8b358fa`
+  (2026-12-04, 10:20 UTC), is on `origin/claude/practical-tesla-ctf6oq` and not on `origin/main`; this clone's
+  reflog of that branch shows a push at 10:36 UTC that day (`322e554`, whose history holds `8b358fa`), before the
+  owner's decision of 14:51 UTC. **Their text may not change:** a note that was public stays as it is, and a
+  re-run written into one would be a new disclosure. Both the staged check (the hook) and the tracked-tree check
+  (pytest, CI) read each note's index entry, with `git ls-files -s` and `git cat-file blob`, and refuse one that is
+  not a regular file (a link or a submodule entry, or an unresolved merge entry) or whose text, with line endings
+  made LF, differs from a pinned SHA-256 (`PUBLIC_PRECHECK_NOTE_SHA256`). No entry passes, so a deletion does; the
+  same text added again passes too, which is what lets a merge of this branch into a main that has moved on commit,
+  since that merge stages the third note as an add. The path rule's own exemption matches the path as git writes it,
+  so a `./`, backslash or upper-case spelling is not exempt. Git runs no pre-commit hook for `git cherry-pick`,
+  `git revert`, the commits a rebase replays or a fast-forward merge (F17), and `--no-verify` and the GitHub API
+  skip it; for those routes the tracked-tree check finds a change at the next pytest or CI run, not at the commit.
+  Each of the three was last committed before 14:51 UTC on 2026-12-04, so the pins are the text that was public:
+  `git log` lists `79cccb5` (2026-11-21) for `namgpb2tet/`, `da3df70` (2026-11-16) for `re3ir/` and `8b358fa` for
+  `srauh3/`, and `git log --follow` also lists `cbb1892` (2026-11-23, a commit with no parent) for the first two.
+  `reviewer` found, in a second pass, that the first version accepted any text at those paths; in a third, that the
+  staged filter left out type changes (`T`: a file turned into a link, or a link into a file, was not looked at) and
+  that the routes without a hook were not listed; and in a fourth, that refusing by path would also refuse that
+  merge, and that the hash check read the file on disk, so a note missing from the disk but present in the index, a
+  directory or a submodule entry passed; and in a fifth, that a local `git replace` ref made `git cat-file` return
+  other text for a staged blob (the check now reads with `--no-replace-objects`) and that the unmerged-entry branch
+  had no test (git refuses a commit with unmerged entries before any hook runs, so only `--tracked` can reach it).
+  `submit_phonon_chain.sh` reads this file
+  as the marker that a package failed its pre-check, so a failed new candidate will need its marker kept locally
+  until the owner rules on it. **Open, for the owner:** may a pre-check note for a newly checked candidate be
+  committed?
+- **The benchmark folder** `zr6ga2ni/` is exempt from the allowlist, because the benchmark is published. It is not
+  exempt from the output-file name patterns (`ph.out`, `lambda` and the rest), which is how it stood before.
+- **A new kind of input** (an EPW input, say) is refused until its name is added to the list in
+  `candidate_folder_reason` and to `.gitignore`, with a case in `tests/test_hazel_privacy_check.py`. This was chosen
+  over a list of outputs, which a new output name would get past.
+- **`.gitignore` and the hook are two lists.** `.gitignore` stops an accident (`git add -A`); it is silent, and
+  `git add -f` skips it. The hook, and pytest and CI for the tracked tree, stop the rest. The two do not agree
+  everywhere. `reviewer` found each of these by trying the path:
+  - Not ignored by git, refused by the hook: a file directly in `data/benchmarks/candidates/` other than the two
+    named (`summary.json`), `pp/pp.cif` (git re-includes any `*.cif`), `zr6ga2ni/run/ph.out` (the benchmark is
+    exempt in git and not from the output-name patterns in the hook), and `data/training/Hazel-epw-records.json`
+    (git is case-sensitive, the hook is not). `git add -A` stages these and the commit is then refused.
+  - Ignored by git, allowed by the hook: `pp/x.UPF` and `ZR6GA2NI/report.json`, again for case. Neither path exists
+    here.
+  - `.gitignore` allows any `*.cif` in a candidate folder, where the hook allows only `<name>.cif`.
+
+  The hook is the stricter in every case above that matters. `tests/test_privacy_rules.py` checks fixed lists of
+  paths: that each file in its list of results is both ignored and refused, that each file in its list of inputs is
+  neither, and that no tracked file is ignored. It does not check that the two agree everywhere.
+
+**Tested.** Run in a checkout of `ad14219`, the two test files as they stood at `2210c54` gave 48 failures and 124
+passes (172 cases). 81 of the 124 are tests that the old versions of the two files already held; the other 43 are
+new cases that the old guard already handled, mostly inputs that must stay allowed and two refusals it already gave
+(`run/ph.out` in a candidate folder and the benchmark's output-name test). The cases added since for
+`PRECHECK_FAILED.txt` were checked directly against the guard of `2210c54`, which allowed a new one, and against its
+`.gitignore`, which did not ignore one. One test runs `git commit` through the real hooks in a scratch repository,
+because calling the check function would not show a broken hook.
+
+**Still open, and the owner's.**
+
+- `.github/workflows/epw-loop.yml` runs on a push to `main` that touches the records file or one of the candidate
+  lists, and writes a table of formulas with the classifier's probability and the Tc of the project's models to its
+  job summary, and uploads the rescored list as an artifact. The repository is public; whether a signed-out visitor
+  sees a run's summary was not checked. Whether those are "the electron-phonon network's predicted Tc values" that
+  `AGENTS.md` lists as not ruled on is the owner's to say; the workflow's columns come from
+  `scripts/score_pool_physics.py`, not from that network. The hook and the tracked-tree check now refuse a commit of
+  the records file, so that path will not start the workflow in the ordinary way, but the candidate lists, the two
+  scripts and the workflow file still do. Switching it to a manual start was proposed as optional and has not been
+  done.
+- **Not covered by any of this:** an edit to one of the three public notes is found at the next pytest or CI
+  run, and not at the commit, when it reaches the repository by a route the hook does not see (above); a clone in
+  which no hook runs, such as one with `core.hooksPath` unset or a sparse checkout that leaves out `.githooks/` (git
+  then finds no hook and says nothing: `reviewer` committed an edited note that way with `git update-index
+  --cacheinfo`, and `--tracked` in a full checkout refused it); a result in
+  a file with an input's name (a `package.json` that holds a result,
+  or any `run/*.in` name, such as `run/out.in`); a result under a path the rule does not know
+  (`data/training/hazel_epw.json`, `data/training/sub/hazel-epw-records.json`, a folder whose name uses a lookalike
+  letter such as a Cyrillic `і`, in place of `candidates`); a candidate's folder placed inside the benchmark's
+  (`reviewer` ran `git mv` of a candidate folder into `data/benchmarks/candidates/zr6ga2ni/` and it committed; the
+  hook did the same before this change); a commit made through the GitHub API or with `--no-verify`; and prose that
+  names a candidate and a value on different lines. The line rule and review stay the only guards for these. `git commit -a`,
+  `git add -p`, `git apply --cached`, a clean merge and `git merge --squash` were tried against the note rule and
+  refused. Not checked: a Windows or case-insensitive file system, `git am`, and `prepare_phonon_candidate.py` itself, which
+  needs a relaxation output (a copy of an existing package stood in).
+- **A false alarm that remains, not changed here:** a local `git merge` of this branch into a `main` that has moved on
+  is refused by the hook's line rule for lines that were already public on this branch (`reviewer` saw it for lines in
+  `docs/hazel-candidates.md` and `docs/eph-candidate-reading.json`, both older than 2026-12-04). A merge made on GitHub
+  runs no hook. The note rule above no longer adds to it.
