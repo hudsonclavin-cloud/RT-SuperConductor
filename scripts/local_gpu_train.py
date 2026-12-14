@@ -24,6 +24,12 @@ from pathlib import Path
 
 import numpy as np
 
+try:                                      # live numbers for scripts/live_dashboard.py; the run does not need it
+    import live_metrics as live
+except ImportError:
+    class live:                           # noqa: N801  (the same four calls, doing nothing)
+        start = begin = epoch = end = staticmethod(lambda *a, **k: None)
+
 
 def content_sha256(bundle) -> str:
     """A checksum of the bundle's arrays, not of the file, so the same export made twice gives the same value."""
@@ -91,6 +97,7 @@ def train_one(torch, X_fit, y_fit, t_fit, X_val, y_val, args, seed: int, device)
     bce, huber = torch.nn.functional.binary_cross_entropy_with_logits, torch.nn.functional.huber_loss
     best, best_state, best_epoch, waited = float("inf"), None, 0, 0
     n = len(X_fit)
+    live.begin(f"fold {seed // 1000} seed {seed % 1000}", args.epochs, "validation BCE")
     for epoch in range(1, args.epochs + 1):
         model.train()
         order = torch.as_tensor(rng.permutation(n), device=device)
@@ -108,6 +115,7 @@ def train_one(torch, X_fit, y_fit, t_fit, X_val, y_val, args, seed: int, device)
         with torch.no_grad():
             logit_v, _ = model(Xv)
             val = float(bce(logit_v[labelled_v], yv[labelled_v])) if labelled_v.any() else 0.0
+        live.epoch(epoch, val, min(best, val))
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -115,6 +123,7 @@ def train_one(torch, X_fit, y_fit, t_fit, X_val, y_val, args, seed: int, device)
             waited += 1
             if waited >= args.patience:
                 break
+    live.end(best_epoch, best)
     model.load_state_dict(best_state)
     model.eval()
     return model, {"seed": seed, "best_epoch": best_epoch, "epochs_run": epoch, "best_validation_bce": round(best, 5)}
@@ -161,6 +170,7 @@ def main(argv=None) -> int:
     import torch
 
     args = parse_args(argv)
+    live.start(args.out)
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device)
     started = time.time()
     raw = args.bundle.read_bytes()

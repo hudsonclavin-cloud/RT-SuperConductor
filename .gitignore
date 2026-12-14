@@ -44,3 +44,7 @@ data/benchmarks/candidates/*/run/*
 
 # Records of reviewed candidate results written by scripts/promote_dft_results.py. They hold lambda and omega_log values.
 data/training/hazel-*
+
+# A working file of scripts/live_dashboard.py (validation losses and times, written next to a run's results).
+# It is not a result to commit; `git add -f` keeps one on purpose.
+live.jsonl
