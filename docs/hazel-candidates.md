@@ -3533,3 +3533,407 @@ because calling the check function would not show a broken hook.
   is refused by the hook's line rule for lines that were already public on this branch (`reviewer` saw it for lines in
   `docs/hazel-candidates.md` and `docs/eph-candidate-reading.json`, both older than 2026-12-04). A merge made on GitHub
   runs no hook. The note rule above no longer adds to it.
+
+## Mixing reruns of q-points 3 and 6, and rule 1 on both joins, 2026-12-14
+
+**What this is.** The Hazel steps of the section above were run on 2026-12-13 and 14, and the comparison of
+the two joins failed as written. This section records those outputs, `decider`'s advice on what should
+follow, the owner's decision, and the rules for the next runs. The rules were written and pushed before either
+rerun was submitted. The script that applies them is `scripts/hpc/mixing_check.py`. Everything here concerns
+the Zr6Ga2Ni benchmark, which is exempt from the privacy rule. No command run so far has printed a benchmark
+λ, and the main session has seen none; `check` below prints λ only once both reruns agree. Whether the owner
+has opened a `lambda` file or `report.json` is not known; no command given to them so far does. `$WORK` is defined in "Pool test and two benchmark runs, 2026-12-10".
+Figures are from Hazel outputs the owner pasted in chat.
+
+### What ran, 2026-12-13 and 14
+
+**The five jobs** of "q-point 2 finished; q-points 1, 3, 4, 5 and 6 submitted side by side" each ended
+`COMPLETED 0:0` (`sacct`). Each was read with the check of step 2 above:
+
+| q-point | Job | Wall time | Limit | Pieces | Iterations per piece | Last piece done at (`ph.x` clock) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (Γ) | 2702043 | 04:09:14 | 16:00:00 | 18 | 7 to 11 | 14730.7 s |
+| 3 | 2702047 | 02:51:40 | 16:00:00 | 18 | 8 to 12 | 10160.5 s |
+| 4 | 2702051 | 07:12:46 | 2-00:00:00 | 27 | 8 to 18 | 25799.3 s |
+| 5 | 2702055 | 1-10:10:33 | 4-00:00:00 | 27 | 11 to 21 | 122803.2 s |
+| 6 | 2702059 | 06:22:08 | 2-00:00:00 | 27 | 10 to 14 | 22786.5 s |
+
+- Every representation was "To be done" and converged, each piece's last error was its lowest, there was no
+  "No convergence", and each `ph.out` ends with JOB DONE. Each folder held its `.dyn` file and 11 coupling
+  files.
+- The five lines the check shows of each `.err` file are all gfortran's note "The following floating-point
+  exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL".
+- **A quirk of the awk check:** for q-point 5's pieces 21 to 27 it printed the time with a colon in front
+  (`:101229.0` to `:122803.2`). From 100,000 s on, the time fills its field in `ph.x`'s line and touches the
+  colon before it, so the field the awk takes holds both. The number is right; read it without the colon.
+  [Certain for this output; the cause read from the output, not from `ph.x`'s source.]
+
+**Γ against Γ** (step 2's `--dyn` comparison of `zr6ga2ni-full-nk4` and `zr6ga2ni-q1-a`): 24 modes, worst
+difference 3.0913 cm⁻¹ against the limit of 0.1, OUTSIDE, `rc=1`. The translations were −12.9240, −12.9240 and
+13.7694 cm⁻¹ under the default mixing, and −8.8407, −8.8407 and 10.5531 cm⁻¹ under `alpha_mix(1) = 0.3`,
+`nmix_ph = 8`.
+
+**Both joins' checks** (step 3): each printed six rows, "6 q-points, 11 coupling files each; one ground state,
+fit mesh and q grid in every folder", the `a2Fsave` SHA-256 `43854bfe…7489e` and `ready:`, with `rc=0`. The
+table of `zr6ga2ni-joined-g`:
+
+| q-point | Folder | `ph.x` | MPI processes | Pools | Pieces kept + converged | `alpha_mix(1)` | `nmix_ph` | `tr2_ph` | `ph` jobs | Set-aside outputs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `zr6ga2ni-q1-a` | 7.6 | 16 | 4 | 0 + 18 = 18 | 0.3 | 8 | 1.0d-14 | 2702043 | none |
+| 2 | `zr6ga2ni-q2-a` | 7.6 | 16 | 4 | 5 + 13 = 18 | 0.3 | 8 | 1.0d-14 | 2589414, 2636458 | ph.out.test-a-3h |
+| 3 | `zr6ga2ni-q3-a` | 7.6 | 16 | 4 | 0 + 18 = 18 | 0.3 | 8 | 1.0d-14 | 2702047 | none |
+| 4 | `zr6ga2ni-q4-a` | 7.6 | 16 | 4 | 0 + 27 = 27 | 0.3 | 8 | 1.0d-14 | 2702051 | none |
+| 5 | `zr6ga2ni-q5-a` | 7.6 | 16 | 4 | 0 + 27 = 27 | 0.3 | 8 | 1.0d-14 | 2702055 | none |
+| 6 | `zr6ga2ni-q6-a` | 7.6 | 16 | 4 | 0 + 27 = 27 | 0.3 | 8 | 1.0d-14 | 2702059 | none |
+
+The table of `zr6ga2ni-joined` differs in its first row only: `zr6ga2ni-full-nk4`, the default mixing in
+both columns, and job 2537615.
+
+**Space** (step 4): `du` gave 5.5G and 272 files for `zr6ga2ni-full-nk4/run/tmp` without `_ph0`. This was the
+project's first run of `quota_display`; it showed the group's `/share` allowance at 1.658 TB of 20.00 TB
+(8.3%) and 471,210 of 1,000,000 files (47.1%). Each join then printed "7 zr6ga2ni.dyn files, 66 coupling
+files, JOIN.json" and a line beginning `made`, with `rc=0`.
+
+**The chain on both joins** (step 5): both dry runs printed "resuming at q2r" and three `sbatch` lines, with
+`rc=0`. Jobs 2776640 to 2776642 (`zr6ga2ni-joined`) and 2776644 to 2776646 (`zr6ga2ni-joined-g`) all ended
+`COMPLETED 0:0`. `q2r` took 16 s in both, `matdyn` 5:30 and 5:36, and `report` 3 s and 26 s. These are the
+first timings of these steps for the benchmark (the section above had none).
+
+**The comparison** (step 6), run once before the jobs had ended (`rc=2`, "lambda is not a file", as it should)
+and then after:
+
+```
+lambda: 10 broadenings; worst relative difference 1.03e-02, at 0.005 Ry (limit 0.005): OUTSIDE
+omega_log: 10 broadenings; worst relative difference 5.99e-03, at 0.005 Ry (limit 0.005): OUTSIDE
+q-point 1: 24 modes; worst difference 3.0913 cm-1 (limit 0.1): OUTSIDE
+q-point 2: 27 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical
+q-point 3: 27 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical
+q-point 4: 27 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical
+q-point 5: 27 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical
+q-point 6: 27 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical
+zone-centre translations in cm-1, printed with no limit on them: first -12.9240, -12.9240, 13.7694; second -8.8407, -8.8407, 10.5531
+RESULT: OUTSIDE the limits
+rc=1
+```
+
+**The measure has failed as written.** Under the plan's rule, the limits are not changed, the differences are
+reported, and no joined λ is compared with rule 1 until the owner decides what follows.
+
+**The lines for q-points 2 to 6 test nothing.** The owner pointed out that the five 0.0000 lines "seem too
+perfect". They compare a file with a copy of itself: both joins took q-points 2 to 6 from the same folders.
+So the only evidence on whether `alpha_mix(1) = 0.3`, `nmix_ph = 8` changes the benchmark's answer is Γ, and
+there it failed. q-points 2 to 6 have never been computed under the default mixing (q-point 2's attempt
+stalled; "Mixing test on the stalled benchmark piece"). The comparison tool now prints such a line as
+"27 modes; the same file in both runs, so this line tests nothing", with no verdict on it, and the same for
+`lambda` and `omega_log` when both files are the same. Its `RESULT:` line is unchanged, so a run in which
+every line compares a file with its copy still ends "within the limits" with status 0 (`reviewer` showed
+it on two copies of one folder); a pass of the tool says nothing unless at least one line was compared.
+`scripts/hpc/mixing_check.py` does not rely on that line: once a rerun has passed the checks of item 2 of
+"The rules, written before either rerun was submitted" below, a `.dyn` file that is byte for byte the `-a` folder's gives "cannot judge", status 2. The old wording is still quoted above under "Where
+this goes beyond what the owner chose", as it was when that section was written.
+
+### Reads after the failure, before any decision (no λ)
+
+**The difference at each broadening.** A one-off command printed for each broadening only which band each
+relative difference fell in, and no λ or ωlog. It reuses the
+comparison tool's own functions. As run, after the `PATH` line of "First Hazel day":
+
+```bash
+r=$WORK/rtsc; python3 -c "
+import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; import compare_phonon_runs as c
+a, _ = c.lambda_rows(Path(sys.argv[2])); b, _ = c.lambda_rows(Path(sys.argv[3]))
+if [x['broadening_ry'] for x in a] != [y['broadening_ry'] for y in b]: sys.exit('the broadenings differ; nothing compared')
+def band(r, limit): q = r / limit; return 'within' if c.verdict(r, limit) == 'within' else 'OUTSIDE, under 2x the limit' if q < 2 else 'OUTSIDE, 2 to 4x the limit' if q < 4 else 'OUTSIDE, over 4x the limit'
+for x, y in zip(a, b): print(f\"{x['broadening_ry']:.3f} Ry: lambda {band(c.relative_difference(x['lambda'], y['lambda']), c.LAMBDA_REL_LIMIT)}; omega_log {band(c.relative_difference(x['omega_log_k'], y['omega_log_k']), c.OMEGA_LOG_REL_LIMIT)}\")
+" $WORK/RT-SuperConductor/scripts $r/zr6ga2ni-joined/run $r/zr6ga2ni-joined-g/run; echo "rc=$?"
+```
+
+| Broadening | λ | ωlog |
+| --- | --- | --- |
+| 0.005 Ry | OUTSIDE, 2 to 4× the limit | OUTSIDE, under 2× |
+| 0.010 to 0.025 Ry | OUTSIDE, under 2× | within |
+| 0.030 to 0.050 Ry | within | within |
+
+So at rule 1's 0.020 Ry, λ differs between the two joins by between 0.5% and 1% (`rc=0`). `reviewer` read
+the first draft of the command and found, among other points, that λ could have been worked out to about three
+figures from the differences it printed (where the two joins' λ differ by one unit of the last printed digit,
+that unit divided by the printed difference gives λ); it was changed to the bands before it was given. The changed command was tested here and was not read by `reviewer` again.
+
+**The symmetry of the modes that moved at Γ.** `ph.x`'s own table in each `ph.out` (rounded to 0.1 cm⁻¹,
+so it shows which modes moved and not whether one moved by less than 0.1):
+
+| Modes | Symmetry | Default mixing | 0.3 / 8 |
+| --- | --- | --- | --- |
+| 1-2 | E' | −12.9 | −8.8 |
+| 3 | A''2 | 13.8 | 10.6 |
+| 4-5 | E' | 103.8 | 103.2 |
+| 6 | A''2 | 107.2 | 107.1 |
+| 7-8 | E'' | 112.4 | 112.2 |
+| 9-10 | E' | 114.5 | 114.9 |
+| 11 | A'_2 | 117.6 | 117.2 |
+| 12 | A''1 | 122.1 | 125.1 |
+| 13 | A'_1 | 128.7 | 129.2 |
+| 14-15 | E'' | 134.3 | 134.5 |
+| 16 | A'_2 | 160.6 | 160.0 |
+| 17 | A''2 | 161.0 | 162.8 |
+| 18-19 | E' | 170.7 | 170.5 |
+| 20-21 | E' | 180.4 | 180.5 |
+| 22 | A'_1 | 184.3 | 184.6 |
+| 23-24 | E' | 193.7 | 194.3 |
+| 25 | A''2 | 204.3 | 204.0 |
+| 26-27 | E' | 214.3 | 214.8 |
+
+Of the modes that are not translations, the two that moved most, 12 and 17, are A''1 and A''2. The fully
+symmetric modes (A'_1, 13 and 22) moved 0.3 to 0.5 cm⁻¹ [Certain, from the labels].
+
+**Convergence at Γ in both runs.** All 18 pieces converged in each, each ended at its lowest error, and every
+last error is below 1e-14: under the default mixing 6 to 14 iterations, the last done at 10398.6 s, the
+largest last error 9.414E-15; under 0.3 / 8, 7 to 11 iterations, the last done at 14730.7 s, the largest
+7.757E-15. Both met `ph.x`'s test and still differ by up to 3.09 cm⁻¹. Why is not known. [Likely] the
+threshold `tr2_ph = 1.0d-14` does not fix this material's Γ frequencies to 0.1 cm⁻¹, or something other
+than the two mixing lines differs between the runs; the join tool's table shows no other difference, and it
+does not list every key of `ph.in`.
+
+### `decider`'s advice (2026-12-14)
+
+The brief put three options: A, rerun the whole benchmark as one job; B, two diagnostic runs (B1, Γ again
+under the default mixing in a split folder; B2, q-point 3 under the default mixing against `zr6ga2ni-q3-a`);
+C, record a deviation now, take `zr6ga2ni-joined-g` as the run of record with the spread of the two joins as
+its uncertainty, and apply rule 1 after the fact. The main session's lean was B1 and B2, then C. Every point of
+the reply is here, reworded, with its labels. It said it took the Hazel figures on the brief's word, because
+they were not yet in this document.
+
+1. **Hidden assumption.** The brief treats Γ as evidence about q-points 2 to 6, which probably does not hold,
+   and in the favourable direction [Speculative]. At Γ in a metal, `ph.x` adds a Fermi-level shift that enters the mixing loop and acts only
+   on fully symmetric modes; two shifted modes that are single, with pairs staying paired, fit that
+   [Speculative, from knowledge of QE, not read in its source]. Aluminium agrees:
+   only Γ moved with the mixing [Certain, per this document]. The 0.1 cm⁻¹ limit sat below Γ's own
+   precision, since the translations miss zero by 9 to 14 cm⁻¹ under either mixing [Likely]; this document
+   already says no test stood behind it [Certain].
+2. **Recommendation, at 0.6.** Record the failure as written and change no limit [Certain that the plan
+   requires this]. Run B2, with its criterion and what follows from each outcome written first (F35). Drop
+   B1 as posed: on aluminium a split folder under the default mixing reproduced the reference to six decimals, so its answer
+   is predictable [Likely]. Spend that slot on finding which Γ is right, for example Γ under a third mixing;
+   the brief left that alternative out. Then the owner fixes the after-the-fact criterion before any λ is read; it suggested rule 1 on both joins,
+   passing only if both pass, labelled as a deviation. Print the per-broadening differences now: they are
+   "the differences are reported", show no λ and compare nothing with rule 1 [Likely], and `reviewer` should
+   read the command first, since it is not in the repository.
+3. **Strongest argument against.** For skipping B2 and going straight to C: Γ is one of six points, the worst
+   spread is at the narrowest, noisiest broadening, and rule 1's band is far wider than the spread, so B2 may spend
+   hours to confirm what aluminium showed. For B2: q-points 2 to 6 have never
+   run under the other mixing, aluminium has one atom, and its own earlier "the mixing changes the route and
+   not the answer" (point 5 of 2026-12-11) was wrong at Γ [Certain].
+4. **Risks.** Biggest: a rule-1 verdict that later reads as chosen after the result, which would undermine
+   every candidate judged on it [Likely]. Most likely
+   failure: B2 stalls under the default mixing, as q-point 2 did; give it a short limit and say beforehand
+   that a stall counts as no evidence [Likely]. Opportunity cost: a day or two of queue and of the owner's
+   typing; the brief did not say what a day's delay costs or what waits behind the benchmark.
+5. **What would change its advice.** The shifted modes not fully symmetric: then the Γ-only explanation fails
+   and B2 becomes essential. The difference at 0.020 Ry above 0.5%: then also run q-point 4 or 6. B2 outside
+   the limit: then C is off, and all six must be rerun under one setting shown to converge. A λ within about 3% of
+   a band edge: then the choice of join decides the verdict.
+6. **Cheapest next step, with no compute.** Read the symmetry labels of modes 12 and 17, each Γ piece's iterations and last
+   error, and the per-broadening differences.
+
+**The reads above meet two of its conditions** [Certain]: the shifted modes are not fully symmetric, and the
+difference at 0.020 Ry is above 0.5%. So by its own terms B2 is essential and q-point 4 or 6 runs as well.
+Its suggested Γ under a third mixing was put to the owner in neither of the two decisions below.
+
+### The owner's decision
+
+The main session put two decisions to the owner: (1) rerun q-points 3 and 6 under the default mixing, side by
+side, with the rules written first ("agreement means within 0.1 cm⁻¹, as before, and a stall counts as no
+evidence"); and (2) the after-the-fact rule, fixed before anyone reads λ, as `decider` suggested. The owner
+answered, in chat on 2026-12-14, as typed: "yes rerun q3 and q6, both joins must pass make a sciprt that covers
+a lot of gorund to get us closer to testing out hypothesis". Read here as: yes to both; rule 1 applied to
+`zr6ga2ni-joined` and to `zr6ga2ni-joined-g`, passing only if both pass; and one script for the steps. The
+choice of q-point 6 rather than 4, the other of `decider`'s two, was the main session's, and the owner's
+"q3 and q6" accepted it. The two have the same number of pieces (27), and q-point 6 took less time under 0.3 /
+8 (6:22:08 against 7:12:46).
+
+### The rules, written before either rerun was submitted
+
+These are a deviation from the plan that rule 1 was written for, recorded as such. Rule 1 itself is unchanged.
+
+1. **The runs.** `zr6ga2ni-q3-d` and `zr6ga2ni-q6-d` are made from `zr6ga2ni-full-nk4` by the folder recipe
+   of 2026-12-11, without its two mixing lines, so `ph.x` runs under its default mixing, as Γ did in
+   `zr6ga2ni-full-nk4`. Each `ph.in` is the base's with `recover = .false.` and `start_q = last_q = N` only.
+   Each runs as the chain's `ph` step with 16 MPI processes and 4 pools, as the `-a` runs did, with a time
+   limit of **06:00:00** for q-point 3 and **13:00:00** for q-point 6. A job stopped at its limit is not
+   resumed; it is no evidence (rule 2).
+2. **Evidence.** A rerun is evidence only when its job ended `COMPLETED` and its folder passes these checks:
+   the base's inputs, pseudopotentials, `package.json`, `CHAIN_MODE.txt`, `zr6ga2ni.dyn0`,
+   `tmp/zr6ga2ni.a2Fsave` and `tmp/zr6ga2ni.save/data-file-schema.xml`, byte for byte (the other files
+   of the ground state are not compared); a `ph.in` that is the base's with only `recover`, `start_q` and
+   `last_q` changed, as in point 1; a `ph.out` that names the program that wrote it, starts that q-point once,
+   gives its number of pieces once and lists that many, has every piece kept or converged, has no
+   "No convergence", and has JOB DONE when that q-point is the last one in it; the `.dyn` file for the
+   right q-vector; that q-point's coupling files, each naming its q-vector. Where this list and `rerun()` in
+   the script committed together with this section differ, that script applies. Most of these the join tool also
+   makes of a finished q-point. Two of its checks are not made here: that one version of `ph.x` wrote both `ph.out`
+   files, and that the rerun holds the same set of coupling files as the `-a` folder. Any other end,
+   a stall at the limit included, is **no evidence**.
+3. **Agreement.** The rerun's `zr6ga2ni.dynN` against `zr6ga2ni-qN-a`'s: every mode within **0.1 cm⁻¹**,
+   by the comparison tool's own reader and limit (q-points 3 and 6 have no translations). Two files with
+   different numbers of modes cannot be judged; each `-a` file holds 27. A difference equal
+   to the limit counts as within it, as in the comparison tool.
+4. **What follows.**
+   - **Both reruns agree:** rule 1 is applied to both joins, as they stand. Each passes only with `mode=full`,
+     no imaginary mode (nothing below −5 cm⁻¹ besides the zone-centre translations), its coupling shown to be
+     on the fit mesh, and λ at the 0.020 Ry broadening from **0.56 to 0.84** inclusive. **The benchmark
+     passes only if both joins pass; both must pass.** If one or both fail, the benchmark fails rule 1, under
+     this deviation. The relative difference of the two λ is reported as the stated uncertainty of the joined
+     result. Whether either join is the run of record stays open (below).
+   - **Either rerun is outside 0.1 cm⁻¹:** no λ is read. Option C is off (`decider`'s point 5). What follows,
+     for example all six q-points under one setting shown to converge, is the owner's to decide.
+   - **No evidence from either rerun, and neither outside:** no λ is read. What follows is the owner's to
+     decide.
+   - Outside takes precedence over a rerun still running, and that over no evidence: one rerun outside is
+     enough to stop. A rerun that `check` cannot judge (for example when `sacct` gives no single state,
+     or when its `.dyn` file is byte for byte the `-a` folder's) stops `check` with "cannot judge", status
+     2, and nothing printed for either rerun, so it can hide an outside result on the other; `check` is run
+     again once the cause is fixed. A fault of the tool while it reads the reruns (status 6) hides both in the same way.
+5. **No change after a result.** The limits, the q-points and the 0.56 to 0.84 band are constants in the
+   script, which has no option that changes them, and a test checks them against this section.
+
+**What this test can and cannot show.**
+- It tests 2 of the 5 q-points away from Γ. Agreement at both makes a mixing effect at q-points 2, 4 and 5
+  less likely, and does not rule it out.
+- It does not say which Γ is right. That is why both joins must pass.
+- No run has been repeated under one setting, so the spread from run to run is not known.
+- No test stands behind the 0.1 cm⁻¹ for these q-points either. Aluminium's q-points 2 to 8 agreed within
+  0.0075 cm⁻¹ between the two mixings; that is the nearest evidence.
+
+**Predictions [Speculative].**
+
+| Outcome | Chance |
+| --- | --- |
+| Either rerun outside 0.1 cm⁻¹ | 30% |
+| Neither outside, at least one no evidence (a stall, most likely) | 35% |
+| Both agree | 35% |
+| Both agree and both joins pass rule 1 | 18% |
+
+The last row is 35% times 55%, the chance of a pass recorded in "Rules, written before any full-settings
+result", less a little for a λ near a band edge, where the two joins could fall on different sides. The only
+q-point other than Γ yet run under the default mixing, q-point 2, stalled, which is why a stall is put that
+high.
+
+**Time [Speculative].** Under the default mixing Γ took 0.71 times as long as under 0.3 / 8 (10398.6 s
+against 14730.7 s to its last piece). Taking 0.7 to 1.3 times the `-a` times: q-point 3 about 2.0 to 3.7
+hours and q-point 6 about 4.5 to 8.3 hours, plus the queue. The basis is one q-point; the mixing can change
+the number of iterations a piece needs, which is why the range is wide. A stall runs to the limit.
+
+**Space.** Each new folder starts as a copy of the base's `tmp/` without `_ph0` (5.5G and 272 files, from
+step 4's read), and `ph.x` then writes its own `_ph0`, whose size for a finished q-point has not been read.
+Two copies, about 11 GB, against the 18 TB left in the `quota_display` read above.
+
+### Where this goes beyond what the owner chose
+
+Each of these is the main session's choice. The owner has not been asked about them.
+
+- **The time limits,** about twice what each q-point took under 0.3 / 8 (2:51:40 and 6:22:08). `decider`
+  asked for a short limit and named no figure.
+- **What counts as evidence and as agreement** (items 2 and 3 of the rules above), carried over from the 0.1 cm⁻¹ of the plan,
+  which that plan set at Γ and which the section above applied at every q-point.
+- **"Rule 1" read as** `mode=full`, no imaginary mode, the coupling on the fit mesh and λ in the band: the
+  first, rule 3 ("smoke runs give no verdict"); the third, point 4 of `decider`'s advice of 2026-12-11. "No
+  imaginary mode" is read as the chain's report reads it (`imaginary_mode` in `report.json`): no mode below
+  −5 cm⁻¹ (`IMAGINARY_BELOW_CM1`, the threshold of the candidate rule, rule 2 of "Rules, written before any
+  full-settings result") at the six computed q-points, leaving out the
+  zone-centre translations. Rule 1 itself names no threshold.
+- **The script's own checks:** it refuses unless the `-a` folder's `ph.in` is exactly the base's with the
+  recipe's edit, so the rerun differs from it in the two mixing lines only; it refuses to judge when a join
+  does not hold the `-a` folder's `.dyn` and coupling files for q-points 3 and 6 (by SHA-256), when a rerun's
+  `.dyn` file is byte for byte the `-a` folder's, or when a join's `report.json` differs from a fresh report
+  of its folder; and it cancels the `q2r`, `matdyn` and `report` jobs that the chain queues behind each `ph`
+  job, as the plan of 2026-12-11 did by hand.
+- **The comparison tool's wording** for a file compared with itself (above).
+
+### `scripts/hpc/mixing_check.py`
+
+It has three steps: `prepare` makes the two folders, `submit` sends the two `ph` jobs (`--dry-run` shows them
+and sends nothing), and `check` reads the jobs and applies the rules above. It runs on the login node and does
+no calculation. Its docstring lists what each step checks and each exit status. The verdict of `check` is its
+last line, which begins `RESULT:`, together with the status: 0 both joins pass rule 1, 1 a join fails it, 2
+cannot judge (the message says why), 3 a rerun is still queued or running, 4 a rerun is outside 0.1 cm⁻¹, 5 a
+rerun gave no evidence, 6 the tool itself failed. A run with no `RESULT:` line gives no verdict, whatever its
+status.
+
+**Tests.** `tests/test_mixing_check.py` (52 tests) builds the benchmark's folders as they stand on Hazel, with
+made-up `ph.x` results and stand-ins for `sbatch`, `scancel` and `sacct`, and runs the real chain script in
+them. Among other cases, it covers each outcome above and its precedence, the edges of the band (0.56 and
+0.84 pass, 0.5599 and 0.8401 fail), a second `submit` that sends nothing, a chain that stops after the `ph`
+job, a failed `scancel`, a copy cut short, and a `-a` folder changed since. A mutation check (31 one-line
+changes to the script, one at a time, on a copy of the tree, with `__pycache__` deleted and `python3 -B`)
+found four changes that no test caught: the settings not compared, the sizes of `tmp/` not checked, a smoke
+run accepted, and the fit mesh not required. A test was added for each, and all 31 now make a test fail.
+That shows the tests see the code that exists, and not that no check is missing.
+
+### The commands for Hazel
+
+For the Hazel login prompt, in `bash`, after the `PATH` line of "First Hazel day" and
+`export WORK=/share/$GROUP/$USER`. None has been run on Hazel. Steps 2 to 4 were run here on the made-up
+folders of the tests, whose output they match except for the paths.
+
+**1. The clone** (it was at `707ebee`). This moves it forward or does nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git status --short --branch | head -n 5; git fetch origin claude/practical-tesla-ctf6oq && git merge --ff-only FETCH_HEAD; echo "rc=$?"; git log -1 --oneline; ls scripts/hpc/mixing_check.py
+```
+
+If the first line does not name `claude/practical-tesla-ctf6oq`, or files under `scripts/` are listed as
+changed, stop there.
+
+**2. Make the two folders.** It should print `q3: made …/zr6ga2ni-q3-d`, `q6: made …/zr6ga2ni-q6-d` and
+`rc=0`. A line that begins `refusing:` says why, and nothing was created:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/mixing_check.py prepare $WORK/rtsc; echo "rc=$?"
+```
+
+**3. The dry run.** For each q-point it should print a line `== q3: …, time limit 06:00:00` (`13:00:00` for
+q6), "resuming at ph", one `sbatch` line with `--job-name=rtsc-zr6ga2ni-ph`, `--ntasks=16`, that time limit and
+`--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"`, then `staged OK`, two `skipped` lines and four `dry-`
+lines; and at the end `rc=0`. The filter hides only the `sbatch` lines of the three steps that follow `ph`:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/mixing_check.py submit --dry-run $WORK/rtsc 2>&1 | grep -v -E 'job-name=rtsc-zr6ga2ni-(q2r|matdyn|report) '; echo "rc=${PIPESTATUS[0]}"
+```
+
+**4. Submit.** For each q-point it should print the `== q3` line, "resuming at ph", `staged OK`, the two
+`skipped` lines, four lines of a step and its job number (`ph`, `q2r`, `matdyn`, `report`), `q3: cancelled the
+jobs queued behind ph: …` with the last three numbers, and `q3: ph job … submitted, its job numbers kept in
+…/zr6ga2ni-q3-d.ids`; then `rc=0`. `squeue` should show two `rtsc-zr6ga2ni-ph` jobs and none of the three
+steps behind them:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/mixing_check.py submit $WORK/rtsc; echo "rc=$?"; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"
+```
+
+A line that begins `FAILED:` names the jobs that were submitted; look at `squeue` before anything else.
+
+**5. When both jobs have ended: each job's own check, then the verdict.** The first is step 2's check of the
+section above, for both new folders. It shows each piece's lowest and last error, which `check` does not
+read:
+
+```bash
+for n in 3 6; do echo "== q$n"; q=$WORK/rtsc/zr6ga2ni-q$n-d; awk '/Representation +[0-9]+ +[0-9]+ modes? +- +(Done|To be done)/{print} /iter #/{it=$3; t=$(NF-3)} /ddv_scf/{d=$NF; if(m==""||d+0<m+0)m=d} /Convergence has been achieved/{p++; printf "piece %d: %d iterations, done at %s s, lowest error %s, last %s\n", p, it, t, m, d; m=""} /No convergence/{print "NO CONVERGENCE"} /JOB DONE/{print}' $q/run/ph.out; ls -l $q/run/zr6ga2ni.dyn$n; ls $q/run/elph_dir | grep -c "\.$n\$"; tail -n 5 $q/logs/*ph.*.err; done
+```
+
+Then the verdict. Before both reruns agree it prints no λ; after, it prints each join's λ, ωlog and lowest
+mode:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/mixing_check.py check $WORK/rtsc; echo "rc=$?"
+```
+
+It can be run at any time after step 4: while a job is queued or running it ends `RESULT: not yet` with
+`rc=3`.
+
+### Next, and still open
+
+- The Hazel steps above. Nothing else waits on Hazel for the benchmark.
+- **Open, for the owner:** whether either join is the benchmark's run of record (as in the two sections
+  above); whether any of the choices under "Where this goes beyond what the owner chose", here or in the
+  section above, should be undone; and, if the reruns agree, whether to run Γ under a third mixing, which
+  `decider` suggested to find which Γ is right.

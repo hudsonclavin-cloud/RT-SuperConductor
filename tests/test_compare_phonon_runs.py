@@ -97,7 +97,8 @@ def test_each_limit_alone_puts_a_pair_outside(tmp_path, change, line):
     code, out = compare(make_run(tmp_path / "a"), make_run(tmp_path / "b", **change))
     assert code == 1 and out.splitlines()[-1] == "RESULT: OUTSIDE the limits"
     judged = [text for text in out.splitlines()[:-1] if ": within" in text or ": OUTSIDE" in text]
-    assert [text.split(":")[0] for text in judged if "OUTSIDE" in text] == [line] and len(judged) == 4
+    copies = [text for text in out.splitlines()[:-1] if text.endswith(C.SAME_FILE)]   # files the change left alone
+    assert [text.split(":")[0] for text in judged if "OUTSIDE" in text] == [line] and len(judged) + len(copies) == 4
 
 
 def test_a_difference_equal_to_its_limit_is_within_and_a_little_more_is_not(tmp_path):
@@ -151,10 +152,24 @@ def test_identical_files_are_named_so_a_comparison_that_tests_nothing_shows(tmp_
     itself would agree everywhere, and the output has to show that it did so trivially."""
     a = make_run(tmp_path / "a")
     b = make_run(tmp_path / "b", optical=[100.02, 150.0, 200.0])
-    out = compare(a, b)[1]
-    assert "q-point 2: 6 modes; worst difference 0.0000 cm-1 (limit 0.1): within; the two files are identical" in out
-    assert "(limit 0.005): within; the two files are identical" in out and "q-point 1: 3 modes; worst difference 0.0200" in out
-    assert "identical" not in [text for text in out.splitlines() if text.startswith("q-point 1")][0]
+    code, out = compare(a, b)
+    assert code == 0 and out.splitlines()[-1] == "RESULT: within the limits"
+    assert "q-point 2: 6 modes; the same file in both runs, so this line tests nothing" in out
+    assert "lambda: 2 broadenings; the same file in both runs, so this line tests nothing" in out
+    assert "omega_log: 2 broadenings; the same file in both runs, so this line tests nothing" in out
+    assert "q-point 1: 3 modes; worst difference 0.0200 cm-1 (limit 0.1): within" in out
+    same = [text for text in out.splitlines() if "the same file in both runs" in text]
+    assert len(same) == 3 and not any("within" in text or "OUTSIDE" in text for text in same)
+    assert "the same file" not in [text for text in out.splitlines() if text.startswith("q-point 1")][0]
+
+
+def test_a_copy_does_not_hide_a_difference_elsewhere(tmp_path):
+    """Lines that test nothing count as no failure, and do not turn another line's OUTSIDE into a pass."""
+    a = make_run(tmp_path / "a")
+    b = make_run(tmp_path / "b", optical=[100.5, 150.0, 200.0])
+    code, out = compare(a, b)
+    assert code == 1 and out.splitlines()[-1] == "RESULT: OUTSIDE the limits"
+    assert "q-point 1: 3 modes; worst difference 0.5000 cm-1 (limit 0.1): OUTSIDE" in out
 
 
 def spoil(run, what):

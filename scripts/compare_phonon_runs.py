@@ -8,7 +8,10 @@ The measure is the one in docs/hazel-candidates.md ("`decider`'s advice (2026-12
 lambda and omega_log agree within 0.5 % at every broadening, and the frequencies agree within 0.1 cm-1. The three
 whole-crystal translations at the zone centre are left out of that and printed with no limit on them: they show how
 nearly the acoustic sum rule is met, not whether two runs agree. The frequencies of every q-point are compared, so
-for two joins that share the files of some q-points those q-points differ by nothing.
+for two joins that share the files of some q-points those q-points differ by nothing. A line for two files that are
+byte for byte the same says "the same file in both runs, so this line tests nothing" in place of a verdict, because
+a file compared with a copy of itself cannot disagree (until 2026-12-14 it said "within; the two files are
+identical", which read as a result).
 
 A relative difference is taken against the smaller of the two values, the strictest reading of "within 0.5 %". A
 difference equal to its limit is within it; the comparison allows one part in a thousand million for rounding in
@@ -40,6 +43,7 @@ OMEGA_LOG_REL_LIMIT = 0.005
 FREQUENCY_LIMIT_CM1 = 0.1
 ROUNDING = 1e-9                    # relative slack on a limit, for floating-point arithmetic only
 SAME_Q = 2e-6                      # two q-vectors printed with six or more decimals are the same within this
+SAME_FILE = "the same file in both runs, so this line tests nothing"
 
 
 class CannotCompare(Exception):
@@ -134,13 +138,15 @@ def verdict(value, limit):
 
 
 def describe_q_point(label, result):
-    same = "; the two files are identical" if result["identical_files"] else ""
+    if result["identical_files"]:
+        print(f"{label}: {result['modes']} modes; {SAME_FILE}")
+        return True
     if result["modes"] == 0:
-        print(f"{label}: no modes besides the three translations{same}")
+        print(f"{label}: no modes besides the three translations")
         return True
     state = verdict(result["worst_cm1"], FREQUENCY_LIMIT_CM1)
     print(f"{label}: {result['modes']} modes; worst difference {result['worst_cm1']:.4f} cm-1 "
-          f"(limit {FREQUENCY_LIMIT_CM1}): {state}{same}")
+          f"(limit {FREQUENCY_LIMIT_CM1}): {state}")
     return state == "within"
 
 
@@ -159,12 +165,14 @@ def compare_runs(run_a, run_b):
     couplings = compare_couplings(run_a, run_b)
     results = {n: compare_q_point(files_a[n], files_b[n]) for n in sorted(files_a)}   # read everything before printing
     ok = True
-    same = "; the two files are identical" if couplings["identical_files"] else ""
     for name, limit in (("lambda", LAMBDA_REL_LIMIT), ("omega_log", OMEGA_LOG_REL_LIMIT)):
+        if couplings["identical_files"]:
+            print(f"{name}: {couplings['broadenings']} broadenings; {SAME_FILE}")
+            continue
         state = verdict(couplings[name]["worst"], limit)
         ok &= state == "within"
         print(f"{name}: {couplings['broadenings']} broadenings; worst relative difference "
-              f"{couplings[name]['worst']:.2e}, at {couplings[name]['at_ry']:.3f} Ry (limit {limit}): {state}{same}")
+              f"{couplings[name]['worst']:.2e}, at {couplings[name]['at_ry']:.3f} Ry (limit {limit}): {state}")
     for n, result in results.items():
         ok &= describe_q_point(f"q-point {n}", result)
     for result in results.values():
