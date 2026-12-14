@@ -50,6 +50,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import live_metrics as live  # noqa: E402  (numbers for scripts/live_dashboard.py; changes no result)
+
 EPH = ROOT / "data/processed/alexandria-eph-2025"
 STRUCTURE_BUNDLE = ROOT / "data/processed/local-gpu/structures.npz"   # its graph store and candidate lists are reused
 OUT = ROOT / "data/processed/local-gpu/eph.npz"
@@ -296,7 +298,7 @@ def write_atomic(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, clock, device):
+def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, clock, device, label="member"):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     ns = SimpleNamespace(conv=cfg["conv"], hidden=cfg["hidden"], embed=64, rbf=41, cutoff=8.0)
@@ -314,6 +316,7 @@ def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, 
             return torch.cat([head(encoder(graphs.batch(G[idx[s:s + 1024]]))) for s in range(0, len(idx), 1024)])
 
     best, best_tc, best_state, best_epoch, waited, epoch = float("inf"), float("inf"), None, 0, 0, 0
+    live.begin(label, max_epochs, "validation MSE")
     for epoch in range(1, max_epochs + 1):
         encoder.train(); head.train()
         perm = torch.as_tensor(rng.permutation(data["fit"]), device=device)
@@ -330,6 +333,7 @@ def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, 
         out = predict(data["valid_t"])
         err = (out - Y[data["valid_t"]]) ** 2
         val, val_tc = float(err.mean()), float(err[:, TC].mean())
+        live.epoch(epoch, val, min(best, val))
         if val < best - 1e-5:
             best, best_tc, best_epoch, waited = val, val_tc, epoch, 0
             best_state = {"encoder": {k: v.detach().cpu().clone() for k, v in encoder.state_dict().items()},
@@ -339,6 +343,7 @@ def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, 
         clock.tick(epoch=True)
         if waited >= patience or clock.left() < 300:
             break
+    live.end(best_epoch, best)
     return {"best_state": best_state, "valid_mse": round(best, 5), "valid_mse_tc": round(best_tc, 5),
             "best_epoch": best_epoch, "epochs_run": epoch}, (encoder, head)
 
@@ -348,6 +353,7 @@ def cmd_train(args) -> int:
 
     import structure_gpu_train as S
 
+    live.start(args.out)
     device = S.pick_device(torch, args.device)
     b = np.load(args.bundle, allow_pickle=False)
     sha = hashlib.sha256(args.bundle.read_bytes()).hexdigest()
@@ -419,7 +425,7 @@ def cmd_train(args) -> int:
             cfg, phase = explored[i % len(explored)]["config"], "seeds"
         before = clock.spent
         result, _ = train_member(torch, S, graphs, elem, cfg, args.seed * 1000 + i, data, max_epochs, patience,
-                                 clock, device)
+                                 clock, device, label=f"member {i} ({phase})")
         tmp = members_dir / f"{i:03d}.pt.tmp"
         torch.save(result.pop("best_state"), tmp)
         os.replace(tmp, members_dir / f"{i:03d}.pt")

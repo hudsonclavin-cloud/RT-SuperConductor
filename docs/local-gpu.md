@@ -170,3 +170,61 @@ The owner wants to run this project's training and the NCSU-Hackathon
 pipeline on the laptop at the same time. Before that, the other project's
 agent answers the read-only questions in `docs/shared-gpu-questions.md`.
 The deciding answer is how busy the GPU is when each pipeline runs alone.
+
+## Watching a local GPU run live, 2026-12-13
+
+The owner asked for a page on `localhost` that shows training while it runs on the laptop GPU.
+`scripts/live_dashboard.py` is that page. It is separate from the Hazel progress page
+(`scripts/hpc/progress_page.py`), which describes `ph.x` jobs.
+
+**Commands (Windows PowerShell, from the repository folder).** Use two windows.
+
+1. Window one: start the training as before, naming a new folder, for example
+   `python scripts\overnight_gpu.py --out runs\tonight --hours 8 --device cuda`.
+2. Window two: `python scripts\live_dashboard.py runs\tonight`, then open <http://localhost:8765> in a
+   browser. It may be started before the folder exists (it says "waiting"). `--open` opens the browser;
+   `--port 8766` picks another port. Ctrl+C stops the page and does not touch the training.
+
+It works for `overnight_gpu.py`, `local_gpu_train.py`, `structure_gpu_train.py` and `eph_gpu.py`; point
+it at the folder given to `--out`.
+
+**What it shows:** the validation loss after every epoch of the network being trained (with the last few
+networks faintly behind it and the lowest value so far dashed), one dot for each finished network, the job
+list of an overnight run, and the GPU's load, memory, temperature and power from `nvidia-smi` when that
+program exists. The wheel at the top turns green while new numbers arrive, turns amber when it has had
+none for a while (and says whether the GPU is still busy), and stops when the run is finished or idle. "Finished" means
+a file the trainer writes once, last, has appeared: `run.json` (`local_gpu_train.py`, `structure_gpu_train.py`),
+`result.json` (`eph_gpu.py train`) or, for the overnight driver, a `summary.json` that holds an exit code (the driver
+rewrites it after every job without one). A run that was killed writes none of these, so it ends as "idle".
+
+**How it gets the numbers.** The trainers call four functions in `scripts/live_metrics.py` (`start`,
+`begin`, `epoch`, `end`), which append one line per epoch to `live.jsonl` in the `--out` folder. They hold
+a network's name, the epoch, the validation loss and the lowest so far, and nothing else: no predictions,
+no compounds, no weights. The calls swallow every error. `local_gpu_train.py` and `structure_gpu_train.py`
+still run when `live_metrics.py` is missing (the first is meant to be copied alone to another machine);
+`eph_gpu.py` imports it directly and needs the repository's `scripts` folder in any case. `RTSC_LIVE=0`
+switches them off. For runs made before this change, the page falls back to the lines the
+logs already hold (`driver.log`, `train.log`, `log.txt`), so it shows one point per finished network and no
+per-epoch curve. A plain `local_gpu_train.py` run writes no log (its progress goes to the terminal), so for
+one made before this change, or with `RTSC_LIVE=0`, the page can only say that it is finished (`run.json`).
+
+**What it does not do.**
+- It reads the folder and writes nothing. It listens on `127.0.0.1` only, serves two fixed addresses
+  (`/` and `/api/state`) and no files, refuses a request whose Host header is not `localhost` or
+  `127.0.0.1`, and loads nothing from the internet. It shows no log text and no paths, because a log can
+  hold the folder names of the laptop.
+- Run it on the machine that trains: it compares the files' times with its own clock. And give each run a
+  new folder: the trainers do not delete an earlier run's `run.json`, so in a reused folder the page says
+  "finished" until the new run's first line arrives, which comes after it has loaded its data. With
+  `RTSC_LIVE=0` no such line is ever written, so a plain `local_gpu_train.py` run, which writes no log
+  either, says "finished" until its new `run.json` replaces the old one.
+- `live.jsonl` stays out of the results that get committed. The overnight driver does not copy it into
+  `share/` (it copies `.json`, `.npz` and `train.log` only; `tests/test_live_dashboard.py` checks it), and
+  `.gitignore` lists `live.jsonl`, so copying a `local_gpu_train.py` folder into
+  `data/benchmarks/local-gpu/` and adding it leaves the file behind (`git add -f` keeps one on purpose).
+
+**What has been tested, and what has not.** On a Linux container with no GPU: the page in Chromium (dark
+and light), a synthetic CPU training of three folds with the hook on, and the same with `RTSC_LIVE=0`, whose
+predictions are identical to the last bit (`oof.npz`), and replays of the two committed runs
+(`data/benchmarks/local-gpu/overnight-20261122`, `eph-20261128`). Not yet tried: a real GPU, `nvidia-smi`
+output from the laptop, Windows, or a run of hours. The first run on the laptop is the test of those.
