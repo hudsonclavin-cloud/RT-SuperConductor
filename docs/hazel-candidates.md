@@ -4864,3 +4864,216 @@ cd $WORK/RT-SuperConductor && r=$WORK/rtsc && python3 scripts/hpc/phonon_converg
   should be undone; and Γ or q-point 3 under a third mixing, which `decider` suggested for Γ on 2026-12-14
   and which the main session put to the owner on 2026-12-15 as one option of several ("The only option that
   says which of the two answers is right"). The owner chose the three runs above and has not ruled on it.
+
+### Steps 1 and 2 as run, 2026-12-16
+
+The owner ran steps 1 and 2 of "The commands for Hazel" on the login node and pasted what they printed. Every
+line matched what those steps said to expect. This is the benchmark only; no frequency and no λ was read.
+
+- **Step 1.** Nothing under `scripts/` had changed in the clone, and it fast-forwarded from `ae2624b` to
+  `e984fe1` (`rc=0`).
+- **The convergence table** of the two earlier runs (`rc=0`). Both asked for `1.000E-14` on an FFT grid of
+  90 x 90 x 40, the grid that "What `ph.x` tests before it calls a piece converged" says had not been read.
+  Each has 18 pieces and 27 modes and ended `JOB DONE` with every piece converged:
+
+  | Folder | `ph.x` started | Iterations | Seconds | Highest last error | `alpha_mix` |
+  | --- | --- | --- | --- | --- | --- |
+  | `zr6ga2ni-q3-a` | 11Dec2026 at 22:45:40 | 174 | 10160.5 | 5.703E-15 | 0.300 on 174 iterations |
+  | `zr6ga2ni-q3-d` | 14Dec2026 at 17:38:55 | 185 | 11243.5 | 6.814E-15 | 0.700 on 185 iterations |
+
+  In each of the 36 pieces the lowest error is the last error: no piece ended on a climb after a dip. That
+  says nothing of the middle of a piece, so it does not show that none stalled there. The last errors lie
+  between 1.689E-16 and 6.814E-15, which is between about 1.5 and 59 times below the threshold asked for.
+  The first error of each piece is the same in the two runs (3.611E-07 to 1.402E-04).
+  Averaged from each piece's first printed error to its last (the table does not print the errors between),
+  the error falls by 0.73 to 1.49 decades an iteration over the 36 pieces, with a mean of 1.10 for `-a` and
+  1.05 for `-d` [Certain, arithmetic on the table]. Piece 1 of `-a`, from 8.167E-05 to 1.797E-15 in 11
+  iterations, is 1.07; the slowest are pieces 3 and 2 of `-d`, at 0.73 and 0.76.
+- **What that says of the tight runs** [Speculative, an extrapolation]. If each piece keeps falling at its own
+  average rate, it needs 3 to 5 more iterations to get below `1.0E-18` (3 or 4 for every piece of `-a`, 3 to
+  5 for `-d`): 59 more on 174 for `-a` and 66 more on 185 for `-d`, about 35% more, on 9.7 and 10.3 iterations
+  a piece now. At each piece's own average time an iteration that is about 3.8 hours of `ph.x` time for the
+  input of `-a` (2.82 now) and about 4.2 hours for that of `-d` (3.12 now) [arithmetic on the table; the
+  elapsed time of the two jobs was 2 to 3 minutes more than their `ph.x` time]. Later iterations may cost more
+  (the Time paragraph above), and a fall that slows near a floor would make it longer; `decider` puts it at 4
+  to 5.5 hours, a figure that may rest in part on the brief's two-piece rate and its 4 to 4.5 hours, both
+  corrected here. Nothing in the table shows that a tight run cannot end inside 14:00:00, so the limit is not
+  changed (item 5).
+- **The setup comparison** (`compare_run_setup.py --hash-all`, `rc=0`), as printed: the last line is
+  `DIFFERENCES: ph.in, how ph.x ran`. In `ph.in`, 2 settings differ: `alpha_mix(1)` (first 0.3, second not
+  set) and `nmix_ph` (first 8, second not set). `other inputs: 30 files by SHA-256: the same`. `ground
+  state: 253 files, 253 by SHA-256 and 0 by size: the same`. Of how `ph.x` ran, the program (PHONON v.7.6),
+  16 MPI processes, 1 thread for each, 4 pools, the FFT grid and the threshold are the same in both, and the
+  `alpha_mix` differs as the two `ph.in` files say. The `where:` line reads `different nodes; sinfo prints the
+  same for them`: job 2702047 on `c025n02` (`COMPLETED`, start 2026-12-11T22:45:35, elapsed 02:51:40) and job
+  2789995 on `c026n02` (`COMPLETED`, start 2026-12-14T17:38:44, elapsed 03:09:53); for each node `sinfo`
+  printed `32 intel,cascadelake,gold6226,avx,avx2,avx512,sse4_1,sse4_2,ib`. That compares what `sinfo` prints,
+  not the state of the nodes. So the two folders differ in the two mixing lines, in the `alpha_mix` that
+  followed from them, and in when and on which node they ran, and in nothing else that this tool compares.
+  The row "a difference in a file not yet compared (the wavefunction files)" of the odds table above is
+  closed by the 253 ground-state files [Certain, for the files compared].
+- **Space.** `_ph0` of the finished q-point 3 in `zr6ga2ni-q3-d` is 2.3G in 64 files. `quota_display` printed
+  1.686 TB of 20.00 TB and 473,780 of 1,000,000 files (47.4%) in use on the group's share, against 1.658 TB
+  and 471,210 files in the read recorded above. Three copies of the base's `tmp/` without `_ph0` and three
+  `_ph0` come to about 16.5 GB + 3 × 2.3 GB, about 23 GB, and about 816 + 3 × 64 = 1,008 files [arithmetic on
+  those numbers].
+- **Hazel's login notice of 2026-12-16** contains, as printed: "Files not accessed for 30 days on /share are
+  automatically deleted" and "December 14 - LSF has been shutdown and all remaining compute nodes are being
+  moved to Slurm. Remaining queued LSF jobs will not be run and should be resubmitted to Slurm". What the
+  move changes for these jobs is not known, and access times were not read.
+
+### `decider`, consulted 2026-12-16
+
+Asked, as the section above says, after the reads of step 2 and before step 3. The main session gave it the
+section above, the reads of this subsection, five options (A: the three runs as written; B: without the
+repeat; C: the tight runs first and the repeat only if they do not close; D: another design for the tight
+runs, such as a different `tr2_ph`, a third mixing or a second q-point; E: something else first), its own
+odds for the cause and for the four results, and four questions: which option, what rule change, what in the
+new evidence changes its advice, and what would change it. The brief said of the 36 pieces "no stall, no dip
+and climb", which is more than the table shows (above): it shows that no piece ended on a climb. `decider`
+states that it read lines 3941 to 4493 of this file (the copy here, at `e984fe1`; so not what follows line
+4493: the later part of "The scripts", "The commands for Hazel" and "Next, and still open") and the
+benchmark's `ph.in`, that the brief matched the record, and that it took the five items of evidence of the
+brief as given. Below are all six numbered points of its report and its closing line, in the main session's
+wording with its labels; the numbers are `decider`'s own and none of them was checked, except where the
+subsection after this one says so. Its second point gives a reason of its own for a stall being less likely
+(its knowledge of the precision), but its closing line, and its third point (the cut from 65% to about 50%,
+from a "fast, monotone contraction"), lean in part, by an amount not known, on the brief's "no stall" and "no
+dip and climb". The table supports a fast fall on average, but not "monotone", which needs the error at every
+iteration.
+
+1. **Hidden assumption.** The plan assumes that the verdict at `1.0d-18` against 0.1 cm⁻¹ separates the
+   causes; it does so only in part. [Certain, arithmetic from the document's formula] The leftover mismatch
+   goes with the square root of the printed error, so a test 10,000 times tighter leaves about 100 times
+   less. [Speculative] If the stopping test is the cause, the tight pair should land near 3.58 / 100, about
+   0.04 cm⁻¹; the last errors of the earlier runs scatter from 1.5 to 60 times below the threshold, so
+   anything from 0.01 to 0.3 is plausible. So a narrow DOES NOT CLOSE can occur with the leading cause true;
+   rule 4 already sends the reader to the size of the difference.
+2. **Recommendation.** Option A as written, all three submitted together, no rule change. It puts 75% on that
+   being the right call [Speculative]. Keep the repeat: it is cheap, and with the nodes moving to Slurm (item
+   5 of the brief) a control is worth more now. Keep `1.0d-18`: by the same arithmetic `1.0d-16` would likely
+   leave about 0.36 cm⁻¹. Keep the limits of 6, 14 and 14 hours: the second item of the evidence (the
+   convergence table) supports about 4 to 5.5 hours for a tight run [Likely]. Its odds for the four results
+   [Speculative]: no evidence 15%, CLOSES AND REPEATS 37%,
+   CLOSES, DOES NOT REPEAT 3%, DOES NOT CLOSE, REPEATS 40%, DOES NOT CLOSE, DOES NOT REPEAT 5%. A stall looks
+   less likely than the 30% given, because `1.0d-18` asks for about 1e-7 relative precision, far above the
+   noise of double precision [Likely, knowledge of Quantum ESPRESSO that is not in the repository].
+3. **The strongest argument against** its own advice is option D. For: nearly half of its odds are on a
+   result that needs another round, and a `1.0d-16` point would show the trend. Against: it needs the owner's
+   agreement, a new hash-pinned commit and a review (F43 shows what that costs), and the two comparisons with
+   no limit already give each mixing's movement. On the leading cause: the second item of the evidence weakens
+   it modestly, from 65% to about 50% [Speculative]. A fast, monotone contraction means that the error of the
+   potential is about the size of its residual, roughly 1e-5 relative, so there is no hidden slow mode. It
+   does not exclude cancellation: with semicore pseudopotentials large ionic and electronic terms nearly
+   cancel, which could amplify 1e-5 by 100 to 1000 times [Speculative, not in the repository]. The equations
+   are linear, so "another converged answer" would mean a fault in `ph.x` [Likely]. Its odds for the cause:
+   the stopping test about 50%, a fault tied to the mixing 20%, run-to-run variation 10%, other 20%.
+4. **Risk, failure mode, opportunity cost.** Biggest risk: reading a near-miss (it names 0.15 cm⁻¹) as "the
+   mixing changes the answer". Most likely failure: the move to Slurm disrupts a job or puts the repeat on
+   other hardware. Opportunity cost: about 48 cores for about 5 hours plus the wait in the queue, and a day
+   if a second round follows. The brief left out the core-hour or QOS budget, and what a commit that changes
+   a rule costs in review time.
+5. **What would change its advice.** Before submission: `sinfo` showing that the `compute` partition or its
+   node features had changed; it would then hold the repeat. After: a tight piece whose error stops falling
+   above `1.0d-18`; it would then propose a looser target, by a new commit.
+6. **Cheapest next step (free, before step 3).** Record, with this advice, the expected size of the tight
+   pair's difference and of each tight run's movement from its `1.0d-14` parent. Stopping test the cause: the
+   pair is small and at least one run moves by about a cm⁻¹. Mixing the cause: the pair stays near 3.58 and
+   both runs barely move. Read the three raw acoustic frequencies in the two Γ `.dyn1` files, which the
+   comparison leaves out; which run breaks the sum rule less hints at which is nearer right [Speculative].
+   Run `sinfo` for `compute` and set it beside the record.
+
+Its closing line: item 3 of the evidence (the setup comparison) closes the uncompared-file cause; item 2 (the
+convergence table) lowers the stall risk, confirms the limits and trims the leading cause; the owner decides.
+
+### What the main session did with it
+
+- **No rule, limit, run or time is changed.** The runs, their settings, the limits and the names of the results
+  stay as the rules above have them; the SHA-256 values of item 5 are not touched. This follows `decider`'s
+  option A and was not put to the owner as a change, since the owner already chose the three runs. The owner
+  has not been asked about option D or any other change.
+- **Its sixth point, the raw acoustic frequencies, is already in the record, so it is not new.** The comparison
+  prints them, with no limit set on them: at Γ, −12.9240, −12.9240 and 13.7694 cm⁻¹ under the default
+  mixing and −8.8407, −8.8407 and 10.5531 cm⁻¹ under `alpha_mix(1) = 0.3`, `nmix_ph = 8` ("Γ against Γ" and
+  the line of the two joins' check above). They are nearer zero under 0.3 than under the default, and they
+  miss zero by about 9 to 14 cm⁻¹ under both [Certain, from those numbers]. `decider`'s reading of
+  2026-12-14, recorded above, is that this is the precision of Γ [Likely]; whether it says which run is nearer
+  right is not shown [Speculative]. q-point 3 has
+  no translations, so this says nothing direct about it.
+- **The partition.** The script checks that each `ph` job has `--partition=compute` and `--qos=normal`
+  ("The scripts", above), so `compute` is the partition of the three runs.
+- **The two sets of odds**, both [Speculative]:
+
+  | Outcome | Main session (rules, 2026-12-15) | `decider` (2026-12-16) |
+  | --- | --- | --- |
+  | No evidence from at least one run | 30% | 15% |
+  | CLOSES AND REPEATS | 43% | 37% |
+  | CLOSES, DOES NOT REPEAT | 3% | 3% |
+  | DOES NOT CLOSE, REPEATS | 20% | 40% |
+  | DOES NOT CLOSE, DOES NOT REPEAT | 4% | 5% |
+
+  The table of the rules is not changed. The two sets differ most in "DOES NOT CLOSE, REPEATS", which
+  `decider` puts at twice the main session's, and in "no evidence", which the main session puts at twice
+  `decider`'s. Its reason for the second, that `1.0d-18` is far above the noise of double precision, comes
+  from knowledge that is not in the repository; the main session keeps its 30% for now, since "no evidence"
+  also covers a run that is killed, a job that is not `COMPLETED` and a folder that fails a check of item 2,
+  as well as a stall. The main session notes that `decider` puts nearly half on a result that needs another
+  round.
+- **The leading cause.** The main session agrees with the direction. Closing the 5% row alone would raise the
+  leading cause (65%) to about 68%; the fast average fall of the error lowers it (its "monotone", which
+  `decider` also uses, is not shown by the
+  table); the main session puts the net at
+  about 55 to 60%, `decider` at about 50% [Speculative, two guesses that agree in direction]. The argument
+  against it that the section above gives, that a leftover mismatch of this size would have to be amplified
+  to move a frequency by 3 cm⁻¹, now has `decider`'s roughly 1e-5 relative behind its first half and its 100 to
+  1000 times behind the second, both [Speculative] and neither checked here.
+- **What each reading would show, written before any of the three is submitted** (`decider`'s sixth point;
+  this subsection is committed and pushed before step 3 is run, and the commit is the record) [Speculative].
+  - The stopping test is the cause: the tight pair's worst difference is small, and `decider` puts it near
+    0.04 cm⁻¹ with 0.01 to 0.3 plausible. If the pair closes, at least one of the two lines with no limit
+    prints a worst difference of at least (3.5823 − the pair's worst difference) / 2, which is about 1.8 cm⁻¹
+    for a pair difference of 0.04 [Certain, arithmetic: the triangle inequality, mode by mode, in
+    the mode where the earlier pair differs by 3.5823]. That is a consequence of
+    the pair closing, not further evidence for the cause.
+  - The mixing changes the answer although converged: the pair stays near 3.5823 cm⁻¹ and each tight run moves
+    little from its parent.
+  - Runs vary from one run to the next: the repeat differs from `zr6ga2ni-q3-d` by more than 0.1 cm⁻¹, which
+    `check` names DOES NOT REPEAT.
+  - A pair difference just above the limit, say 0.15 cm⁻¹, is the case `decider` names as the biggest risk. It
+    is named DOES NOT CLOSE, and nothing above reads it as "the mixing changes the answer" on that alone: the
+    third result of rule 4 already sends the reader to the pair's difference beside 3.5823 and to how far
+    each tight run moved.
+- **Time and cores** [Speculative]. About 48 cores for about 3.8 to 5.5 hours, taking the main session's 3.8 to
+  4.2 (above) and `decider`'s 4 to 5.5 for a tight run, 3 to 3.5 hours for the repeat, and the wait in the
+  queue on top (the 4 to 8 hours of the Time paragraph above was written before the table was read). No core-hour or
+  QOS budget has been read; `sqos` and `sa` above hold the limits per job and per user.
+- **What was not done:** option D, any change to a rule, a limit or the value `1.0d-18`, and a re-read of the
+  Γ `.dyn1` files.
+
+### Next, after the reads and `decider`
+
+- **One free read before step 3** (`decider`'s fifth point), at the login prompt, in `bash`. It lists the
+  nodes of `compute` and prints how many there are of each CPU count and feature list:
+
+  ```bash
+  sinfo -N -h -p compute -o "%c %f" | sort | uniq -c
+  ```
+
+  It was tried here only on made-up lines (this container has no `sinfo`). `-p`, `-N`, `-h`, `-o`, `%c` and
+  `%f` are in the manual page of `sinfo` at slurm.schedmd.com, fetched on 2026-12-16 (the current release;
+  Hazel's version of Slurm was not read), which says that with `-N` and a partition "only one line per node
+  in this partition is shown". If it prints exactly one line, a count in front of `32
+  intel,cascadelake,gold6226,avx,avx2,avx512,sse4_1,sse4_2,ib` (what `sinfo` printed for each of the two
+  earlier nodes), nothing changes. If it prints anything else (a second line, one line with other CPUs or
+  features, no output, or an error), paste it. `decider` would hold the repeat if the partition or its
+  features had changed; one read cannot show that, since several lines may also be what `compute` always
+  had and no earlier read of the whole partition is recorded to set it against, so this read is the first
+  of its kind. Either way the main session asks the owner before anything is made.
+- **Then steps 3 to 6 of "The commands for Hazel", as written there.** Nothing in them changes.
+- **What would stop it:** the read above printing anything but the one line, a line of step 3, 4 or 5 that begins
+  `refusing:` or `FAILED:`, or the owner wanting a change.
+- **Open, for the owner:** the list of "Next, and still open" above stands, with the first item done. Added:
+  whether a second round should be designed now (option D: a `1.0d-16` point to show the trend, a third
+  mixing, or a second q-point). `decider` advised option A, which does not include it; it needs the owner's
+  agreement and a new commit made before any of the three is submitted. This consult does not settle which
+  reading of the `decider` trigger of the section "`decider`" above is meant.
