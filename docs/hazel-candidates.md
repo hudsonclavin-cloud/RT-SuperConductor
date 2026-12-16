@@ -3937,3 +3937,930 @@ It can be run at any time after step 4: while a job is queued or running it ends
   above); whether any of the choices under "Where this goes beyond what the owner chose", here or in the
   section above, should be undone; and, if the reruns agree, whether to run Γ under a third mixing, which
   `decider` suggested to find which Γ is right.
+
+## Stopping-test runs of q-point 3, 2026-12-15
+
+**What this is.** Both mixing reruns of the section above came back outside the limit. This section records
+their outputs, the reads made afterwards, what `ph.x`'s stopping test is in its source, the owner's decision,
+and the rules for three more runs of q-point 3. The rules are in the commit that adds this section, which is
+pushed before any of the three is submitted. The script that applies them is
+`scripts/hpc/threshold_check.py`. Everything here concerns the Zr6Ga2Ni benchmark, which is exempt from the
+privacy rule. None of the commands recorded in this section prints a λ, and none of the outputs it quotes
+holds one: `scripts/hpc/mixing_check.py check` prints λ only once both reruns agree, and they did not.
+`$WORK` is defined in "Pool test and two benchmark runs, 2026-12-10". Figures are from Hazel outputs the
+owner pasted in chat on 2026-12-14 and 15.
+
+### What ran, 2026-12-14 and 15
+
+Steps 1 to 5 of "The commands for Hazel" in the section above were run as written, with one exception named
+under step 5 below.
+
+- **Step 1** moved the Hazel clone from `707ebee` to `ae2624b` by fast-forward, `rc=0`.
+- **Step 2** printed `q3: made …/zr6ga2ni-q3-d`, `q6: made …/zr6ga2ni-q6-d` and `rc=0`. The owner ran it a
+  second time; it printed `already exists, left alone` for both folders and `rc=0`.
+- **Step 3**, the dry run, printed for each q-point the lines that step lists, with `--time=06:00:00` and
+  `--time=13:00:00`, "staged OK: 34 lines written to logs/staging-manifest.txt", and `rc=0`.
+- **Step 4** submitted, `rc=0`, and `squeue` showed the two `ph` jobs `PENDING` and none of the steps behind
+  them:
+
+| q-point | Folder | `ph` job | Cancelled behind it | Node | Start (`sacct`) | Wall time | Limit | State |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | `zr6ga2ni-q3-d` | 2789995 | 2789996 to 2789998 | c026n02 | 2026-12-14T17:38:44 | 03:09:53 | 06:00:00 | COMPLETED |
+| 6 | `zr6ga2ni-q6-d` | 2789999 | 2790000 to 2790002 | c025n04 | 2026-12-14T22:09:10 | 09:21:10 | 13:00:00 | COMPLETED |
+
+- **Step 5, each job's own check,** was run for q-point 3 only (`for n in 3`), while q-point 6 was still
+  `PENDING`. All 18 pieces were "To be done", 9 of one mode and 9 of two. They took 7 to 15 iterations, 185
+  in all. Each piece's last error was its lowest, from 1.689E-16 to 6.814E-15. The last piece was done at
+  11243.5 s. There was no "NO CONVERGENCE" line and one JOB DONE; `zr6ga2ni.dyn3` and 11 coupling files were
+  there; the five lines shown of the `.err` file were gfortran's note on floating-point exceptions, as in
+  the runs of the two sections above. **The same check was not run for q-point 6,** so each of its pieces' iterations and last
+  error have not been read; what is known of it is what `check` printed.
+- **Step 5, the verdict,** was run twice. With q-point 6 still `PENDING` it printed the first line below, a
+  "waiting" line for q-point 6, `RESULT: OUTSIDE: q-point 3 moved by more than 0.1 cm-1 under the default
+  mixing; no lambda read. The owner decides what follows` and `rc=4` (outside takes precedence over a rerun
+  still running, item 4 of the rules above). After both jobs had ended:
+
+```
+q-point 3: job 2789995 COMPLETED after 03:09:53; pieces 0 + 18 = 18; 27 modes; worst difference from zr6ga2ni-q3-a 3.5823 cm-1 (limit 0.1): OUTSIDE
+q-point 6: job 2789999 COMPLETED after 09:21:10; pieces 0 + 27 = 27; 27 modes; worst difference from zr6ga2ni-q6-a 2.7318 cm-1 (limit 0.1): OUTSIDE
+RESULT: OUTSIDE: q-point 3 and q-point 6 moved by more than 0.1 cm-1 under the default mixing; no lambda read. The owner decides what follows
+rc=4
+```
+
+**Under the rules of the section above:** no λ is read; option C is off; what follows is the owner's to
+decide. `decider`'s point 5 there said that with a rerun outside the limit "all six must be rerun under one
+setting shown to converge". No setting has been shown to do that yet. The runs below are a test of one
+candidate for it at one q-point, not that campaign.
+
+**Against what was predicted.** "Either rerun outside 0.1 cm⁻¹" was put at 30% [Speculative]; both were.
+q-point 3 took 03:09:53, inside the 2.0 to 3.7 hours estimated; q-point 6 took 09:21:10, above the 4.5 to 8.3
+hours estimated. Chat gave these two ranges first and, later, 2 to 4 and 4.5 to 8.5 hours; q-point 3 is
+inside both of its ranges and q-point 6 above both of its own. Against the `-a` runs the default mixing took 1.11 times as long at q-point 3 and 1.47 times
+at q-point 6, where the estimate had allowed 0.7 to 1.3 on the basis of Γ alone (AGENTS.md, F43).
+
+### Reads after the result (no λ)
+
+Each was a one-off, read-only command given in chat. Three tools in the repository now make these reads
+(below), all but one: the listing of the environment's `conda-meta` has no replacement.
+
+**Mode by mode at q-point 3** (`zr6ga2ni-q3-a` first, `zr6ga2ni-q3-d` second, cm⁻¹, rounded to 0.01; each
+file's frequencies in the order it lists them):
+
+| Modes | 0.3 / 8 | Default mixing | Moved |
+| --- | --- | --- | --- |
+| 1 | 25.21 | 24.81 | −0.40 |
+| 2-3 | 40.95 | 40.06 | −0.89 |
+| 4 | 89.66 | 89.15 | −0.51 |
+| 5 | 89.74 | 89.54 | −0.20 |
+| 6-7 | 94.82 | 96.47 | +1.66 |
+| 8 | 121.00 | 120.89 | −0.10 |
+| 9 | 121.24 | 120.89 | −0.35 |
+| 10 | 121.24 | 121.34 | +0.10 |
+| 11-12 | 134.30 | 135.94 | +1.64 |
+| 13-14 | 136.04 | 136.00 | −0.04 |
+| 15 | 153.66 | 153.83 | +0.17 |
+| 16 | 159.54 | 159.76 | +0.22 |
+| 17-18 | 161.19 | 161.61 | +0.42 |
+| 19 | 168.54 | 169.04 | +0.51 |
+| 20-21 | 175.19 | 171.60 | −3.58 |
+| 22-23 | 178.26 | 176.57 | −1.69 |
+| 24-25 | 182.89 | 180.75 | −2.14 |
+| 26 | 187.95 | 187.78 | −0.18 |
+| 27 | 223.37 | 223.92 | +0.55 |
+
+- The command marked 25 of the 27 modes as moved by more than 0.1 cm⁻¹; only the pair 13-14 was not marked.
+  The marks were made on the differences before rounding, which is why modes 8 and 10 are marked beside
+  a printed 0.10.
+- The largest, 3.58 at the pair 20-21, is the 3.5823 that `check` printed, from a command that shares no
+  code with the comparison tool. So the comparison tool's reading of the largest difference is not at fault
+  [Certain].
+- The movement is spread over nearly every mode and goes both ways: the three pairs from 175 to 183 cm⁻¹
+  fell by 1.7 to 3.6, and the pairs at 95 and 134 rose by about 1.65.
+- Each pair that the table lists as one (2-3, 6-7 and so on) is a pair in both runs. Modes 8 to 10 are not:
+  they are a single mode below a pair in one run and a pair below a single mode in the other, so paired line
+  by line their three differences are not mode for mode.
+- The symmetry labels of these modes have not been read.
+
+**The setup of the two q-point 3 runs.** `diff` of the two `ph.in` files printed only the two mixing lines
+(`alpha_mix(1) = 0.3` and `nmix_ph  = 8`, in `zr6ga2ni-q3-a` alone). Each `ph.out` printed, once each:
+
+| | `zr6ga2ni-q3-a` | `zr6ga2ni-q3-d` |
+| --- | --- | --- |
+| Program line | PHONON v.7.6 starts on 11Dec2026 at 22:45:40 | PHONON v.7.6 starts on 14Dec2026 at 17:38:55 |
+| Number of MPI processes | 16 | 16 |
+| Threads/MPI process | 1 | 1 |
+| K-points division: npool | 4 | 4 |
+| R & G space division: proc/nbgrp/npool/nimage | 4 | 4 |
+| `alpha_mix` on every iteration | 0.300, on 174 iterations | 0.700, on 185 iterations |
+| Pieces listed | 18 "To be done", none "Done" | 18 "To be done", none "Done" |
+
+`cmp` of the two folders' `tmp/zr6ga2ni.save/charge-density.*` printed nothing, so the charge density is the
+same file in both. Before it submitted, `mixing_check.py` had compared each `-d` folder's inputs,
+pseudopotentials, `package.json`, `CHAIN_MODE.txt`, `tmp/zr6ga2ni.a2Fsave` and
+`tmp/zr6ga2ni.save/data-file-schema.xml` with the base's byte for byte, and `check` compared them again with
+`zr6ga2ni.dyn0`. **Compared by size only, and not by content:** the wavefunction files of
+`tmp/zr6ga2ni.save` and the other files of `tmp/` outside `_ph0`. `mixing_check.py`'s `build` checked the
+size of each against the base's when it made each `-d` folder; for the `-a` folders, made by hand on
+2026-12-11, no such check is recorded. [Likely, from knowledge of QE, not read in its source] `ph.x` computes the
+wavefunctions it needs at these q-points itself, in `_ph0`, which each run made afresh.
+
+**Where and when the four jobs ran** (`sacct`, then `sinfo -N -h -n <node> -o "%N %c %f"` for each node, then
+the newest files of the environment's `conda-meta`):
+
+| Job | Run | Node | Start | Elapsed |
+| --- | --- | --- | --- | --- |
+| 2702047 | `zr6ga2ni-q3-a` | c025n02 | 2026-12-11T22:45:35 | 02:51:40 |
+| 2702059 | `zr6ga2ni-q6-a` | c025n04 | 2026-12-11T22:50:48 | 06:22:08 |
+| 2789995 | `zr6ga2ni-q3-d` | c026n02 | 2026-12-14T17:38:44 | 03:09:53 |
+| 2789999 | `zr6ga2ni-q6-d` | c025n04 | 2026-12-14T22:09:10 | 09:21:10 |
+
+- `sinfo` printed the same for all three nodes: `32 intel,cascadelake,gold6226,avx,avx2,avx512,sse4_1,sse4_2,ib`.
+  That they hold the same processor is a reading of that tag [Likely], as in "Pool test and two benchmark
+  runs".
+- The five newest files of `conda-meta` (`history`, `created_at`, and the records of `qe-7.6`, `elpa` and
+  `scalapack`) are all dated 2026-12-09 16:24, before the first of the four jobs started. So conda's records
+  show no change of the environment between the runs [Certain, as printed]. Software outside conda, and the
+  state of a node, would not show there.
+- **Both q-point 6 runs ran on the same node, c025n04.** One node, one set of conda records, and inputs that
+  differ in the two mixing lines alone gave 2.7318 cm⁻¹.
+
+### What `ph.x` tests before it calls a piece converged
+
+Read in the source of Quantum ESPRESSO at the tag `qe-7.6` (the files fetched from the project's GitHub mirror
+on 2026-12-15), not run.
+
+- `LR_Modules/mix_pot.f90`, lines 73 to 85: `mix_potential` takes the difference D between the potential
+  response that came out of the iteration and the one that went in, sets `dr2` to the square of its norm and
+  `ndimtot` to the number of numbers in it (both summed over the processes), then sets
+  `dr2 = (sqrt (dr2) / ndimtot) **2` and `conv = dr2 < tr2`.
+- `LR_Modules/dfpt_kernels.f90`: `ndim_pot = npert * dfftp%nnr * nspin_mag` (line 216); for a run without PAW
+  the call is `mix_potential(2 * ndim_pot, …, alpha_mix(kter), dr2, npert * tr2_ph / npol, iter, nmix_ph, …)`
+  (lines 404 and 405); `dr2 = dr2 / npert` before the line that prints `|ddv_scf|^2` (lines 466 to 470); the
+  loop is `do kter = 1, niter_ph` (line 243). The accuracy asked of the linear solver starts at `1.0d-2` and
+  is then `min(1.d-1 * sqrt(dr2), thresh)` (lines 264 and 266).
+- `PHonon/PH/phq_readin.f90`, lines 251 to 258: the defaults are `tr2_ph = 1.D-12`, `alpha_mix(1) = 0.7D0`,
+  `niter_ph = maxter` and `nmix_ph = 4`; `maxter` is 150 (`LR_Modules/lrcom.f90`, line 48).
+- `PHonon/PH/phqscf.f90`, lines 143 and 144: a piece that does not converge prints "No convergence has been
+  achieved" and stops `ph.x`.
+
+**What follows from it** [Certain for the arithmetic, given those lines]. With M the number of numbers that
+are mixed (2 × modes of the piece × grid points, for a run that is neither PAW nor magnetic and has no
+spinors, so that `npol` is 1), a piece
+passes when (|D| / M)² is below modes × `tr2_ph`, which is when the printed `|ddv_scf|^2` is below `tr2_ph`.
+|D| is divided by M and not by the square root of M. So the root-mean-square mismatch that a given `tr2_ph`
+lets through is modes × √(2 × grid points × the printed value): it grows with the square root of the
+number of grid points, and the same `tr2_ph` is a looser test in a larger cell or at a higher cutoff.
+
+**Checked against an output, in part.** In the aluminium fixture `tests/fixtures/phonon/al.split-q5.ph.out`
+the one piece that `ph.x` worked on went on past a printed 1.064E-14, which is above the "convergence
+threshold" that the file prints as `1.0E-14`, and stopped at its next value, 7.277E-18
+(`tests/test_phonon_convergence_table.py`). That is one piece of one output, and the piece has one mode, so
+it does not show the factor of modes either. The division by M and that factor are read in the source only. **The benchmark's FFT grid has not been read,** so the size of the mismatch that
+`tr2_ph = 1.0d-14` lets through there is not known; step 2 of the commands below prints the grid.
+
+**Every package uses the same setting.** `tr2_ph = 1.0d-14` stands in the `ph.in` of the benchmark and of
+all 14 other packages under `data/benchmarks/candidates/` (`grep`, 2026-12-15). So if the stopping test is
+the cause, the candidate rule's −5 cm⁻¹ threshold is read from frequencies of the same looseness
+[Speculative that it is the cause; Certain that the setting is shared].
+
+### Reading of the result
+
+**The assumption that failed.** The plan assumed that two runs which `ph.x` calls converged agree far better
+than 0.1 cm⁻¹, so that the mixing changes the route and not the answer (`decider`, 2026-12-11, [Likely]; it
+had already failed at Γ, F42). At q-points 3 and 6 it failed too: 3.5823 and 2.7318 cm⁻¹.
+
+**Odds, as put to the owner on 2026-12-15 after the reads above** [Speculative]:
+
+| Cause | Odds |
+| --- | --- |
+| The stopping test (`tr2_ph = 1.0d-14`) is too loose for this material, so each route stops at a different place | 65% |
+| The mixing changes the answer even when fully converged (another solution, or a fault of `ph.x` with this mixing) | 15% |
+| Runs vary from one run to the next on identical input | 5% |
+| A difference in a file not yet compared (the wavefunction files) | 5% |
+| Something else | 10% |
+
+These replaced three earlier tables given in chat between the result at q-point 3 and the reads above, each
+of which the next read changed (AGENTS.md, F43).
+
+**The strongest argument against the leading cause.** `1.0d-14` is a hundred times tighter than `ph.x`'s
+default, and published phonon work uses such settings without reports of spreads of 2% [Likely, from general
+knowledge, not from a search]. The equations of a metal's response usually damp a leftover mismatch in the
+potential and do not amplify it [Likely, from knowledge of the method]. For a mismatch that passes the test
+to move a frequency by 3 cm⁻¹, the response at these q-points would have to amplify it. q-point 2's piece
+that stalled under the default mixing ("Mixing test on the stalled benchmark piece") would fit such a
+response; it does not show one.
+
+### `decider`
+
+Not consulted before these rules were written. No pass/fail rule and no ranking is changed, and no owner
+decision is reversed. AGENTS.md also asks for it before "a compute campaign that would take more than a day
+of wall time", and that can be read two ways here. The three runs below have time limits of 6, 14 and 14
+hours and are submitted together. From the first start to the last end they take at most 14 hours if they
+start together, and longer by however long one of them waits in the queue: q-point 6's rerun started four
+and a half hours after q-point 3's, though one command submitted both. The sum of the three limits is 34
+hours. The main session read the trigger as the time from the first start to the last end with all three
+started together, which is under a day; by the sum of the limits, or with a long wait in the queue, it is
+over one. The owner has not ruled on which is meant. So
+that this need not be settled first, **`decider` is consulted after the reads of step 2 below and before
+step 3 is run.** Those reads give what it would ask for: how low each piece's error went at `1.0d-14` and how
+fast it fell. Its advice is recorded in this document before anything is submitted. Besides that, **it is
+required before** any change to the 0.1 cm⁻¹ limit or to rule 1, before a setting (`tr2_ph`, the mixing) is
+chosen for the benchmark's run of record, before a time limit here is raised, and before all six q-points
+are run again.
+
+### The owner's decision (2026-12-15)
+
+The main session's question, as put in chat: "Do you want me to write and push the rules and script for three
+q-point 3 runs: R (an unchanged repeat of the default-mixing run), T-d (default mixing with the
+10,000-times tighter stopping test) and T-a (0.3 mixing with the same tighter test), for you to submit on
+Hazel after the push?" The same message said that this record would be written together with the rules. The
+owner answered, as typed: "yes write it all write as many new scripts". Read here as: yes to the three runs,
+their rules and their script, and to the record; and helper scripts are wanted. The owner was told "48 cores
+for about 4 to 6 hours [Speculative]"; the estimate below is wider.
+
+### The rules, written before any of the three was submitted
+
+1. **The runs.** Three folders are made from `zr6ga2ni-full-nk4` as the `-d` folders were, each with its own
+   `ph.in`:
+
+   | Folder | `ph.in` | Mixing | `tr2_ph` | Question |
+   | --- | --- | --- | --- | --- |
+   | `zr6ga2ni-q3-r` | `zr6ga2ni-q3-d`'s, byte for byte | default | `1.0d-14` | Does an unchanged run repeat itself? |
+   | `zr6ga2ni-q3-td` | `zr6ga2ni-q3-d`'s with its `tr2_ph` line changed | default | `1.0d-18` | Do the two mixings meet under the tighter test? |
+   | `zr6ga2ni-q3-ta` | `zr6ga2ni-q3-a`'s with its `tr2_ph` line changed | `alpha_mix(1) = 0.3`, `nmix_ph = 8` | `1.0d-18` | The same question, from the other mixing |
+
+   The tight runs set `tr2_ph = 1.0d-18`, ten thousand times tighter than `1.0d-14`; nothing else in their
+   `ph.in` differs from the run they are set against. Each runs as the chain's `ph` step with 16 MPI processes,
+   4 pools and one thread for each process, as the `-a` and `-d` runs did, with a time limit of **06:00:00**
+   for the repeat and **14:00:00** for each tight run. A job stopped at its limit is not resumed; it is no evidence (item 2).
+2. **Evidence.** A run is evidence only when its job ended `COMPLETED` and its folder passes these checks:
+   the base's inputs, pseudopotentials, `package.json`, `CHAIN_MODE.txt`, `zr6ga2ni.dyn0`,
+   `tmp/zr6ga2ni.a2Fsave` and `tmp/zr6ga2ni.save/data-file-schema.xml`, byte for byte (the other files of
+   the ground state are not compared); the `ph.in` of item 1, byte for byte; a log of the job's `ph` step under `logs/`;
+   the `.dyn3` file for the right q-vector; q-point 3's coupling files, each naming its q-vector; a `ph.out`
+   that names the program that wrote it, starts `ph.x` once and the q-point once, gives its number of pieces
+   once and lists that many, has every piece converged in this run and none kept from an earlier one, has no
+   "No convergence" and has JOB DONE; the program, version, MPI processes, pools and threads for each process
+   that `zr6ga2ni-q3-a` and `zr6ga2ni-q3-d` name; a `ph.out` that is not byte for byte that of
+   `zr6ga2ni-q3-a`, of `zr6ga2ni-q3-d` or of another of the three runs; the "convergence threshold" this run
+   was to ask for; as many pieces with iterations as the q-point lists; every piece's last `|ddv_scf|^2`
+   printed and not above that threshold (`ph.x` prints three decimals, so a value just below the threshold
+   can print as equal to it); and on every iteration the `alpha_mix` this run was to use. Where this list and `run_state()` in the script committed
+   together with this section differ, that script applies. Any other end, a stall at the limit or a
+   "No convergence" included, is **no evidence**.
+3. **The comparisons.** Each is of two `zr6ga2ni.dyn3` files by the comparison tool's own reader: all 27
+   modes (q-point 3 has no translations), the worst difference, and for the first two the limit: within
+   **0.1 cm⁻¹** is within, and a difference equal to the limit counts as within it.
+   - **The repeat:** `zr6ga2ni-q3-r` against `zr6ga2ni-q3-d`.
+   - **The tight pair:** `zr6ga2ni-q3-td` against `zr6ga2ni-q3-ta`.
+   - **With no limit on them:** `zr6ga2ni-q3-td` against `zr6ga2ni-q3-d`, and `zr6ga2ni-q3-ta` against
+     `zr6ga2ni-q3-a`: how far each mixing moved when the test was tightened.
+   - Before any of these, `zr6ga2ni-q3-a` and `zr6ga2ni-q3-d` are read again. Unless their worst difference
+     still prints as **3.5823 cm⁻¹**, and their `ph.out` files name one program version, one number of MPI
+     processes, one number of pools and one number of threads for each process, nothing is judged.
+   - Two `.dyn3` files that are byte for byte the same count as within the limit here, and the line says
+     so: a run that repeats exactly writes the same file. What ties a folder's outputs to its job is in
+     item 2, and it is only this: `sacct` gives the job as `COMPLETED`, a log of that job is under `logs/`,
+     and the `ph.out` is no copy of another folder's. That guards against a mistake, not against a folder
+     edited on purpose. Each run's line gives the start time its `ph.out` prints, to set beside `sacct`'s.
+4. **The four results.** A result is given only when all three runs are evidence. Each name says what was
+   observed and no more. The reading beside it is an inference, with its label, and the lines `check` prints
+   give the observation only.
+   - **CLOSES AND REPEATS:** the tight pair is within the limit and so is the repeat. Reading [Likely then]:
+     the stopping test at `1.0d-14` was the cause at this q-point.
+   - **CLOSES, DOES NOT REPEAT:** the tight pair is within the limit and the repeat is not. Observed then: the
+     two mixings agree at `1.0d-18`, and the one unchanged run at `1.0d-14` differs from the run it repeats
+     by more than the limit. Reading [Speculative then]: either a run at `1.0d-14` does not reproduce itself
+     to 0.1 cm⁻¹ here, or the shell, the node or the state of the machine differed between the two runs; one
+     repeat cannot tell these apart (below). No run at `1.0d-18` is repeated, so this result does not show
+     that the tighter test removes such a variation. It shows that two runs at `1.0d-18` under two mixings
+     agree.
+   - **DOES NOT CLOSE, REPEATS:** the tight pair is outside the limit and the repeat is within it. Observed
+     then: the one unchanged run agrees with the run it repeats, and the two mixings still differ at
+     `1.0d-18`. Reading [Speculative then]: the mixing changes the answer, or `1.0d-18` is itself still too
+     loose here, or the tight runs vary from one run to the next, which nothing here repeats. This result
+     does not tell these apart; the first things to read are the tight pair's difference beside the
+     3.5823 cm⁻¹ of the earlier pair, and how far each tight run moved from its `1.0d-14` run.
+   - **DOES NOT CLOSE, DOES NOT REPEAT:** both are outside. Observed then: the one unchanged run differs from
+     the run it repeats by more than the limit, and the two mixings still differ at `1.0d-18`. Reading
+     [Speculative then]: a frequency from a run made this way on Hazel cannot be read to 0.1 cm⁻¹ until the
+     cause is found. It does not say which cause.
+   - While any of the three is queued or running the result is "not yet". Once none is, a run that is not
+     evidence makes the result "no evidence". A read that cannot be made (for example when `sacct` gives no
+     single state, or the two earlier runs are not what they were) gives "cannot judge".
+   - **No limit or rule is changed by any of the four.** The 0.1 cm⁻¹, rule 1, the candidate rule and the
+     recipe for the benchmark stay as they are, and no λ is read. What follows each is the owner's to decide,
+     with `decider` first where the section above requires it.
+5. **No change after a result.** The runs, their settings, the limits and the names of the results are
+   constants in the script, which has no option that changes them. A test
+   (`test_the_rules_are_the_ones_written_down_before_the_runs`) checks them against the sentences of this
+   subsection that state them, and holds two SHA-256 values: of this subsection, from its heading to the next
+   heading of its level, with every run of spaces and line breaks counted as one space; and of the text of
+   the file `scripts/hpc/threshold_check.py`, with each line ending read as a line feed. So no sentence here and no line of that script changes without
+   a change to that test, which a commit shows. That is a guard against a change that goes unnoticed, not
+   against one made on purpose: a commit that changes the text or the script together with its hash passes.
+   It also does
+   not cover the modules the script imports (`mixing_check.py`, `join_phonon_q_points.py`,
+   `compare_phonon_runs.py`, `phonon_convergence_table.py` and `phonon_mode_table.py`) or the two that those
+   import in turn (`phonon_chain_report.py` and `progress_page.py`). They make several of
+   the checks of item 2 and hold the 0.1 cm⁻¹; the test checks that value, and nothing pins the rest of them.
+   Nor does it cover the chain script, which `submit` runs and whose `ph` job `submit` compares with the one
+   each run is to have before it sends anything ("The scripts", below).
+   A limit, a run or what counts as evidence can be changed only by a new commit made before any of the three
+   is submitted. If a fault of the script or of one of those modules is found after that, it is corrected by
+   a commit that names the fault, and the record keeps what `check` printed before the correction beside
+   what it prints after it.
+
+**What this test can and cannot show.**
+- It is one q-point of six. It says nothing direct about Γ or q-points 2, 4, 5 and 6.
+- If it closes, two routes that end in the same place are strong evidence, not proof, that `1.0d-18` is
+  tight enough at q-point 3 [Likely then]. It does not show which setting between `1.0d-14` and `1.0d-18`
+  would be enough, what all six q-points would cost at it, or anything about λ.
+- The two lines with no limit show how far each `1.0d-14` run stood from its own tighter run. If the tight
+  pair closes, that is how far each was from the answer the two share.
+- One repeat cannot measure a spread; it can only show whether one unchanged run came back within the limit.
+  The repeat may run on another node than `zr6ga2ni-q3-d` did; `check` prints the node.
+- Each job inherits the environment of the shell that `submit` is run from, less what `submit` withholds
+  ("The scripts", below): the chain gives `sbatch` `--export=ALL`. The `-a` and `-d` jobs inherited theirs in
+  the same way, and those shells were not recorded. So a repeat outside the limit cannot tell a run that
+  does not reproduce itself from a shell that differed, and nothing here records the shell of the three
+  runs either. The three jobs run without nine start-up variables of bash and without the functions that the
+  shell exports, where the `-a` and `-d` jobs had whatever their shells held of these; `submit` prints the
+  names of the ones it kept back.
+- Whether `ph.x` can reach `1.0d-18` here is not known. The accuracy it asks of its linear solver tightens
+  with the error (above), to about 1e-10 at the end. On aluminium one piece printed 7.277E-18 (the fixture
+  above), so a value that low is within reach of its arithmetic there; that says nothing of this cell. A run
+  that stalls gives no evidence; the convergence table of its `ph.out` (below) then shows how low each piece
+  got.
+- No test stands behind the 0.1 cm⁻¹ at this q-point; it is carried over, as before.
+
+**Predictions [Speculative].**
+
+| Outcome | Chance |
+| --- | --- |
+| No evidence from at least one run (a tight run stalling, most likely) | 30% |
+| CLOSES AND REPEATS | 43% |
+| CLOSES, DOES NOT REPEAT | 3% |
+| DOES NOT CLOSE, REPEATS | 20% |
+| DOES NOT CLOSE, DOES NOT REPEAT | 4% |
+
+**Time [Speculative].** The repeat has the input of `zr6ga2ni-q3-d`, which took 03:09:53: about 3 to 3.5
+hours, on the basis of that one run. For the tight runs there is no timed basis. `zr6ga2ni-q3-d` took 185
+iterations and 11243.5 s to its last piece and `zr6ga2ni-q3-a` 174 iterations and 10160.5 s, about a minute
+an iteration. How fast the error falls from one iteration to the next has not been read, and later
+iterations cost more because the linear solver is asked for more. Taking 1.3 to 2.5 times the `1.0d-14`
+times gives about 4 to 8 hours each. Step 2 below prints each piece's first and last error and its
+iterations, from which the fall per iteration can be read before anything is submitted; if that shows the
+tight runs cannot end inside 14:00:00, the limit is changed by a new commit first (item 5), after
+`decider`.
+
+**Space.** Each new folder starts as a copy of the base's `tmp/` without `_ph0` (5.5G and 272 files, from the
+read recorded in the section above), and `ph.x` then writes its own `_ph0`, whose size and file count for a
+finished q-point have not been read; step 2 below reads them. Three copies are about 16.5 GB and 816 files
+before `_ph0`. That section's `quota_display` read showed 1.658 TB of 20.00 TB and 471,210 of 1,000,000 files
+in use, before the two `-d` folders were made; step 2 reads it again.
+
+### Where this goes beyond what the owner chose
+
+Each of these is the main session's choice. The owner's "as many new scripts" is read as covering the helper
+tools; the owner has not been asked about the rest.
+
+- **The time limits,** 06:00:00 and 14:00:00.
+- **The value `1.0d-18`,** put to the owner as "10,000-times tighter".
+- **What counts as evidence, the comparisons and the 0.1 cm⁻¹** (items 2 and 3), the names of the four
+  results and what the section says each means.
+- **A repeat that is byte for byte the same counts as within the limit,** where `mixing_check.py` gave
+  "cannot judge" for a rerun that was byte for byte the `-a` folder's.
+- **The script refuses** unless the `ph.in` of `zr6ga2ni-q3-a` and of `zr6ga2ni-q3-d` are exactly the base's
+  with the edits recorded for them, and it cancels the `q2r`, `matdyn` and `report` jobs that the chain
+  queues behind each `ph` job, as `mixing_check.py` does.
+- **What `submit` withholds, refuses, compares and leaves behind:** it keeps from the chain the fourteen
+  settings that the chain reads from its environment, nine variables that bash takes in when it starts a
+  script and the functions the shell exports, and passes on the rest of the shell it is run from; it refuses
+  while the shell sets a variable that `sbatch` reads as an option of a job, and names the other `SLURM_`
+  variables it passes on;
+  before anything is sent it compares the `ph` job that the chain's own dry run would send with the one each
+  run is to have, and refuses on any difference; and a `.submitting` file, which it creates beside a folder
+  before it sends that folder's jobs, is left when a `submit` does not end cleanly and stops the next one ("The scripts", "If submit
+  names variables that sbatch reads" and "If a submit is cut off", below).
+- **The pin of the script, and how a fault found after submission is corrected** (item 5).
+- **`decider` after step 2,** and not before the rules were written.
+- **The three helper tools** below.
+- **A setting for every test of the repository:** `pyproject.toml` now tells pytest to remove the folder of a
+  test that passes when that test ends ("Tests", below).
+- **The wider time estimate** than the one the owner was told.
+- `scripts/hpc/mixing_check.py`, the script of the rules above, is not changed.
+
+### The scripts
+
+**`scripts/hpc/threshold_check.py`** has three steps: `prepare` makes the three folders, `submit` sends the
+three `ph` jobs (`--dry-run` shows them and sends nothing), and `check` reads the jobs and applies the rules
+above (`--modes` adds the mode-by-mode tables of the repeat and of the tight pair). It runs on the login node
+and does no calculation. Its docstring lists what each step checks and each exit status. The verdict of
+`check` is its last line, which begins `RESULT:`, together with the status: 0 CLOSES AND REPEATS, 1 CLOSES,
+DOES NOT REPEAT, 4 DOES NOT CLOSE (the line says whether the repeat held), 2 cannot judge, 3 not yet, 5 no
+evidence, 6 the tool itself failed. A run with no `RESULT:` line gives no verdict, whatever its status.
+
+`submit` gives the chain `CHAIN_MODE=full`, `START_AT=ph`, `NK=4`, `LAUNCHER="mpirun -np 16"`, `OMP_THREADS=1`
+and the run's time limit as `PH_TIME`. It keeps from the chain every one of the fourteen settings that the
+chain reads from its environment, whatever the shell it is run from holds for them (a test compares the
+script's list of them with the chain script). It also keeps back nine variables that bash takes in from its
+environment when it starts a script, and the functions that the shell exports (`BASH_FUNC_…`). `BASH_ENV`
+names a file that bash runs before the script, which could set any of the fourteen again; `SHELLOPTS` and
+`BASHOPTS` switch shell options on; `POSIXLY_CORRECT` and `POSIX_PEDANTIC` switch POSIX mode on;
+`BASH_COMPAT` sets the version of bash whose behaviour the script gets; `CDPATH` changes where a `cd` to a
+relative path goes, and makes it print the folder; `FUNCNEST` limits how deep one function may call another;
+`TMOUT` is a time limit on `read`; and an exported function stands in for any command of its name. `submit`
+prints the names, not the values, of those of the nine and of the functions that the shell sets; the
+fourteen settings it keeps back without a line. The rest of the shell's environment is passed on as it
+stands, `PATH` and `LD_PRELOAD` with it, and each job inherits it, because the chain gives `sbatch`
+`--export=ALL,OMP_NUM_THREADS=1`; the shell that submitted the earlier reruns was not recorded, so there is
+nothing to set it against.
+
+The fourth version of this commit kept back six of the nine, a list written partly from memory. A review of
+that version found two more by running them: with `FUNCNEST=1` the chain's own check of `la2F`, which calls
+one function from another, no longer stopped a copy whose `scf.in` sets it, and the dry run's `sbatch` lines
+were the same (the reviewer's run, not repeated here; for these three runs `submit` compares the input files
+with the base's byte for byte before it runs the chain), and `POSIX_PEDANTIC` switched POSIX mode on as
+`POSIXLY_CORRECT` does. The list was then made again from bash itself: the 40 names of the table
+`special_vars` in `variables.c` of bash 5.2.21 (the source in Ubuntu's archive; the version this container
+runs), the 53 names under "The following variables are used by the shell" in its manual page, and
+`SHELLOPTS`, `BASHOPTS`, `POSIX_PEDANTIC`, `BASH_ARGV0` and `BASH_LOADABLES_PATH`: 67 names in all, and an
+exported function. Each was set in turn for two small scripts, and what they printed was set against a run
+with none of them; two such plain runs printed the same. The scripts expand globs, `cd` to a relative path,
+write over a file, call one function from another, read a here-document, use `getopts`, compare two
+strings, split a string into words, look a command up on `PATH` and run it, and `read` and `select` from a
+pipe that takes two seconds. Twelve names and the function changed what was printed: the nine above; `PATH`
+and `HOME`, which are passed on because the chain and the jobs need them; and `LC_ALL`, where bash only
+warned that the locale is not installed, so what a locale changes could not be tried here (this container
+has the C locales only) and the locale variables are passed on. The other 55 changed nothing there, `ENV`,
+`GLOBIGNORE`, `IFS`, `EXECIGNORE`, `OPTIND` and `TMPDIR` among them, and are passed on. `TMOUT` cut short a
+`read` from the slow pipe; the chain's one `read` reads a file. The two scripts are not kept in the
+repository. So the nine and the function are what one version of bash did to two small scripts, not a list
+of everything that can change what a shell script does.
+
+**If submit names variables that sbatch reads.** While the shell sets any variable that begins `SBATCH_`, or
+`SLURM_CLUSTERS` or `SLURM_HINT`, `submit` refuses with status 1 before it runs the chain or its dry run, with
+`--dry-run` as well, and names them without their values. `sbatch` reads each of these as an option of every job it is given:
+`SBATCH_ARRAY_INX` as `--array`, `SBATCH_MEM_PER_NODE` as `--mem`, `SBATCH_PARTITION` as `--partition`, and
+the last two as `--clusters` and `--hint`. An option on its command line comes before them, and the chain
+gives the `ph` job no `--array` and no `--mem`, so those two would take effect. (This is from "INPUT
+ENVIRONMENT VARIABLES" in the manual page of `sbatch` in Slurm 23.11, read in Slurm's repository on GitHub
+on 2026-12-15; Hazel's Slurm version has not been read.) The chain's dry run prints its own command line and
+none of these, so the comparison below could not see what they change. A review of the third version of this
+commit found this; that version printed their names and passed them on. If `submit` refuses in this way, do
+not `unset` them at once: whether the `-a` and `-d` jobs were submitted from a shell that set the same
+variables is not recorded, and a repeat that leaves out an option the earlier run had is not an unchanged
+repeat. Paste the line in chat; what the two earlier jobs were given can then be read with `sacct` and set
+beside the variables. The other `SLURM_` variables that the same part of the page lists (`SLURM_CONF`,
+`SLURM_DEBUG_FLAGS`, `SLURM_EXIT_ERROR`, `SLURM_STEP_KILLED_MSG_NODE_ID` and `SLURM_UMASK`) are not given
+there as options of a job and are passed on, as are the variables that Slurm sets inside a job. So `submit`
+is run from the login prompt and not from inside a job. It names every `SLURM_` variable that the shell sets
+in a `note:` line of its own, without the values. `SLURM_CONF` is the one to look for there: the page gives
+it as "The location of the Slurm configuration file", so a shell that points it at another file could
+change what `sbatch` gives a job, and neither the dry run nor this tool would show that. A review of the
+fourth version of this commit raised it, with the label [Likely]; that version passed it on without a line.
+It is named and not refused, because whether Hazel sets it in every login shell has not been read, and if
+it does, a refusal would stop every submit. What `sbatch` does when it names another file was not tried.
+
+**Before anything is sent,** `submit` runs the chain's own dry run (`DRY_RUN=1`) on each of the three
+folders, with the command and the environment that the real run will have, and reads the `sbatch` lines it
+prints. It refuses, and sends nothing, unless the jobs are `ph`, `q2r`, `matdyn` and `report` in that order
+and the `ph` job has exactly these twelve options: `--parsable`, the job name `rtsc-zr6ga2ni-ph`,
+`--partition=compute`, `--qos=normal`, `--nodes=1`, `--ntasks=16`, the run's time limit, the run folder as
+`--chdir`, `--export=ALL,OMP_NUM_THREADS=1`, the two log files, and `--wrap="mpirun -np 16 ph.x -nk 4 -in
+ph.in > ph.out"`. Another option (`--mem`, a dependency) or one given twice is a difference too. A dry run
+that fails also stops the submit. This compares what the dry run prints, and no more than that: another
+`sbatch`, `mpirun` or `ph.x` earlier on `PATH` would not show there; what `sbatch` adds from its
+configuration (the site's, or the file that `SLURM_CONF` names) is not printed; and nothing compares the options of the three jobs behind
+`ph`, which are cancelled. The dry run is the chain script run by bash with the shell's `PATH`, so a program
+that stands on `PATH` under the name of a command the chain calls could send a job in a dry run as well. (A
+review of the third version of this commit did that with an exported function, which that version passed
+on: the dry run called `sbatch`. Functions are now kept back.) The dry runs of all three come first and the
+real runs follow; a chain script or a `chain.conf` changed between the two would not be seen, and by the
+time of the real run each dry run has written its folder's `run/logs/staging-manifest.txt`.
+
+**If a submit is cut off.** This covers a `submit` that fails as well, and two that are started at about the
+same time. Before `submit` runs the chain for real on a folder it creates `<folder>.submitting` beside it,
+with one line that names the machine, the process number and a random mark of that `submit`. It
+creates the file and does not write over one that is there: if the file is there by then, or if `<folder>.ids` has appeared
+since `submit` looked for it, it stops with status 3, having sent nothing for that folder, and says which `ph`
+jobs it had submitted before that. Two `submit` commands started together both find no such file at first.
+A review of the third version of this commit started two at once against the stand-ins, and the repeat's
+`ph` job was sent twice: that version wrote the file where this one creates it. That only one of the two
+goes on rests on the file system refusing to create a file that exists, which has not been tried on Hazel's.
+It creates `<folder>.ids` in the same way, as soon as the chain has printed a `ph` job number,
+and writes it again with each later line. Once it has started the chain, it removes the `.submitting` file only when five things hold: the chain
+ended with status 0; it printed its `ph` job number; `scancel` did not fail; `<folder>.ids` is the file this
+`submit` created; and the `.submitting` file still holds the line this `submit` wrote into it and no more
+(it is read as text, so a copy of that line with other line endings counts as the same). When the
+chain is killed, ends with another status whether or not it had printed a `ph` job number, or ends with
+status 0 and printed none, and when `scancel` fails, the file is left. If someone had removed it meanwhile,
+`submit` creates it again; if it holds anything but what this `submit` wrote into it, `submit` adds a line to
+it, so that no other `submit` takes the file for its own and removes it. After Ctrl-C or a dropped login it
+stays as it was, with nothing added, since `submit` itself has ended.
+The reason is that `sbatch` can have taken a job whose number the chain never printed. The chain reads each
+number as `$(sbatch …)` under `set -e`, so an `sbatch` that takes a job and then ends with a status other
+than 0 ends the chain with no line for that job. A review of the second version of this commit made the
+stand-in for `sbatch` do that, and the script of that version then removed the file and a second `submit`
+sent `ph` again (F43 in `AGENTS.md`). Whether Hazel's `sbatch` ever does that has not been tried. Before the
+chain is started, `submit` removes the file it has just created in two cases, in each of which it has sent
+nothing for that folder: `<folder>.ids` has appeared since it looked, or the chain cannot be started at all.
+
+A review of the fourth version of this commit removed the `.submitting` file by hand while the `submit` that
+had created it was still inside `sbatch`, and then started a second `submit`, which found neither file and
+sent the repeat's `ph` job as well. In that version the second wrote its `<folder>.ids` over the first's, so
+the first's job number ended in no file, and a `submit` removed whichever `.submitting` file was there when it
+finished, another's included, so none was left. Nothing here prevents the second send: a `submit` that finds no `.submitting`
+and no `.ids` file cannot know that another is at work. What the script does now is keep both numbers and
+leave a file. Whichever of the two comes second to `<folder>.ids` does not write over it: it writes its own
+`ph` job's number into the `.submitting` file (the one place where `submit` writes over that file), says
+that the job is in no `.ids` file, gives the `scancel` command for it, and ends with status 3. If `scancel`
+or the chain has failed as well, the `FAILED:` line is that failure's: it lists the `ph` job among those
+submitted and gives no `scancel` command for it, and the `.submitting` file is what says that the job is in
+no `.ids` file. A `submit`
+that finds anything but its own line in the `.submitting` file when it comes to remove it leaves the file,
+says that the run may have been sent twice and that its own `ph` job is the one in `<folder>.ids`, and ends
+with status 3. A file that is simply gone by then, with `<folder>.ids` this `submit`'s own, is noted in a line
+and is no fault: by the order in which each `submit` creates and reads the two files, a second one that had
+sent the run would have come first to the `.ids` file or would still have a `.submitting` file of its own
+there. That was reasoned from the code and tried on the cases the tests list, not on every order of events.
+
+A review of the fifth version, made on the working tree before it was committed, found no order that
+defeats the sentence above, and found another, on the path of a failure. It
+held two such submits inside `sbatch`, the first with its file removed by hand and the second with its own
+file in that place, and made the first one's `sbatch` take a job and end with status 1. The first found a
+file there, left it as it was and failed; the second then ended well and removed the file as its own. So a
+`ph` job that no file named was queued, no `.submitting` file was left, and a third `submit` went on. Now a
+`submit` that fails adds a line to a file that is not its own, and a `submit` removes the file only if it
+holds that submit's line and no more, so the second fails as well and the file stays, with both lines. Two
+gaps are not closed. Between the moment a `submit` reads the file and the moment it removes it, a line that
+another adds is lost with the file, and so is what another writes over it at a second send, with the number
+of a `ph` job that is then in no file but in that submit's own `FAILED:` line (a review of this version, made
+on the working tree, found the second case by reading the code; it was not reproduced, since the two steps
+are a few lines of Python apart). And nothing adds a line after Ctrl-C or a dropped login: if another
+submit's file stood in the place of the interrupted one's by then, that other removes it when it ends well.
+Each of these, like the cases above, needs a `.submitting` file removed by hand while its `submit` is at
+work.
+
+So before a `.submitting` file is removed by hand, the `submit` that created it must have ended. The
+refusal that names the file quotes its first line and says how many more lines it has (each line is from one
+`submit`; `cat` shows them). On the machine that the first line names, `ps -p` with the process number it
+names prints a process under its header only while that `submit` is running (seen here with `ps` of procps;
+not tried on Hazel).
+(`sbatch --parsable` prints the job number, a semicolon and a cluster's name where Slurm names a cluster, by
+the same manual page; on 2026-12-14 the chain printed plain numbers on Hazel, since `mixing_check.py` records
+and cancels only job numbers that are all digits, and it did both.)
+A `.submitting` file means that another `submit` is at work at that moment, or, if none is, that jobs of
+that folder may be queued which the tool did not record
+or did not cancel. While one is there `submit` refuses for all three folders and sends nothing. By hand, then: first see that no `submit` is still at work (the line above); `squeue -u $USER -o "%.10i %.24j %.8T %Z"` lists the jobs with the folder
+each runs in; cancel every `q2r`, `matdyn` and `report` job of that folder; if `<folder>.ids` names a `ph`
+job, that job is recorded and stays, and every other `ph` job of that folder is cancelled (a `.submitting`
+file whose line begins "the submit of" names one that a second `submit` sent, and a line that begins "left
+by the submit of" is from one that failed beside another's file and names no job); if it names none, cancel any
+`ph` job of that folder; then remove the `.submitting` file. A folder whose `ph` job was cancelled after it had started holds `run/tmp/_ph0` or
+`run/ph.out`, which `submit` refuses: remove the folder and its `.ids` file and run `prepare` again. None of
+this has been tried on Hazel. That `%Z` prints the job's working directory is from the manual page of
+`squeue` in Slurm 23.11, read in Slurm's repository on GitHub on 2026-12-15, and not from a run on Hazel,
+whose Slurm version has not been read.
+
+**Three tools that read and give no verdict.** They replace the one-off commands of "Reads after the result":
+
+- `scripts/hpc/phonon_convergence_table.py <ph.out> …` prints, for each piece of a `ph.x` run, its modes,
+  iterations, seconds, and first, last and lowest `|ddv_scf|^2`, with the threshold asked for, the FFT grid
+  and each `alpha_mix` with its count of iterations. It prints no frequency.
+- `scripts/phonon_mode_table.py <first>.dynN <second>.dynN` lists two runs' frequencies of one q-point side
+  by side with how far each moved. It prints frequencies, so for a candidate its output is a result and stays
+  where AGENTS.md keeps such results.
+- `scripts/hpc/compare_run_setup.py <first folder> <second folder>` lists what differs between two run
+  folders besides their results: the settings of `ph.in`, the other inputs and pseudopotentials, the
+  ground-state files (the wavefunctions by size, or by SHA-256 with `--hash-all`), how `ph.x` ran, and, where
+  `sacct` and `sinfo` are on `PATH`, the jobs and nodes. It reads no frequency and no coupling value.
+
+**Tests.** `tests/test_threshold_check.py` (173 tests as pytest counts them, each case of a test that runs
+on several cases counted once) builds the benchmark's folders as they stand on Hazel after the reruns of
+2026-12-14, with made-up frequencies and stand-ins for `sbatch`, `scancel` and `sacct`, and runs the real
+chain script in them. The made-up files have 6 modes, not 27. Among other cases it covers: each of the four
+results with its exit status; a difference equal to the limit; a repeat that writes the same file; "not yet"
+for a job that is pending, running or completing; 29 ways in which a run gives no evidence, among them a
+`ph.out` copied from another folder, four threads for each process, two pools, a last error just above the
+threshold in every piece or in one, a tighter threshold than the run was to ask for, and a second mixing
+beside the run's own; a last error that prints as the threshold itself, which is evidence; the two earlier
+runs changed since; a `sacct` that fails, prints nothing or prints two lines; a second `submit` that sends
+nothing; a chain that stops after the `ph` job; a failed `scancel`; an `sbatch` that takes a job and then
+ends with a status other than 0, for the `ph` job and for the job behind it; a chain that fails and names no
+`ph` job; a `submit` cut off by a kill signal as `sbatch` returns the `ph` job, and by the interrupt of
+Ctrl-C once the `ph` job is recorded; a chain killed under `submit`; a chain that cannot be started; a chain
+that ends with status 0 and names no `ph` job; a `.submitting` file beside any of the three folders; another
+submit's `.submitting` file or `.ids` file that appears while this one makes its dry runs, at the first folder
+and at the second (four cases; the stand-in for the other submit is a line added to the chain script, so
+they do not depend on timing); two submits started at the same moment as two processes, which send three
+`ph` jobs between them whichever is first; a `.submitting` file removed by hand while the chain runs, which
+is noted; the same with another submit's file put in its place, and with another submit's `.ids` file there
+first (with `scancel` working and failing), where nothing of the other's is written over or removed and the
+`ph` job's number is kept; a failure after the file was removed (an `sbatch` that fails, a `scancel` that
+fails), where the file is there again; the same two failures with another submit's file in its place, where a
+line is added to that file, and one with a folder in its place; the case of the review of the fourth version
+as two processes, the first held inside `sbatch` until the second has finished; the case of the review of the
+fifth as two processes, both held inside `sbatch`; a refusal that quotes the first line of a file of two and
+says that there is one more; a copy
+cut short; a `ph.in` that does not read back as written; what the chain is given when the shell already holds
+each of its fourteen settings, and that the script's list of them is what the chain script reads; a
+`BASH_ENV` file that would set three of them (the pools, the time limit and `DRY_RUN`), which is not run, in
+a dry run and in a real submit; a chain changed in seven ways (two pools, another time limit, a memory limit, four threads, another
+launcher, a start at the ground state, a local run), each refused before anything is sent, in a dry run and
+in a real submit; the comparison of the `ph` job's options one by one; a real submit whose dry run fails; a
+shell that sets a variable which `sbatch` reads as an option (four cases, each in a dry run and in a real
+submit), and three other `SLURM_` variables, which are named in a line and not refused, in a dry run and in
+a real submit; a shell that sets none of these, which gets no `note:` line; each of the nine start-up variables and an
+exported function (ten cases, each in a dry run and in a real submit), where the chain script and the
+stand-ins for `sbatch` and `scancel` record the environment they are given and none holds the name; an
+exported function under the name of a command the chain calls, which would call `sbatch` in the dry run and
+does not; that the two paragraphs which the script's messages cite are in this section; and that `check`
+changes nothing on disk and reads no coupling value. One test holds the rules' own sentences and the two SHA-256 values of item 5. The three
+helper tools have `tests/test_phonon_convergence_table.py` (13 tests, several of them on two real aluminium
+outputs of `ph.x` 7.6), `tests/test_phonon_mode_table.py` (11) and `tests/test_compare_run_setup.py` (25).
+
+These tests build their folders by running the real staging, which copies the repository's 26 pseudopotential
+files into every run folder, so one test's folders came to 57 MB here (`du -sm`). A run of
+`tests/test_threshold_check.py`, `tests/test_mixing_check.py` and `tests/test_compare_run_setup.py` that kept
+every test's folder (246 tests) left 11,832 MB in pytest's temporary folder, and pytest by default keeps the
+folders of its last three runs; in this container they had reached 28 GB before anyone looked (F43).
+`pyproject.toml` now sets `tmp_path_retention_policy = "failed"`, so that pytest removes the folder of a test
+that passes when that test ends. `tests/test_collection_scope.py` has a test of that, and one that shows the
+folder kept when the setting is taken out. The folder of a test whose own body fails is still kept. That of a
+test which fails in a fixture, before its body or after it, is removed as well (pytest 9.1.1; a review of
+the fifth version read the first case in pytest's source and a review of this version named the second, and
+a trial of three tests here showed both), so what a failing fixture built is not there
+to look at afterwards unless the run is given `-o tmp_path_retention_policy=all`. No test here holds pytest
+to that. The setting applies to
+every test of the repository, and this is the first `[tool.pytest.ini_options]` table in `pyproject.toml`.
+
+A mutation check of `threshold_check.py` (92 small changes to the script, one at a time, on a copy of the
+tree, with `__pycache__` deleted and `python3 -B`, and without the test that reads this section) found 15
+changes that no test caught: the base's `pp/` and `tmp/` not required; the `ph.in` not read back; a folder
+holding `_ph0` and no `ph.out` not refused; `CHAIN_MODE=smoke` given to the chain; a `DRY_RUN` and a `LOCAL`
+of the shell passed on; a failed dry run ignored; two `sacct` lines accepted; `sacct`'s exit status ignored;
+an `.ids` file with no `ph` job; `zr6ga2ni.dyn0` not compared; a log of any job accepted; a log of any step
+accepted; the count of pieces not compared; and a missing folder not treated as a usage error. Of the 15,
+`CHAIN_MODE=smoke` changes nothing the chain does as it stands when it resumes at `ph` with `PH_TIME` set and
+no `PRECHECK_FAILED.txt`; the other 14 were checks or safeguards that could have been taken out unseen. A
+test was added for each of the 15. Run again after that, each of the 92 changes makes a test fail. That shows
+the tests see the code that exists, and not that no check is missing.
+
+A review of the first version of this commit, which was not pushed, then found checks that were missing (F43
+in `AGENTS.md` lists them): what "If a submit is cut off" and the lines on the shell's settings above
+describe, and in `check` the threads, the copied `ph.out` and the comparison of a last error that prints as
+the threshold. After those changes the list was brought up to the changed script and extended to 123 changes.
+Its first run on that script was void: the control, which runs the tests on the unchanged script, failed,
+because the harness runs detached, where the interrupt signal is ignored, and the test that sends the script
+an interrupt inherited that. The test now sets the signal as a terminal has it. Run again, the control passed
+and 4 of the 123 changes were caught by no test: a chain that ends with status 0 and names no `ph` job not
+treated as a failure; only the lowest of the pieces' last errors compared with the threshold; the chain's own
+lines not shown; and a `ph.out` copied from `zr6ga2ni-q3-a` accepted. The first of these showed a case that
+the script handled wrongly: it removed the `.submitting` file although it had read no job number ("If a
+submit is cut off" above has the change). A test was added for each of the four, and three changes for the
+new lines were added to the list. Run a third time, on the script and the tests of the second version of
+this commit, the control passed and each of the 126 changes made a test fail.
+
+Two reviews of the second version, two of the third and two of the fourth then found more that was missing or wrong (F43 lists
+it), and none of it was a change to code that existed, so no run of this check could have shown it. For the
+third version the list was rebuilt, with 157 changes. On that version's script the control passed, 156 of
+the changes made a test fail and one did not: a value given to `--parsable` and accepted in the comparison of
+the `ph` job's options, which a case of the option-by-option test now covers. For the fourth version the list
+was brought up to 181 changes; its run was cut off after 70 of them, each of which had made a test fail, when
+this container restarted, and it was not started again, because a review of that version had by then led to
+the changes of the fifth. For the fifth version the list was brought up to 214 changes. Its first start was
+stopped after 12 results, when the folders that its test runs left had taken 12 GB of this container's disk;
+its second, with those folders removed after each run, was stopped after 47, each of which had made a test
+fail, when the review of that version led to the change that "If a submit is cut off" describes. For the
+script and the tests as committed here, the sixth version, the list was brought up to the changed lines and
+extended to 224 changes. A run in the same way as before was stopped at 64 results, each of which had made a
+test fail, because at the rate of its last results it had more than an hour to go; 17 of the 64 it had taken
+over from a run of the new and rewritten changes alone, made just before on the same script. The harness was
+then changed. Each change is first run against the test function that caught it in an earlier run, and then
+against functions that caught the changes listed beside it, up to six functions in all, each function run
+alone; every such function is first run alone on the unchanged script, as its control; and a change that none
+of them catches is run against the whole test file, whose control is a run of the whole file on the unchanged
+script. The first start of the changed harness tried only the first of those functions before the whole file;
+it was stopped at 124 results, each of which had made a test fail, to add the others, and the run went on from
+those 124. On the script as committed, with the controls passed, 221 of the 224 changes then made a test fail
+and 3 did not. Each of the three removed the `.submitting` file just before the script deals with a chain that
+was killed, with one that failed after its `ph` job was taken, or with one that ended well and named no `ph`
+job. Since the fifth version the script makes a file again after such a failure, with another line in it, and
+the three tests concerned asked only whether a file was there. Each of them now requires the line that the
+submit first wrote. Run again from the start on the script and the tests as committed, the controls passed
+(the whole file, and 54 functions each run alone) and each of the 224 changes made a test fail, 223 of them in
+a function run alone and 1 in the whole file. A function run alone that fails counts as catching its change
+whatever made it fail, and its control is one run on the unchanged script, so a test that fails now and then
+would count as well; the tests that start two processes were not run repeatedly to rule that out. Of the 224
+changes, 199 alter one line of the script, 3 alter several and 22 add or remove lines. Every run of this check
+left out the test that reads this section. As before, the check shows that the tests see the code that exists,
+and not that no check is missing: each review of the first five versions found a check or a case that was
+missing. No mutation check was made of the three helper tools.
+
+**Not tested:** anything on Hazel, the comparison before a submit included: it has run on the real chain
+script with stand-ins for Slurm's commands only. Whether Hazel's `sbatch` can take a job and end with a
+status other than 0 is not known; the stand-in does it. Which bash Hazel has, and so whether its exported
+functions carry names that begin `BASH_FUNC_` as they do in bash 5.2 here, and whether the nine start-up
+variables do there what they did here, has not been read. What a `SLURM_CONF` that names another file does
+to `sbatch` was not tried anywhere. Whether Hazel's file system refuses to create a
+file that exists, on which the stop for two submits at once rests, has not been tried; here it was tried on
+this container's disk only. Which variables Hazel's `sbatch` reads has not been read from its own manual
+page. A dropped login
+sends `submit` a hang-up signal, which was not tried. The
+tests cut `submit` off with a kill signal and with an interrupt sent to the tool alone, where Ctrl-C at a
+terminal also reaches the chain and `sbatch`; and they kill the chain under it. Each of these shows that the
+`.submitting` file stays and that a second `submit` sends nothing. None shows what the real `sbatch` does
+when it is interrupted. The stand-in for `sacct` prints what `sacct -X -n -P` is taken to print for
+`--format=State,Elapsed,NodeList` (three fields with `|` between them); `mixing_check.py` read the first two
+that way on Hazel on 2026-12-14 and 15, and the third field has not been read there. `compare_run_setup.py`
+asks `sinfo` what the owner's command of 2026-12-15 asked, and has not been run on Hazel.
+
+**Not compared or recorded by the tool:** two more things that a job takes from the shell it is submitted
+from, both raised by the review of the fifth version. The first is the shell's resource limits (`ulimit`).
+The manual page of `slurm.conf` in Slurm 23.11 says, under `PropagateResourceLimits`: "If neither
+PropagateResourceLimits or PropagateResourceLimitsExcept are configured and the "--propagate" option is not
+specified, then the default action is to propagate all limits" (read in Slurm's repository on GitHub on
+2026-12-16; Hazel's configuration has not been read, and the chain gives `sbatch` no `--propagate`). The
+second is the variables from which maths and MPI libraries take their settings (`MKL_NUM_THREADS`,
+`OPENBLAS_NUM_THREADS` and those that begin `OMPI_` or `I_MPI_`, for example), which are passed on with the
+rest of the shell; `check` compares only the one line of threads that `ph.x` prints. The chain's dry run
+shows neither. Step 4 below has a command that prints both, to paste before step 5, so that what the three
+jobs were given is on record; what the `-a` and `-d` jobs were given was not recorded. The review suggested
+that `submit` write both into each run's folder. That was not done: one `submit` sends all three jobs from
+one shell, so the three are given the same limits and variables, and a paste records them as well as a file
+would, provided step 5 is run from the shell that printed them.
+
+### The commands for Hazel
+
+For the Hazel login prompt (not a shell inside a job), in `bash`, after the `PATH` line of "First Hazel day" and, with `GROUP` set to
+the project's group on Hazel (its name is not written in this repository), `export WORK=/share/$GROUP/$USER`.
+None has been run on Hazel. The commands of steps 2 to 6 were run here as written on a made-up stand-in: the
+folders of the tests, with the two earlier runs' `ph.out` written with an `alpha_mix` on each iteration as
+the real ones have, with stand-ins for `sbatch`, `scancel` and `sacct`, and without `sinfo`, `squeue` and
+`quota_display`, which this container does not have. Step 1 was not run there. What each step below says to
+expect is what was printed there, with these exceptions, which come from the Hazel reads above and from the
+code: the paths and the numbers (iterations, job numbers, 27 modes where the stand-in has 6); the `where:`
+line of step 2, which read `not looked up (sinfo not on PATH)` there; the job listing of step 6, where the
+stand-in for `sacct` printed nothing; and whatever the real `sacct`, `sinfo`, `squeue` and `quota_display`
+print.
+
+**1. The clone** (it was at `ae2624b`). First what it holds now, which changes nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git status --short --branch -- scripts | head -n 20
+```
+
+It prints the branch and then only what has changed under `scripts/`. If the first line does not name
+`claude/practical-tesla-ctf6oq`, or any line follows it, stop there. Otherwise this moves the clone forward
+or does nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git fetch origin claude/practical-tesla-ctf6oq && git merge --ff-only FETCH_HEAD; echo "rc=$?"; git log -1 --oneline; ls scripts/hpc/threshold_check.py
+```
+
+**2. Three reads, before anything is made.** They change nothing and print no frequency. The first prints, for
+each of the two earlier runs, the threshold asked for, the FFT grid, a line for each of its 18 pieces and a
+line of totals. From the reads above, the line of totals should end `alpha_mix 0.300 on 174 iterations; JOB
+DONE` for `zr6ga2ni-q3-a` and `alpha_mix 0.700 on 185 iterations; JOB DONE` for `zr6ga2ni-q3-d`; then `rc=0`:
+
+```bash
+cd $WORK/RT-SuperConductor && r=$WORK/rtsc && python3 scripts/hpc/phonon_convergence_table.py $r/zr6ga2ni-q3-a/run/ph.out $r/zr6ga2ni-q3-d/run/ph.out; echo "rc=$?"
+```
+
+The second compares the two folders' setup, the wavefunction files by SHA-256 this time (`--hash-all` reads
+every byte of them, about 11 GB in all, on the login node). Its last line should read `DIFFERENCES: ph.in, how
+ph.x ran`: the two mixing lines, and the `alpha_mix` that followed from them. The line that begins `where:`
+should say `different nodes; sinfo prints the same for them`, as the read of 2026-12-15 found. If the last
+line also names `other inputs`, `ground state` or `where`, stop there: that would be a difference between the
+two runs that nothing above has seen:
+
+```bash
+cd $WORK/RT-SuperConductor && r=$WORK/rtsc && python3 scripts/hpc/compare_run_setup.py --hash-all $r/zr6ga2ni-q3-a $r/zr6ga2ni-q3-d; echo "rc=$?"
+```
+
+The third reads how much a finished q-point 3 leaves in `_ph0`, and what is left of the allowance:
+
+```bash
+du -sh $WORK/rtsc/zr6ga2ni-q3-d/run/tmp/_ph0; find $WORK/rtsc/zr6ga2ni-q3-d/run/tmp/_ph0 -type f | wc -l; quota_display
+```
+
+Steps 3 to 6 wait for `decider` (above), which is given what these three reads print.
+
+**3. Make the three folders.** It copies about 16.5 GB on the login node; how long that takes there has not
+been timed. It should print the three lines below, with the full path in place of `…`, and `rc=0`. A line
+that begins `refusing:` says why, and nothing was created:
+
+```
+r: made …/zr6ga2ni-q3-r (tr2_ph = 1.0d-14, default mixing)
+td: made …/zr6ga2ni-q3-td (tr2_ph = 1.0d-18, default mixing)
+ta: made …/zr6ga2ni-q3-ta (tr2_ph = 1.0d-18, alpha_mix(1) = 0.3, nmix_ph = 8)
+```
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/threshold_check.py prepare $WORK/rtsc; echo "rc=$?"
+```
+
+Then each new `ph.in` against the run it is set against. Under `== r against d` nothing should be shown;
+under `== td against d` and under `== ta against a`, one changed line each, `tr2_ph   = 1.0d-14` to
+`tr2_ph   = 1.0d-18`, and nothing else. (`diff` ends with status 1 when two files differ, so no status is
+printed here.)
+
+```bash
+cd $WORK/rtsc && for k in r td; do echo "== $k against d"; diff zr6ga2ni-q3-d/run/ph.in zr6ga2ni-q3-$k/run/ph.in; done; echo "== ta against a"; diff zr6ga2ni-q3-a/run/ph.in zr6ga2ni-q3-ta/run/ph.in
+```
+
+**4. The dry run.** For each of `r`, `td` and `ta` it should print, in this order: a line `== r: …, time
+limit 06:00:00` (`14:00:00` for `td` and `ta`); "resuming at ph"; `staged OK`; two `skipped` lines; one
+`sbatch` line with `--job-name=rtsc-zr6ga2ni-ph`, `--ntasks=16`, that time limit, `OMP_NUM_THREADS=1`, no
+`--mem`, and `--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"`; and four `dry-` lines. At the end,
+`rc=0`. By then the tool has compared each `ph` job's options itself ("The scripts", above). A line that
+begins `refusing:` or `FAILED:`, with `rc=1` or `rc=3`, says what differed or what failed: stop there, and
+do not run step 5.
+
+Before the first `==` line there can be one or two lines that begin `note: the shell sets`. The first gives the names of
+what `submit` keeps back from the chain and its jobs: those of bash's nine start-up variables that the shell
+sets (a module system often sets `BASH_ENV`) and the functions it exports (a module system usually exports
+some). The second gives the names of the `SLURM_` variables that the shell sets, which are passed on ("If
+submit names variables that sbatch reads", above). Whether Hazel's login shell sets any of these has not been read. **Paste those lines in chat before
+step 5.** With the first, the three jobs run without something that the `-a` and `-d` jobs may have had. The chain
+script names none of the nine variables, and a function matters only where it has the name of a command that
+the chain or a job calls; whether anything in a job reads one of them is not known.
+
+If the command prints only a line that begins `refusing: the shell sets`, with `rc=1`, the shell sets a
+variable that `sbatch` reads as an option. Paste it, and do not unset anything yet ("If submit names
+variables that sbatch reads", above).
+
+The filter hides only the `sbatch` lines of the three steps that follow `ph`:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/threshold_check.py submit --dry-run $WORK/rtsc 2>&1 | grep -v -E 'job-name=rtsc-zr6ga2ni-(q2r|matdyn|report) '; echo "rc=${PIPESTATUS[0]}"
+```
+
+Then, in the same shell, what the three jobs will take from it that the tool does not compare ("Not compared
+or recorded by the tool", above): the shell's resource limits, and the variables of the threading, maths and
+MPI libraries, of which there may be none. It changes nothing. **Paste what it prints before step 5,** and
+run step 5 from this same shell:
+
+```bash
+ulimit -a; env | grep -E '^(OMP|KMP|GOMP|MKL|OPENBLAS|OMPI|I_MPI|UCX)_' | sort
+```
+
+**5. Submit.** It first makes the three dry runs of step 4 again and compares them, and prints nothing of
+them but the `note:` lines unless one fails or differs. Then for each run it should print the `== r` line,
+"resuming at ph", `staged OK`, the two `skipped` lines, four lines of a step and its job number (`ph`,
+`q2r`, `matdyn`, `report`), `r: cancelled the jobs queued behind ph: …` with the last three numbers, and `r:
+ph job … submitted, its job numbers kept in …/zr6ga2ni-q3-r.ids`; then `rc=0`. `squeue` should show three
+`rtsc-zr6ga2ni-ph` jobs and none of the three steps behind them, and `find` should print nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/threshold_check.py submit $WORK/rtsc; echo "rc=$?"; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"; find $WORK/rtsc -maxdepth 1 -name '*.submitting'
+```
+
+A line that begins `refusing:`, with `rc=1`, means that this `submit` sent nothing, and so does a line
+that begins `FAILED:` and ends "nothing was sent", which comes from the dry runs. Any other line that begins
+`FAILED:` names the `ph` jobs that this `submit` had submitted by then, a line that says another `submit` is
+at work among them; look at `squeue` before anything else. A `FAILED:` line that gives a `scancel` command
+names a `ph` job that is in no `.ids` file ("If a submit is cut off", above); when `scancel` or the chain
+failed at the same time, no line gives that command and the `.submitting` file that `find` prints is what
+names such a job, so read it with `cat`. Output that ends in a Python traceback, with
+`rc=6`, means that the tool itself failed, for one a chain script that could not be started or an `.ids` or
+`.submitting` file that could not be written; it names no jobs and may have cancelled none of those queued
+behind `ph`, so look at `squeue` then too. If `find` prints a file, or
+the command was cut off, see "If a submit is cut off" above before running it again.
+
+**6. The three jobs, and the result.** This lists the three jobs by the numbers that step 5 kept. Before
+step 5 has run, `ls` says that the three `.ids` files are not there and `sacct` is not run:
+
+```bash
+cd $WORK/rtsc && ls zr6ga2ni-q3-r.ids zr6ga2ni-q3-td.ids zr6ga2ni-q3-ta.ids && sacct -X -j $(for k in r td ta; do awk '$1=="ph"{print $2}' zr6ga2ni-q3-$k.ids; done | paste -sd,) -o JobID,JobName%24,State,Start,Elapsed,Timelimit,NodeList%20
+```
+
+The result, with the mode-by-mode tables of the repeat and of the tight pair. It can be run at any time after
+step 5. While a job is queued or running it prints what can be compared so far and ends `RESULT: not yet`
+with `rc=3`. The line of each run that has ended gives the start time its `ph.out` prints, which should lie
+between that job's `Start` in the listing above and `Start` plus `Elapsed`. It prints 27 frequencies for each
+file it tabulates, and no λ:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/threshold_check.py check --modes $WORK/rtsc; echo "rc=$?"
+```
+
+How each run reached its stopping test: each piece's iterations and its first, last and lowest error. This
+is also the read to make of a run that gave no evidence. For a run still going it shows the pieces so far.
+While any of the three has not started, it prints only which `ph.out` it could not read, and `rc=2`:
+
+```bash
+cd $WORK/RT-SuperConductor && r=$WORK/rtsc && python3 scripts/hpc/phonon_convergence_table.py $r/zr6ga2ni-q3-r/run/ph.out $r/zr6ga2ni-q3-td/run/ph.out $r/zr6ga2ni-q3-ta/run/ph.out; echo "rc=$?"
+```
+
+### Next, and still open
+
+- Steps 1 and 2 above, then `decider`, then steps 3 to 6. Nothing else waits on Hazel for the benchmark.
+- **Open, for the owner:** what follows the result, whichever it is; whether either join is the benchmark's
+  run of record, which the rules of the section above left open and which no λ has been read for; whether
+  any of the choices under "Where this goes beyond what the owner chose", here or in the two sections above,
+  should be undone; and Γ or q-point 3 under a third mixing, which `decider` suggested for Γ on 2026-12-14
+  and which the main session put to the owner on 2026-12-15 as one option of several ("The only option that
+  says which of the two answers is right"). The owner chose the three runs above and has not ruled on it.

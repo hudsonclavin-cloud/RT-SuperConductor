@@ -1,4 +1,5 @@
-"""The gate (`python -m pytest -q`) must not collect files under data/raw/, which git ignores (AGENTS.md, F25)."""
+"""The gate (`python -m pytest -q`) must not collect files under data/raw/, which git ignores (AGENTS.md, F25),
+and must not keep the folder of a test that passed (pyproject.toml; AGENTS.md, F43)."""
 
 import shutil
 import subprocess
@@ -46,3 +47,30 @@ def test_the_real_gate_collects_nothing_under_data_raw():
                          cwd=ROOT, capture_output=True, text=True).stdout
     assert "tests/" in out
     assert not [l for l in out.splitlines() if l.startswith("data/raw/")]
+
+
+TWO_TESTS = ("def test_passes(tmp_path):\n    (tmp_path / 'made').write_text('x')\n\n\n"
+             "def test_fails(tmp_path):\n    (tmp_path / 'made').write_text('x')\n    assert False\n")
+
+
+def _left_behind(tmp_path: Path, pyproject: str) -> list[str]:
+    """Run one passing and one failing test under this pyproject.toml; the files their folders still hold."""
+    root, base = tmp_path / "tree", tmp_path / "base"
+    root.mkdir()
+    (root / "pyproject.toml").write_text(pyproject)
+    (root / "test_two.py").write_text(TWO_TESTS)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={base}"],
+                       cwd=root, capture_output=True, text=True)
+    assert r.returncode == 1 and "1 failed, 1 passed" in r.stdout, r.stdout + r.stderr
+    return sorted(p.relative_to(base).as_posix() for p in base.rglob("made"))
+
+
+def test_the_folder_of_a_test_that_passed_is_not_kept(tmp_path):
+    assert _left_behind(tmp_path, (ROOT / "pyproject.toml").read_text()) == ["test_fails0/made"]
+
+
+def test_without_the_setting_it_would_be(tmp_path):
+    text = (ROOT / "pyproject.toml").read_text()
+    setting = 'tmp_path_retention_policy = "failed"\n'
+    assert text.count(setting) == 1
+    assert _left_behind(tmp_path, text.replace(setting, "")) == ["test_fails0/made", "test_passes0/made"]
