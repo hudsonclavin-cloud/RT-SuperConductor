@@ -5275,3 +5275,245 @@ In step 4, each of the three `sbatch` lines shown should also hold `--constraint
 of each job, and the command of read 3 above prints the CPUs and features of every node that a `-ph` job of
 this account has run on since 2026-11-15, those nodes among them: the node of each of the three jobs should be
 on a cascadelake line.
+
+### Steps 1 to 6 as run, and the result: CLOSES AND REPEATS, 2026-12-16 and 2026-12-17
+
+The three runs of "The rules, written before any of the three was submitted" have ended, and `check` printed
+CLOSES AND REPEATS. This subsection records the owner's answer, what the steps printed, the result, what it
+does and does not show, and `decider`'s advice on what follows. It is about the Zr6Ga2Ni benchmark only, which
+the privacy rule exempts, and holds frequencies and no λ. The rules subsection, `RULES_SHA256`, the script and
+`SCRIPT_SHA256` are as they were in `240315f`; nothing was changed after any of the three was submitted.
+
+**The owner's answer (2026-12-17).** After `240315f` was pushed, the main session asked "Run the three jobs with
+the cascadelake pin, or as written before?", and the owner answered with the button "Use the pin". The choice
+of option B, which the subsection above records as the main session's, therefore now has the owner's agreement,
+given after the scripts had been edited and pushed and before anything was made on Hazel.
+
+**Steps 1 to 4 [Certain, as pasted in chat].** Run on 2026-12-16 at the Hazel login prompt, with `WORK` set as
+"The commands for Hazel" says; paths are written with `$WORK` here.
+
+- Step 1: `git status --short --branch -- scripts` printed only the branch line. The merge fast-forwarded
+  `e984fe1..240315f` with `rc=0`, and the `grep -c` of the subsection above printed `1`.
+- Step 3: `prepare` printed three lines, beginning `r: made`, `td: made` and `ta: made`, for `zr6ga2ni-q3-r` (`tr2_ph = 1.0d-14`, default
+  mixing), `zr6ga2ni-q3-td` (`1.0d-18`, default mixing) and `zr6ga2ni-q3-ta` (`1.0d-18`, `alpha_mix(1) = 0.3`,
+  `nmix_ph = 8`), with `rc=0`. `diff` printed nothing for R's `ph.in` against `zr6ga2ni-q3-d`'s, and for each
+  tight run against the run it is set against one change, line 11, `tr2_ph   = 1.0d-14` to `tr2_ph   = 1.0d-18`.
+- Step 4, the dry run, with the `sbatch` lines of `q2r`, `matdyn` and `report` left out by the `grep -v` of
+  that step, printed two notes and, for each run, a line naming the run, its folder and its time limit,
+  "resuming at ph", "staged OK: 34 lines written to
+  logs/staging-manifest.txt", two lines saying that `scf-fit` and `scf` were skipped, one `ph` line, and the
+  four lines `ph dry-ph` to `report dry-report`, then `rc=0`. Each `ph` line held `--ntasks=16`, the run's time
+  limit (06:00:00, 14:00:00, 14:00:00), `--export=ALL,OMP_NUM_THREADS=1`, `--constraint=cascadelake` between
+  `--error=…` and `--wrap=`, and no `--mem`. The notes: "the shell sets BASH_FUNC__module_raw%%, BASH_FUNC_ml%%,
+  BASH_FUNC_module%%, BASH_FUNC_scl%%, BASH_FUNC_which%%, TMOUT, which bash would take in when it starts the
+  chain script; not passed on to the chain or to its jobs", and "the shell sets SLURM_CONF_SERVER; passed on to
+  the chain and to its jobs". The configless page of Slurm's documentation (slurm.schedmd.com/configless_slurm.html,
+  fetched on 2026-12-17) lists `SLURM_CONF_SERVER` among the ways a command finds the server that serves its
+  configuration, after `SLURM_CONF` and a local file; what it does on Hazel was not read. The functions that
+  were withheld are those of the site's module system; the chain script calls none of `module`, `ml`, `scl` or
+  `which` [Certain, a search of the script].
+- The command of step 4 that reads the shell printed, for `ulimit -a`: core file size, data seg size, file size,
+  max memory size, cpu time, virtual memory and file locks unlimited; max locked memory 8192 kB; stack size
+  8192 kB; open files 1024; pending signals and max user processes 769581; and, of the maths and MPI variables
+  it looks for, only `OMP_NUM_THREADS=1`. Nothing records these for the `-a` and `-d` jobs.
+
+**Step 5** was run on 2026-12-16; its output was not pasted. The three `.ids` files are dated 22:44 that day,
+and `sacct` gives the submissions at 22:44:39 and 22:44:40 (Hazel's clock).
+
+**The reads after the jobs ended [Certain, as pasted in chat, 2026-12-17].** `squeue -u $USER` printed an empty
+table. Then:
+
+- Read A, the listing of the record's step 6: the three `.ids` files and no `.submitting` file, and
+
+  | Run | Job | Submit | Start | State | Elapsed | Limit | Node |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | R, `zr6ga2ni-q3-r` | 2857240 | 2026-12-16T22:44:39 | 2026-12-16T22:45:04 | COMPLETED | 03:39:15 | 06:00:00 | c002n03 |
+  | TD, `zr6ga2ni-q3-td` | 2857244 | 2026-12-16T22:44:40 | 2026-12-16T22:45:04 | COMPLETED | 05:10:56 | 14:00:00 | c002n03 |
+  | TA, `zr6ga2ni-q3-ta` | 2857248 | 2026-12-16T22:44:40 | 2026-12-16T22:45:04 | COMPLETED | 04:16:11 | 14:00:00 | c004n01 |
+
+- Read C, the node read of the subsection above: c002n03 and c004n01 each printed `32
+  intel,cascadelake,gold6226,avx,avx2,avx512,sse4_1,sse4_2,ib`. The constraint held for all three jobs.
+- Read B, `python3 scripts/hpc/threshold_check.py check --modes $WORK/rtsc`, printed the lines below and
+  `rc=0`. Left out here: the two mode tables, given after the block; the line before each, which names its
+  q-vector and the two files with their full paths; and the two lines after each, which give the count of
+  modes moved by more than 0.1 cm⁻¹ with the largest and the mean move, and a note on how modes are paired
+  that ends "This table is no verdict".
+
+  ```
+  repeat (zr6ga2ni-q3-r): job 2857240 COMPLETED after 03:39:15 on c002n03; ph.out says ph.x started 16Dec2026 22:45:17; 18 pieces converged in 185 iterations; alpha_mix 0.700; highest last |ddv_scf|^2 6.814E-15, asked for 1.000E-14
+  tight, default mixing (zr6ga2ni-q3-td): job 2857244 COMPLETED after 05:10:56 on c002n03; ph.out says ph.x started 16Dec2026 22:45:17; 18 pieces converged in 267 iterations; alpha_mix 0.700; highest last |ddv_scf|^2 9.875E-19, asked for 1.000E-18
+  tight, 0.3 mixing (zr6ga2ni-q3-ta): job 2857248 COMPLETED after 04:16:11 on c004n01; ph.out says ph.x started 16Dec2026 22:45:16; 18 pieces converged in 234 iterations; alpha_mix 0.300; highest last |ddv_scf|^2 9.977E-19, asked for 1.000E-18
+  earlier pair, zr6ga2ni-q3-a against zr6ga2ni-q3-d: 27 modes; worst difference 3.5823 cm-1 (limit 0.1): OUTSIDE
+  repeat, zr6ga2ni-q3-r against zr6ga2ni-q3-d: 27 modes; worst difference 0.0001 cm-1 (limit 0.1): within
+  tight pair, zr6ga2ni-q3-td against zr6ga2ni-q3-ta: 27 modes; worst difference 0.0903 cm-1 (limit 0.1): within
+  moved when the test was tightened, zr6ga2ni-q3-td against zr6ga2ni-q3-d: worst difference 3.8532 cm-1 (no limit applies)
+  moved when the test was tightened, zr6ga2ni-q3-ta against zr6ga2ni-q3-a: worst difference 4.3432 cm-1 (no limit applies)
+  RESULT: CLOSES AND REPEATS: at tr2_ph = 1.0d-18 the two mixings agree within 0.1 cm-1, and the unchanged run repeated zr6ga2ni-q3-d within 0.1 cm-1. No limit or rule is changed by this. The owner decides what follows
+  ```
+
+  Its two mode tables are below (the "first" and "second" columns, as printed; `--modes` prints a table for
+  the repeat and for the tight pair, and none for `zr6ga2ni-q3-a`). The q-vector printed is
+  `0.0000000 0.0000000 -1.1581104`, in units of 2π/a. With the cell of
+  `data/benchmarks/candidates/zr6ga2ni/zr6ga2ni.cif`, a/(2c) = 1.1581104, so this is (0, 0, −½) in units of
+  the reciprocal lattice, the same point as (0, 0, ½): it stands for 1 of the 16 points of the 2×2×4 mesh, as
+  Γ does, and the other four q-points stand for the other 14 [Certain, arithmetic here].
+
+  | Mode | `-d` | R | TD | TA | TD − `-d` | TA − TD |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | 24.8054 | 24.8054 | 20.9522 | 20.8618 | −3.8532 | −0.0903 |
+  | 2, 3 | 40.0575 | 40.0575 | 40.3167 | 40.2780 | +0.2592 | −0.0387 |
+  | 4 | 89.1514 | 89.1514 | 89.0592 | 89.0563 | −0.0922 | −0.0028 |
+  | 5 | 89.5427 | 89.5426 | 90.2339 | 90.2444 | +0.6912 | +0.0106 |
+  | 6, 7 | 96.4747 | 96.4747 | 94.9462 | 94.9486 | −1.5285 | +0.0024 |
+  | 8, 9 | 120.8911 | 120.8910 | 120.6048 | 120.5999 | −0.2863 | −0.0048 |
+  | 10 | 121.3404 | 121.3404 | 121.0535 | 121.0585 | −0.2869 | +0.0050 |
+  | 11, 12 | 135.9380 | 135.9380 | 134.7852 | 134.7911 | −1.1528 | +0.0059 |
+  | 13, 14 | 136.0002 | 136.0002 | 135.8223 | 135.8227 | −0.1779 | +0.0004 |
+  | 15 | 153.8263 | 153.8263 | 153.6064 | 153.6141 | −0.2199 | +0.0076 |
+  | 16 | 159.7587 | 159.7587 | 159.3828 | 159.3849 | −0.3759 | +0.0021 |
+  | 17, 18 | 161.6132 | 161.6132 | 161.5220 | 161.5288 | −0.0912 | +0.0068 |
+  | 19 | 169.0435 | 169.0435 | 168.6862 | 168.6856 | −0.3573 | −0.0006 |
+  | 20, 21 | 171.6039 | 171.6039 | 174.7077 | 174.7012 | +3.1038 | −0.0065 |
+  | 22, 23 | 176.5670 | 176.5670 | 179.3138 | 179.3877 | +2.7468 | +0.0739 |
+  | 24, 25 | 180.7509 | 180.7509 | 182.1879 | 182.2107 | +1.4370 | +0.0228 |
+  | 26 | 187.7763 | 187.7763 | 187.9393 | 187.9413 | +0.1630 | +0.0020 |
+  | 27 | 223.9162 | 223.9162 | 223.6593 | 223.6846 | −0.2569 | +0.0253 |
+
+  Frequencies in cm⁻¹. The columns `-d` and R are the repeat table's, TD and TA the tight pair's, and TA − TD
+  its "moved" column. TD − `-d` was computed here from the printed four-decimal values: its largest value,
+  3.8532 at mode 1, matches `check`'s line, and TA − `-a` cannot be computed, since no table of `-a` was
+  printed. Modes are paired by rising frequency, as `check` notes, so a line need not follow one mode where
+  two cross. R's table prints a move of at most 0.0001 (modes 20 and 21).
+
+**What is observed [Certain, from the lines above].**
+
+- The pre-written result is CLOSES AND REPEATS. Its pre-written reading: "[Likely then]: the stopping test at
+  `1.0d-14` was the cause at this q-point." That label stands.
+- The repeat agrees with `zr6ga2ni-q3-d` to 0.0001 cm⁻¹ and took the same 185 iterations, on another
+  cascadelake node.
+- At `1.0d-18` the two mixings agree to 0.0903 cm⁻¹, 90% of the limit, against 3.5823 at `1.0d-14`: about 40
+  times closer, for a test 10,000 times tighter. The difference is largest in the lowest mode (0.0903) and in
+  modes 22 and 23 (0.0739); 24 of the 27 modes differ by less than 0.04.
+- Tightening moved `zr6ga2ni-q3-d` by up to 3.8532 cm⁻¹ and `zr6ga2ni-q3-a` by up to 4.3432: each run at
+  `1.0d-14` stood further from the tight answer than the two stood from each other. 24 of the 27 modes of
+  `-d` moved by more than 0.1 cm⁻¹ and 11 by more than 1. The lowest mode moved from 24.8054 to 20.9522, down
+  15.5%; modes 20 to 23 moved up by 2.7 to 3.1.
+- Cost on cascadelake: TD took 1.64 times the time of `zr6ga2ni-q3-d` (03:09:53) and 1.44 times its
+  iterations; TA 1.49 times the time of `zr6ga2ni-q3-a` (02:51:40) and 1.34 times its iterations. At `1.0d-18`
+  the 0.3 mixing took 04:16:11 against the default's 05:10:56 (234 iterations against 267). R took 1.15 times
+  `zr6ga2ni-q3-d`'s time in the same number of iterations.
+- **R and TD shared a node.** Both ran on c002n03 from 22:45:04, 16 processes each on a node of 32 CPUs, and the
+  chain asks for no `--exclusive`; TA ran on c004n01, and whether it had the node to itself was not read. So
+  R's 1.15, TD's 1.64 and the TD against TA times each set a run that shared its node against one whose
+  neighbours on the node were not recorded (nothing records them for `-a` or `-d`), and none of them is a
+  clean measure of what the tighter test or the mixing costs [Likely]. The iteration counts do not depend on
+  this.
+- The time paragraph of the rules gave "about 3 to 3.5 hours" for R, which took 3.65, and "about 4 to 8 hours"
+  for each tight run, which took 5.18 and 4.27. R started 25 s after it was submitted, and TD and TA 24 s.
+
+**What it does not show.**
+
+- It is one q-point of six, with one repeat at `1.0d-14` and none at `1.0d-18`. One repeat cannot measure a
+  spread, and nothing shows that a second run at `1.0d-18` would come back within 0.0903.
+- That `1.0d-18` is converged to 0.1 cm⁻¹. The two mixings came to within 90% of a limit that was set with no
+  test behind it at this q-point (rules, "What this test can and cannot show"). Two routes ending in nearly
+  the same place is strong evidence, not proof [Likely]. The threshold was made 10,000 times tighter; the
+  highest last error fell about 6,900 times from `-d` to TD (6.814E-15 to 9.875E-19) and about 5,700 times
+  from `-a` to TA (5.703E-15 to 9.977E-19), the earlier values from the convergence table of 2026-12-16 and
+  the later from `check`, whose
+  square roots are about 83 and 76; the pair's difference fell about 40 times. So the fall is slower than the
+  square-root rule of `decider`'s of 2026-12-16 would give, and how far each tight run still is from its limit
+  is not known [Speculative].
+- Which threshold between `1.0d-14` and `1.0d-18` would be enough. On the two points there are, a test at
+  `1.0d-16` would leave the pair near 0.5 cm⁻¹ [Speculative, two points only].
+- Anything about λ. The other five q-points were run at `1.0d-14` only, and both joins hold them so. The two
+  joins differ only at Γ, by 3.0913 cm⁻¹ in the worst mode, and in λ by at most 1.03% over the ten
+  broadenings compared ("Mixing reruns", above). That is the effect of a difference at Γ, one point of the 16,
+  and not the effect of the threshold at all six q-points, which nothing here measures [Certain].
+- Anything about other materials. Every package's `ph.in` under `data/benchmarks/candidates/` (15: 14
+  candidates and this benchmark) sets
+  `tr2_ph = 1.0d-14`, and so do `scripts/prepare_phonon_candidate.py` and `scripts/generate_qe_inputs.py` when
+  they write a new one [Certain, a search]. Whether errors of this size occur at the q-points and in the
+  materials that the candidate rule (a mode below −5 cm⁻¹ counts as imaginary) has judged is not known
+  [Speculative]. No candidate result was read for this subsection.
+
+**`decider`, consulted 2026-12-17** (in the main session's words, with all six of its points; the brief and the
+report are in the session record and not in this repository). The brief gave the result, the facts above,
+earlier times with their node types, and five options: A, run Γ and q-points 2, 4, 5 and 6 at `1.0d-18` with
+one mixing on cascadelake, join them with TA and compare the joined result with the published one; B, first a
+`1.0d-16` pair or a `1.0d-20` point at q-point 3; C, change the default `tr2_ph` of the candidate inputs and
+decide whether earlier candidate verdicts need rechecking; D, repeat a tight run; E, stop here. `decider`
+states that it read the rules (lines 4181 to 4253 of this file), the node table and the `tr2_ph` of the 15
+package inputs under `data/benchmarks/candidates/` (its words: "15 candidate-folder ph.in files"; 14
+of them candidates and one this benchmark) and of both generators, and took the result's figures from the brief.
+
+1. Hidden assumption: that the `1.0d-18` runs are converged, so that A gives "the answer"; this holds only in
+   part [Likely]. The arithmetic of the fall (about 40 times for 10,000) is [Certain]; a `1.0d-16` pair near
+   0.5 cm⁻¹, and each tight run perhaps 0.05 to 0.1 from its limit, are [Speculative, two points].
+2. Recommendation: A, staged and without B's `1.0d-16` arm: Γ first at `1.0d-18` with the 0.3 mixing on
+   cascadelake, and the other q-points only after Γ is read; 60% that this is right [Speculative]. And now,
+   not after A: "hold new candidate `ph.x` runs at 1.0d-14 and treat verdicts already made as provisional",
+   which it calls the owner's call, under the trigger for a change to a pass/fail rule. Read here as: start
+   no new candidate `ph.x` run at `1.0d-14`, which fits its "Now, not after A". The words can also be read as
+   "keep new candidate runs at `1.0d-14`"; `decider` was not asked which it meant.
+3. Strongest argument against its own advice: the benchmark's target is λ, and the two joins already differ in
+   λ by at most about 1% (the comparison above) [Certain], which the brief left out; so A may spend about
+   1,000 core-hours to move the comparison with the published value by a percent [Likely]. For A: frequencies
+   moved by up to 15%, the Γ pair is confounded by node type, and A is the only test of a whole chain at the
+   tighter test [Certain]. On 0.0903: the line stands as an observation, and the record should say "within
+   the limit at 90% of it, a limit set with no test; no `1.0d-18` run was repeated" [Certain]; it shows that
+   the mixings move toward each other, not that `1.0d-18` is converged to 0.1, so the reading stays [Likely]
+   and the limit is not changed [Likely].
+4. Risks: the biggest, candidate verdicts under the −5 cm⁻¹ rule; a shift of 3.85 cm⁻¹ near 23 cm⁻¹ is about
+   180 cm⁻² in ω², and the same error in ω² on a mode near zero is about ±13 cm⁻¹, enough to cross the rule
+   [Speculative: whether other materials show it is not known]. The most likely failure: q-point 2 or 5
+   overrunning, or landing on another type, since both were timed only on broadwell, where q-point 5 took 34
+   hours, so "about a day" is unsupported [Likely]. The opportunity cost: generalising the script and its
+   reviews, which have in the past cost more than the compute [Likely]. Missing from the brief: the core-hour
+   and QOS budget, and a test on the candidate side.
+5. What would change its advice: Γ's translations not near zero at `1.0d-18`, or Γ moving by less than 0.5
+   cm⁻¹, which would leave the rest of A less worth doing; a budget of under about 1,500 core-hours, which
+   would stop A at Γ; a `1.0d-20` point at q-point 3 moving more than 0.1 from `1.0d-18`, which would make the
+   threshold the wrong setting to turn and point to the normalisation of `dr2` that
+   `scripts/hpc/phonon_convergence_table.py` describes.
+6. Cheapest next step: at no compute, read the budget and write in the record what 0.0903 does and does not
+   show; then Γ alone, about 4 to 7 hours on 16 cores (about 100 core-hours) with a limit of about 14 hours
+   [Speculative]. For C, A answers little; the test that would settle it is one q-point of one candidate that
+   has already been computed, run again at `1.0d-18`, with its results kept under `data/raw/hazel/`, which needs
+   the owner's go-ahead. Nothing here approves releasing any candidate result.
+
+**What the main session did with it.**
+
+- The budget read is already in this file, which both the brief and "What the main session did with it" of
+  2026-12-16 missed: `sacctmgr show assoc` showed no hour (TRES-minute) limit for the account on 2026-12-10,
+  and `sacctmgr show qos`, read for the section of 2026-12-12, showed none on the `normal` row ("`decider`'s
+  four conditions", above). So no
+  core-hour cap is known to stop A; its cost is the account's fair share [Likely], which has not been read.
+- 0.0903 is written above as `decider` asks.
+- On `decider`'s strongest argument: the 1.03% is the effect of the Γ difference alone, and Γ stands for one
+  point of the 16. q-point 3 also stands for one, and there the tightening moved the lowest mode by 3.85 cm⁻¹
+  and 24 of 27 modes by more than 0.1; the q-points that stand for the other 14 points were not tightened. λ is
+  read after interpolation, so no point counts by a simple weight. So the 1% is not shown to bound the effect
+  of the threshold on λ [Certain], and whether that effect is larger is not known [Speculative].
+- Nothing has been made, changed or submitted after the result. No script has been written for A, and the
+  rules of a next run would be written, and pushed, before it is submitted, as for the three runs here.
+
+**Corrections to earlier text.**
+
+- "The scripts", paragraph "Before anything is sent", says that the `ph` job has "exactly these twelve
+  options". Since `240315f` there are thirteen: the twelve listed and `--constraint=cascadelake`. The script's
+  docstring and the dry run of step 4 above have the thirteen; the subsection above did not name this sentence.
+- "What the main session did with it" of 2026-12-16 says "No core-hour or QOS budget has been read". The
+  reads cited above, of 2026-12-10 (the association) and of the section of 2026-12-12 (the QOS), had been
+  made.
+
+**Open, for the owner.**
+
+- What follows the result: `decider`'s staged A (Γ first, about 100 core-hours), a check of `1.0d-18` itself
+  (a repeat of a tight run, or a `1.0d-20` point), or stopping here.
+- Whether new candidate `ph.x` runs should wait, or use another `tr2_ph`, until there is evidence for
+  candidates. Changing the default, or how a candidate's −5 cm⁻¹ verdict is treated, is a change to a pass/fail
+  rule: `decider` first, then the owner. A rerun of one candidate q-point would keep its results under
+  `data/raw/hazel/`.
+- Still open from before: the run of record, the 0.1 cm⁻¹ limit, Γ under one node type or a third mixing, and
+  the choices listed under "Where this goes beyond what the owner chose".
