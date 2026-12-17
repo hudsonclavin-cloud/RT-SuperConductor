@@ -5517,3 +5517,408 @@ of them candidates and one this benchmark) and of both generators, and took the 
   `data/raw/hazel/`.
 - Still open from before: the run of record, the 0.1 cm⁻¹ limit, Γ under one node type or a third mixing, and
   the choices listed under "Where this goes beyond what the owner chose".
+
+## Stopping-test runs of Γ, 2026-12-17
+
+The two runs of the Zr6Ga2Ni benchmark's Γ (q-point 1) at `tr2_ph = 1.0d-18`, one under each mixing, held to
+cascadelake nodes. This section is about the benchmark only, which the privacy rule exempts; it holds no λ, and
+no candidate result was read for it. Nothing in it changes the rules or the script of "Stopping-test runs of
+q-point 3, 2026-12-15" above, whose rules subsection, `RULES_SHA256`, `scripts/hpc/threshold_check.py` and
+`SCRIPT_SHA256` are as they were in `240315f`. The new script, `scripts/hpc/gamma_threshold_check.py`, loads
+that script unchanged and sets four of its names ("The script", below).
+
+### The owner's choice (2026-12-17)
+
+The main session's report of the q-point 3 result recommended "run Γ at the tight setting under **both**
+mixings, pinned to cascadelake", where `decider` had advised one run, under the 0.3 mixing ("`decider`,
+consulted 2026-12-17", above), and ended "Should I prepare the tight Γ run under both mixings, or under one?".
+The app's box put the question "Which Γ run should I prepare at the tight setting?" with two buttons, "Gamma
+both mixings" and "Gamma one mixing", and the owner answered with the first. Read here as: two runs of Γ at
+`tr2_ph = 1.0d-18`, one under the default mixing and one under `alpha_mix(1) = 0.3`, `nmix_ph = 8`, held to
+cascadelake as the recommendation said, with their rules and script written and pushed before anything is
+made on Hazel. The same report gave "about 4 to 7 hours [Speculative]" and "about 100 more core-hours than
+`decider`'s option"; the time below has the same range, with its basis.
+
+### The rules, written before either run was submitted
+
+1. **The runs.** Two folders are made from `zr6ga2ni-full-nk4` as the `-d` folders of q-point 3 were, each
+   with its own `ph.in`:
+
+   | Folder | `ph.in` | Mixing | `tr2_ph` |
+   | --- | --- | --- | --- |
+   | `zr6ga2ni-q1-td` | `zr6ga2ni-full-nk4`'s with the recipe's edit for q-point 1 (`recover  = .false.`, `start_q  = 1`, `last_q   = 1`) and its `tr2_ph` line changed | default | `1.0d-18` |
+   | `zr6ga2ni-q1-ta` | `zr6ga2ni-q1-a`'s with its `tr2_ph` line changed | `alpha_mix(1) = 0.3`, `nmix_ph = 8` | `1.0d-18` |
+
+   So the two `ph.in` files differ from each other only in the two mixing lines, and `zr6ga2ni-q1-ta`'s differs
+   from `zr6ga2ni-q1-a`'s only in its `tr2_ph` line. Each runs as the chain's `ph` step with 16 MPI processes,
+   4 pools and one thread for each process, held to nodes with the feature `cascadelake`, with a time limit of
+   **14:00:00**. A job stopped at its limit is not resumed; it is no evidence (item 2).
+2. **Evidence.** A run is evidence only when its job ended `COMPLETED` and its folder passes the checks of item
+   2 of the q-point 3 rules, read for Γ: the `.dyn1` file for the q-vector of Γ, Γ's coupling files, the
+   "convergence threshold" of `1.0d-18`, the run's own `alpha_mix` on every iteration, every piece's last
+   `|ddv_scf|^2` printed and not above the threshold, and the program, version, MPI processes, pools and
+   threads for each process that `zr6ga2ni-q1-a`'s `ph.out` names for Γ. Its `ph.out` must not be byte for byte
+   that of `zr6ga2ni-q1-a`, of the other run or of `zr6ga2ni-full-nk4`. Where this list and `run_state()` of
+   `scripts/hpc/threshold_check.py` as `scripts/hpc/gamma_threshold_check.py` runs it, with that script's own
+   `check()`, differ, the scripts committed together with this section apply. Any other end, a stall at the
+   limit or a "No convergence" included, is **no evidence**.
+3. **The comparisons.** Each is of two `zr6ga2ni.dyn1` files by the comparison tool's own reader: the 24 modes
+   besides the three translations, the worst difference, and for the tight pair the limit: within
+   **0.1 cm⁻¹** is within, and a difference equal to the limit counts as within it.
+   - **The tight pair:** `zr6ga2ni-q1-td` against `zr6ga2ni-q1-ta`.
+   - **With no limit on them:** `zr6ga2ni-q1-td` against `zr6ga2ni-full-nk4`, and `zr6ga2ni-q1-ta` against `zr6ga2ni-q1-a`: how far each mixing moved when the test was tightened.
+   - Each comparison is followed by the six translations of its two files, printed with no limit on them.
+   - Before any of these, the two earlier runs are read again: `zr6ga2ni-full-nk4`'s `zr6ga2ni.dyn0` must give
+     Γ as its first q-vector, and its `zr6ga2ni.dyn1` and `zr6ga2ni-q1-a`'s are compared. Unless their worst difference still prints as **3.0913 cm⁻¹**, nothing is judged.
+     `zr6ga2ni-full-nk4`'s program, version, MPI processes, pools and threads for each process are printed
+     beside `zr6ga2ni-q1-a`'s and are not required to match them, because that run was an all-q run set going
+     in another way; a difference is printed with no verdict on it.
+4. **The two results.** A result is given only when both runs are evidence. Each name says what was observed
+   and no more; the reading beside it is an inference, with its label.
+   - **CLOSES:** the tight pair is within the limit. Reading [Likely then]: at `1.0d-18`, on cascadelake, the
+     choice of mixing does not move Γ's frequencies by more than the limit. What it says of the cause of the
+     earlier pair's 3.0913 cm⁻¹ is read from the two lines with no limit, and neither isolates the stopping
+     test [Certain then, of what the lines can show]: how far `zr6ga2ni-q1-td` moved from `zr6ga2ni-full-nk4`
+     holds the stopping test together with the change from an all-q run to a run of Γ alone, on a node of the
+     same type, possibly another; how far `zr6ga2ni-q1-ta` moved from `zr6ga2ni-q1-a` holds the stopping test
+     together with the change from haswell; this result cannot split either. Any part of the node in the first is small
+     by the one repeat there is (0.0001 cm⁻¹ at q-point 3, on another cascadelake node) [Likely then]; the
+     change in the form of the run has no such test.
+   - **DOES NOT CLOSE:** the tight pair is outside the limit. Reading [Speculative then]: the mixing changes
+     the answer at Γ, or `1.0d-18` is itself still too loose here, or the tight runs vary from one run to the
+     next, which nothing here repeats. Both tight runs are on cascadelake, so the node type is not among the
+     causes of their difference. Above about 1 cm⁻¹, reading [Likely then]: something other than the stopping
+     test keeps the two mixings apart, since at q-point 3 the same tightening brought the pair to 0.0903 cm⁻¹.
+     Below about 1 cm⁻¹, this result does not tell the three readings apart. What the fall from 3.0913 cm⁻¹
+     says of the stopping test is read as under CLOSES.
+   - While either run is queued or running the result is "not yet". Once neither is, a run that is not
+     evidence makes the result "no evidence". A read that cannot be made (for example when `sacct` gives no
+     single state, or the two earlier runs are not what they were) gives "cannot judge".
+   - **No limit or rule is changed by either.** The 0.1 cm⁻¹, rule 1, the candidate rule and the recipe for
+     the benchmark stay as they are, and no λ is read. What follows each is the owner's to decide, with
+     `decider` first where the trigger in `AGENTS.md` requires it.
+5. **No change after a result.** The runs, their settings, the limits and the names of the results are
+   constants in `scripts/hpc/gamma_threshold_check.py` and in `scripts/hpc/threshold_check.py`, which it loads
+   unchanged, and neither has an option that changes them. A test
+   (`test_the_gamma_rules_are_the_ones_written_down_before_the_runs` in
+   `tests/test_gamma_threshold_check.py`) checks them against the sentences of this subsection that state
+   them, and holds two SHA-256 values: of this subsection, from its heading to the next heading of its level,
+   with every run of spaces and line breaks counted as one space; and of the text of
+   `scripts/hpc/gamma_threshold_check.py`, with each line ending read as a line feed. Another test checks that
+   `scripts/hpc/threshold_check.py`, read as bytes, still has the SHA-256 that `tests/test_threshold_check.py`
+   holds for it. That is a guard against a change that goes unnoticed, not against one made on purpose. It
+   does not cover the modules that `threshold_check.py` imports (item 5 of the q-point 3 rules names them) or
+   the chain script. A limit, a run or what counts as evidence can be changed only by a new commit made before
+   either run is submitted. If a fault of either script or of one of those modules is found after that, it is
+   corrected by a commit that names the fault, and the record keeps what `check` printed before the correction
+   beside what it prints after it.
+
+**What this test can and cannot show.**
+- It is one q-point of six. With q-point 3 it makes two; it says nothing direct about q-points 2, 4, 5 and 6,
+  about the candidates, or about λ.
+- The tight pair is the only comparison of runs made the same way: both are runs of Γ alone, both on
+  cascadelake, and their `ph.in` files differ in the two mixing lines only. They may run on two different
+  cascadelake nodes; `check` prints the node of each.
+- The two lines with no limit are not pure measures of the tightening. `zr6ga2ni-full-nk4`'s Γ came from an
+  all-q run on c021n04, so the line for `zr6ga2ni-q1-td` also holds any difference between that run and a run
+  of Γ alone on a cascadelake node, possibly another; `zr6ga2ni-q1-a` ran on c200n08, a haswell node, so the line for
+  `zr6ga2ni-q1-ta` also holds any difference of node type ("Node types of `compute`", above).
+- No run of Γ is repeated. At q-point 3 an unchanged run at `1.0d-14` repeated to 0.0001 cm⁻¹ on cascadelake,
+  and no run at `1.0d-18` has been repeated anywhere.
+- The translations are printed with no limit on them. Their size [Speculative] comes mostly from the
+  exchange-correlation grid, which breaks the acoustic sum rule whatever the stopping test, so a tighter test
+  need not bring them near zero. `decider`'s condition on them (point 5 of its report on the q-point 3 result, "`decider`, consulted
+  2026-12-17", above)
+  can be read from what `check` prints, and is not a rule here.
+- Whether `ph.x` reaches `1.0d-18` at Γ is not known. At q-point 3 both tight runs did (highest last errors
+  9.875E-19 and 9.977E-19). A piece that has not converged after 150 iterations stops `ph.x` with "No
+  convergence has been achieved" (`maxter`, in "What `ph.x` tests before it calls a piece converged", above),
+  so a stall [Likely] ends the job before its limit; how long before has not been timed. Such a run gives no
+  evidence, and the convergence table of its `ph.out` then shows how low each piece got.
+- A verdict near the limit, between about 0.05 and 0.2 cm⁻¹, is the likeliest outcome on the basis below and
+  says least: the 0.1 cm⁻¹ has no test behind it, and no tight run is repeated.
+- Each job inherits the environment of the shell that `submit` is run from, less what `submit` withholds, as
+  for q-point 3 ("Not compared or recorded by the tool", above). The shells of `zr6ga2ni-full-nk4` and
+  `zr6ga2ni-q1-a` were not recorded.
+- No test stands behind the 0.1 cm⁻¹ at Γ; it is carried over, as before. At q-point 3 the tight pair came
+  within it at 90% of it.
+
+**Predictions [Speculative].**
+
+| Outcome | Chance |
+| --- | --- |
+| No evidence from at least one run (a stall, most likely) | 12% |
+| CLOSES | 55% |
+| DOES NOT CLOSE | 33% |
+
+The basis is q-point 3, where the pair's difference fell about 40 times when the test was tightened 10,000
+times; the same fall from 3.0913 cm⁻¹ would leave about 0.08 cm⁻¹, inside the limit by little, and closing
+needs a fall of at least about 31 times. At Γ the earlier pair also differed in node type, which the tight pair
+does not. `decider` put the three at 12%, 48% and 40% ("`decider`, consulted on these rules", below).
+
+**Time [Speculative].** About 4 to 7 hours each, on 16 of a cascadelake node's 32 CPUs. The bases: under the
+default mixing `ph.x` had done Γ's last piece at 10398.6 s in the all-q run on cascadelake, and under 0.3 / 8
+at 14730.7 s in `zr6ga2ni-q1-a` on haswell ("Convergence at Γ in both runs", above). Neither figure holds what
+follows the last piece, Γ's electron-phonon step among it; `zr6ga2ni-q1-a`'s job took 04:09:14 in all (the node
+table above), so that and the job's start-up came to about 223 s there. At q-point 3 the tight runs took 1.49
+(TA, 04:16:11 against 02:51:40) and 1.64 (TD, 05:10:56 against 03:09:53, on a node it shared with R) times as
+long as the runs at `1.0d-14` under the same mixing, in whole elapsed times. Those factors give about 4.4 to 4.8
+hours for `zr6ga2ni-q1-td` (10398.6 s and 223 s); for `zr6ga2ni-q1-ta` they give about 6.2 to 6.8 hours (04:09:14)
+if a cascadelake node were no faster than the haswell node that `zr6ga2ni-q1-a` ran on, which has not been
+measured. The bases cannot show whether Γ's factor is q-point 3's, or how much faster cascadelake is. The limit of 14:00:00 is twice the top of the range; a stall [Likely] ends the job
+earlier (above). Both jobs can run at once, possibly on one node, as R and TD did at q-point 3; the wait in the
+queue is not known. In core-hours, about 130 to 225 for the two, and at most 448
+if both run to their limit. No hour (TRES-minute) limit is known on the account or on QOS `normal` (the reads
+of 2026-12-10 and of the section of 2026-12-12).
+
+**Space.** Each new folder starts as a copy of the base's `tmp/` without `_ph0` (5.5G and 272 files), and
+`ph.x` then writes its own `_ph0`. Two copies are about 11 GB and 544 files before `_ph0`. A finished q-point 3
+left 2.3G in 64 files in `_ph0`; Γ's has not been read, and step 2 below reads `zr6ga2ni-q1-a`'s. The last
+`quota_display` read, of 2026-12-16, showed 1.686 TB of 20.00 TB and 473,780 of 1,000,000 files in use, before
+the three q-point 3 folders were made; step 2 reads it again.
+
+### Where this goes beyond what the owner chose
+
+Each of these is the main session's choice; the owner has not been asked about them.
+
+- **The time limits,** 14:00:00 for each run.
+- **What counts as evidence, the comparisons, the 0.1 cm⁻¹ and the check of the earlier pair** (items 2 and
+  3), the names of the two results, and the readings beside them (item 4), which start from `decider`'s
+  advice (below); where they depart from it is named there.
+- **The reference for how `ph.x` ran:** `zr6ga2ni-q1-a`'s `ph.out`, not `zr6ga2ni-full-nk4`'s, whose figures
+  are printed with no verdict on them.
+- **No repeat at Γ.**
+- **The script,** which loads `threshold_check.py` unchanged under a name of its own and sets four of its names
+  (`N`, `RUNS`, `EARLIER_WORST` and `wanted_ph_in`), so that the submit and the reading of a run are the code
+  that ran the q-point 3 runs. The q-point 3 rules allow no change to that script after its runs except to
+  correct a named fault, and this one makes none.
+
+### The script
+
+`scripts/hpc/gamma_threshold_check.py` has the three steps of `threshold_check.py`, with the same exit
+statuses: `prepare` makes the two folders (it refuses unless the base's `ph.in` holds `recover  = .true.` and
+`tr2_ph   = 1.0d-14` once each, `zr6ga2ni-q1-a`'s `ph.in` is the base's with the recipe's edit and the two
+mixing lines, and `CHAIN_MODE.txt` says `mode=full`; each run's `ph.in` is written and read back); `submit` is
+`threshold_check.py`'s, with the `.submitting` file, the dry runs compared before anything is sent, and
+`--constraint=cascadelake` on each `ph` job; `check` prints a line for each run, then the setup line, the
+earlier pair, the tight pair and the two lines with no limit, each followed by its translations, and last a
+line that begins `RESULT:`. Read the verdict from that line together with the exit status: 0 CLOSES; 4 DOES
+NOT CLOSE; 3 not yet; 5 no evidence; 2 cannot judge, or usage; 6 the tool failed. `--modes` adds the
+mode-by-mode tables of the tight pair and of the two moves. It reads no λ and no coupling value. Its tests,
+`tests/test_gamma_threshold_check.py`, run it on the folders of the other tests of these tools (the benchmark's
+own inputs, with made-up frequencies) with stand-ins for `sbatch`, `scancel` and `sacct`. A mutation check
+here of 29 changes to the parts that differ from `threshold_check.py` found six that no test caught (the
+check of `zr6ga2ni-q1-a`'s `ph.in` at `check`, the reading back of a written `ph.in`, `CHAIN_MODE.txt`, a
+`.partial` folder left from an earlier attempt, the base's `pp/`, and a base `ph.out` that cannot be read at
+Γ); a test was added for each, and when all 29 were run again, each made a test fail. That last run was on the
+tests before the usage test was changed to run with the stand-ins on `PATH`; with both usage guards taken out,
+each step that test covers then ends with status 0, so it still fails on those two changes. All three runs (29,
+then the six, then 29) left out the test that holds the two SHA-256 values, which every change to the script
+fails. That tests the tests for the code that
+exists, not that no check is missing.
+
+Two things `check` leaves to the reader. When a run's program, version, MPI processes, pools or threads differ,
+the message comes from `threshold_check.py` and ends "and the two earlier runs as …"; at Γ the figures it gives
+there are `zr6ga2ni-q1-a`'s alone. And the earlier pair's translations are printed, not compared with the six
+recorded above; they should read −12.9240, −12.9240, 13.7694 and −8.8407, −8.8407, 10.5531. `check` does not
+read the type of the node a job ran on; step 6 below reads it.
+
+### `decider`, consulted on these rules (2026-12-17)
+
+In the main session's words, with all six of its numbered points and the part it left unnumbered, in its own
+order; the brief and the report are in the session record and not in this repository. "The earlier report"
+below is its report of 2026-12-17 on the q-point 3 result ("`decider`, consulted 2026-12-17", above). The brief
+put four questions: the time limit (14:00:00, or lower, such as 10:00:00); whether to keep the two lines with no
+limit as they are, or drop them, or add a third run of Γ alone at `1.0d-14` under the default mixing on
+cascadelake; whether the predictions' basis is sound; and what is missing. It told `decider` that the owner had
+chosen two runs and asked it not to reopen that. `decider` states that it read the rules of q-point 3, this file
+from the node-type subsection to the end, the lines on `maxter`, the new script and `run_state()` in
+`threshold_check.py`, and ran no tests.
+
+1. Hidden assumption: that a yes or no at 0.1 cm⁻¹ tells the readings apart; this holds only in part [Likely].
+   With a central estimate near 0.08, the verdict is close to a coin flip about a limit that has no test behind
+   it. What tells "the stopping test was the cause" from "the mixing changes the answer" is the size of the
+   fall (about 40 times, against about once) and the line of how far `zr6ga2ni-q1-td` moved.
+2. Recommendations: the limit of 14:00:00, 85% [Speculative]: a limit of 10 hours would save at most 64
+   core-hours for each run that stalls, with no hour limit known, and risks cutting off a `zr6ga2ni-q1-ta` that
+   is converging, which would need a rerun and a new commit to a pinned limit. The two lines with no limit kept
+   as they are, and no third run now, 70% [Speculative]: the line of `zr6ga2ni-q1-td` compares two cascadelake
+   runs, and at q-point 3 a repeat on another cascadelake node agreed to 0.0001; it is the line to read for
+   "my point 5", read here as point 5 of the earlier report, with that of `zr6ga2ni-q1-ta` as corroboration.
+   The predictions' arithmetic is right [Certain]: 3.0913 / 39.7 is about 0.078, and closing needs a fall of
+   at least 31 times; it rests on one point, and it would put the chances at 12%, 48% and 40% [Speculative], a
+   difference it called not worth a commit. Before the rules are pinned, without changing the names or the
+   limit: split the reading of DOES NOT CLOSE by the size of the fall (at or below about 0.3, [Likely]
+   `1.0d-18` is still too loose at Γ; above about 1, [Likely] something other than the stopping test; between,
+   not told apart); make the reading of CLOSES depend on how far `zr6ga2ni-q1-td` moved; and write point 5 of
+   the earlier report as a reading stated beforehand, not a rule.
+3. Strongest argument against its advice: against no third run, a run at `1.0d-14` on cascadelake costs about
+   50 to 65 core-hours and is cheaper now than as a later round; and the more useful version, which the brief
+   left out, is `zr6ga2ni-q1-a`'s `ph.in` unchanged (0.3 mixing, `1.0d-14`) run on cascadelake, which would
+   test haswell against cascadelake directly. Against that, reviews of a changed script have cost more than
+   the compute before. Against 14 hours: none of weight.
+
+Unnumbered, under the heading "Sentences I think are wrong": "A stall runs to the 14:00:00 limit" and "(a stall
+at the limit, most likely)", because a piece stops at `maxter`, 150 iterations, with "No convergence", so a
+stall in an early piece [Likely] ends hours before the limit, which has not been timed; the reading of CLOSES as
+first written ("at Γ as at q-point 3, the stopping test at `1.0d-14` was what kept the two mixings apart",
+[Likely then]), because the earlier pair also differed in node type, so CLOSES alone cannot rule that out, and
+[Likely] holds only if `zr6ga2ni-q1-td` moved by much more than 0.1; and, as minor, that step 6 had no read of
+the nodes' type, as q-point 3 had in Read C, that `check` does not read the node type, and that
+`run_state()`'s message names "the two earlier runs" where the reference at Γ is `zr6ga2ni-q1-a` alone. Then:
+no check is missing from item 2 that would change a verdict [Likely]; the earlier pair's translations are
+printed and not compared with the six recorded, so the reader should compare them by hand.
+
+4. Risks: the biggest, a result between about 0.05 and 0.2 read as decisive either way; the most likely
+   failure, both jobs on one node, as R and TD were, with `zr6ga2ni-q1-ta` near 7 hours; the opportunity cost,
+   review passes on reworded rules.
+5. What would change its advice: a known hour limit, or queue waits that depend on the limit, toward a lower
+   limit; the owner wanting the question of node type settled now, toward adding the run at `1.0d-14` with the
+   0.3 mixing on cascadelake.
+6. Cheapest next step: fix the two sentences and add the readings in the same commit, then one `reviewer`
+   pass before the push.
+
+**What the main session did with it.** The two sentences were corrected before this section was first
+committed (the stall in "What this test can and cannot show", the predictions and the time; the reading of
+CLOSES in item 4). The reading of DOES NOT CLOSE keeps the band above about 1 cm⁻¹ as advised and has no band
+at or below about 0.3: that band's reading, that `1.0d-18` is still too loose at Γ, rested on the fall from
+3.0913 cm⁻¹, which also holds the change of node type, so below about 1 cm⁻¹ the result is said not to tell the
+readings apart. The reading of CLOSES departs from the advice: `decider` said that a [Likely] reading that the
+stopping test was the cause holds only if `zr6ga2ni-q1-td` moved by much more than 0.1, and asked that the
+reading of CLOSES depend on that move; the rules give no such reading, and say instead what each line with no
+limit can and cannot show, because neither isolates the stopping test. Two
+drafts went further. The first put a figure on it, 0.5 cm⁻¹, from point 5 of the earlier report, which answered another
+question (whether the rest of option A is worth doing), so that a move which came with the change from
+haswell would have been read as the stopping test; the second called the move of `zr6ga2ni-q1-td` the part
+that the stopping test explains, though that line also holds a change in the form of the run and of the node.
+`reviewer` found both, and a band at or below 0.3 that the second draft had kept in other words.
+Point 5 of the earlier report is written below as a reading. The predictions are left as they were, with
+`decider`'s beside them. Step 6 has a read of the nodes, and "The script" names what `check` leaves to the
+reader. The third run is put to the owner ("Next, and still open", below) and not added.
+
+**A reading written before the runs, not a rule [Speculative then].** Point 5 of the earlier report: Γ moving
+by less than 0.5 cm⁻¹ at `1.0d-18`, or its translations not near zero, would make the rest of its option A,
+the other q-points at `1.0d-18`, less worth doing. The move to read for it is that of `zr6ga2ni-q1-td` from
+`zr6ga2ni-full-nk4`, with that of `zr6ga2ni-q1-ta` from `zr6ga2ni-q1-a` as corroboration. On the
+translations, this section's reading (above) is that they need not come near zero at any stopping test, so
+translations far from zero would not by themselves say that the tight runs are unconverged; how much each
+run's translations shrank against its loose run's is the read that bears on it.
+
+### The commands for Hazel
+
+For the Hazel login prompt (not a shell inside a job), in `bash`, after the `PATH` line of "First Hazel day"
+and, with `GROUP` set to the project's group on Hazel (its name is not written in this repository),
+`export WORK=/share/$GROUP/$USER`. None has been run on Hazel. Steps 3 to 6 were run here as written on a
+stand-in: the folders of the tests, with stand-ins for `sbatch`, `scancel` and `sacct`, and without `squeue`
+and `quota_display`. What each step says to expect is what was printed there, except the paths, the job
+numbers and what the real `sacct`, `squeue` and `quota_display` print; the stand-in's `sacct` printed nothing,
+so its `check` after step 5 said `cannot judge`.
+
+**1. The clone** (it was at `240315f`). First what it holds now, which changes nothing:
+
+```bash
+cd $WORK/RT-SuperConductor && git status --short --branch -- scripts | head -n 20
+```
+
+If the first line does not name `claude/practical-tesla-ctf6oq`, or any line follows it, stop there.
+Otherwise this moves the clone forward; the last line should be `1`:
+
+```bash
+cd $WORK/RT-SuperConductor && git fetch origin claude/practical-tesla-ctf6oq && git merge --ff-only FETCH_HEAD; echo "rc=$?"; git log -1 --oneline; grep -c 'EARLIER_WORST = "3.0913"' scripts/hpc/gamma_threshold_check.py
+```
+
+**2. Space, before anything is made.** How much a finished Γ left in `_ph0`, and what is left of the
+allowance. It changes nothing. Stop if the allowance has less than about 30 GB or 5,000 files to spare:
+
+```bash
+du -sh $WORK/rtsc/zr6ga2ni-q1-a/run/tmp/_ph0; find $WORK/rtsc/zr6ga2ni-q1-a/run/tmp/_ph0 -type f | wc -l; quota_display
+```
+
+**3. Make the two folders.** It copies about 11 GB on the login node. It should print the two lines below, with
+the full path in place of `…`, and `rc=0`. A line that begins `refusing:` says why, and nothing was created:
+
+```
+td: made …/zr6ga2ni-q1-td (tr2_ph = 1.0d-18, default mixing)
+ta: made …/zr6ga2ni-q1-ta (tr2_ph = 1.0d-18, alpha_mix(1) = 0.3, nmix_ph = 8)
+```
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/gamma_threshold_check.py prepare $WORK/rtsc; echo "rc=$?"
+```
+
+Then each new `ph.in` against `zr6ga2ni-q1-a`'s. Under `== td against q1-a`, the `tr2_ph` line changed from
+`1.0d-14` to `1.0d-18` and the two lines `alpha_mix(1) = 0.3` and `nmix_ph  = 8` removed; under `== ta against
+q1-a`, the `tr2_ph` line only; nothing else. (`diff` ends with status 1 when two files differ, so no status is
+printed here.)
+
+```bash
+cd $WORK/rtsc && for k in td ta; do echo "== $k against q1-a"; diff zr6ga2ni-q1-a/run/ph.in zr6ga2ni-q1-$k/run/ph.in; done
+```
+
+**4. The dry run.** For each of `td` and `ta` it should print, in this order: a line `== td: …, time limit
+14:00:00`; "resuming at ph"; `staged OK`; two `skipped` lines; one `sbatch` line with
+`--job-name=rtsc-zr6ga2ni-ph`, `--ntasks=16`, `--time=14:00:00`, `--export=ALL,OMP_NUM_THREADS=1`,
+`--constraint=cascadelake`, no `--mem`, and `--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"`; and four
+`dry-` lines. At the end, `rc=0`. A line that begins `refusing:` or `FAILED:`, with `rc=1` or `rc=3`, says what
+differed or what failed: stop there, and do not run step 5. Before the first `==` line there can be lines that
+begin `note: the shell sets`; on 2026-12-16 the shell gave the two recorded in "Steps 1 to 6 as run", above.
+If they name anything else, paste them before step 5. The filter hides only the `sbatch` lines of the three
+steps that follow `ph`:
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/gamma_threshold_check.py submit --dry-run $WORK/rtsc 2>&1 | grep -v -E 'job-name=rtsc-zr6ga2ni-(q2r|matdyn|report) '; echo "rc=${PIPESTATUS[0]}"
+```
+
+**5. Submit.** It makes the two dry runs again and compares them, then for each run prints the `==` line,
+"resuming at ph", `staged OK`, the two `skipped` lines, four lines of a step and its job number (`ph`, `q2r`,
+`matdyn`, `report`), `td: cancelled the jobs queued behind ph: …` with the last three numbers, and `td: ph
+job … submitted, its job numbers kept in …/zr6ga2ni-q1-td.ids`; then `rc=0`. `squeue` should show two
+`rtsc-zr6ga2ni-ph` jobs and none of the three steps behind them, and `find` should print nothing. Any other
+end is read as for q-point 3 (step 5 of "The commands for Hazel" of that section):
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/gamma_threshold_check.py submit $WORK/rtsc; echo "rc=$?"; squeue -u $USER -o "%.10i %.24j %.8T %.10M %.10l %R"; find $WORK/rtsc -maxdepth 1 -name '*.submitting'
+```
+
+**6. The two jobs, and the result.** Not before step 5 has printed `rc=0`. This lists the two jobs by the
+numbers that step 5 kept; before step 5 has run, `ls` says that the two `.ids` files are not there and `sacct`
+is not run:
+
+```bash
+cd $WORK/rtsc && ls zr6ga2ni-q1-td.ids zr6ga2ni-q1-ta.ids && sacct -X -j $(for k in td ta; do awk '$1=="ph"{print $2}' zr6ga2ni-q1-$k.ids; done | paste -sd,) -o JobID,JobName%24,State,Start,Elapsed,Timelimit,NodeList%20
+```
+
+Once both jobs have started, the type of each job's node; while neither has, it prints nothing after the `ls`
+lines:
+
+```bash
+cd $WORK/rtsc && ls zr6ga2ni-q1-td.ids zr6ga2ni-q1-ta.ids && nodes=$(sacct -X -n -P -j $(for k in td ta; do awk '$1=="ph"{print $2}' zr6ga2ni-q1-$k.ids; done | paste -sd,) -o NodeList | grep -v -E '^(None assigned)?$' | sort -u | paste -sd,) && [ -n "$nodes" ] && echo "$nodes" && sinfo -N -h -n "$nodes" -o "%N %c %f" | sort -u
+```
+
+Each node's line should hold `cascadelake`.
+
+The result, with the mode-by-mode tables. While a job is queued or running it prints what can be compared so
+far and ends `RESULT: not yet` with `rc=3`. It prints 24 frequencies and three translations for each file it
+tabulates, and no λ. The earlier pair's translations should read as recorded ("The script", above):
+
+```bash
+cd $WORK/RT-SuperConductor && python3 scripts/hpc/gamma_threshold_check.py check --modes $WORK/rtsc; echo "rc=$?"
+```
+
+How each run reached its stopping test: each piece's iterations and its first, last and lowest error, also
+the read to make of a run that gave no evidence. While either run has not started, it prints only which
+`ph.out` it could not read, and `rc=2`:
+
+```bash
+cd $WORK/RT-SuperConductor && r=$WORK/rtsc && python3 scripts/hpc/phonon_convergence_table.py $r/zr6ga2ni-q1-td/run/ph.out $r/zr6ga2ni-q1-ta/run/ph.out; echo "rc=$?"
+```
+
+### Next, and still open
+
+- A `reviewer` pass, the push, then steps 1 to 5 on Hazel, and step 6 once both jobs have ended.
+- For the owner: whether to add `decider`'s third run, `zr6ga2ni-q1-a`'s `ph.in` unchanged (0.3 mixing,
+  `1.0d-14`) on cascadelake, about 50 to 65 core-hours [Speculative, `decider`'s figure], which would test
+  haswell against cascadelake at Γ directly. It is not in these rules; adding it means a new commit before
+  either run is submitted (item 5), or a later round with rules of its own.
+- Still open from before: what follows q-point 3's result for the other q-points, whether new candidate
+  `ph.x` runs wait for evidence on candidates, the run of record and the 0.1 cm⁻¹ limit.
