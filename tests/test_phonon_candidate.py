@@ -300,6 +300,26 @@ def test_memory_is_requested_only_when_asked(tmp_path):
     assert "--partition=compute_partners --qos=short" in asked.stderr
 
 
+def test_a_node_feature_is_required_only_when_asked(tmp_path):
+    """CONSTRAINT=<feature> holds every job of the chain to nodes with that feature; unset, nothing is added."""
+    import subprocess
+
+    script = ROOT / "scripts/hpc/submit_phonon_chain.sh"
+    package = ROOT / "data/benchmarks/candidates/sbte2"
+
+    def run(**extra):
+        env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home"), "DRY_RUN": "1", **extra}
+        return subprocess.run([str(script), str(package), str(tmp_path / "run"), "compute", "normal", "16"],
+                              env=env, capture_output=True, text=True)
+
+    plain, empty, asked = run(), run(CONSTRAINT=""), run(CONSTRAINT="cascadelake")
+    assert plain.returncode == 0 and "--constraint" not in plain.stderr
+    assert empty.returncode == 0 and "--constraint" not in empty.stderr
+    assert asked.returncode == 0 and asked.stderr.count("--constraint=cascadelake") == 6
+    lines = [line for line in asked.stderr.splitlines() if line.startswith("sbatch ")]
+    assert len(lines) == 6 and all(line.count("--constraint=") == 1 and "--wrap=" in line for line in lines)
+
+
 PHONON_FIXTURES = ROOT / "tests/fixtures/phonon"
 
 

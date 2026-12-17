@@ -46,7 +46,7 @@ STARTED = {"r": "15Dec2026 at 21: 3: 5", "td": "15Dec2026 at 21: 3: 7", "ta": "1
 RULES_SHA256 = "b8b31e3a677330faa43cd648a2b20e1d7c249da508f67ce507f342afbddd33b2"
 # SHA-256 of the text of scripts/hpc/threshold_check.py (item 5 again). Before any of the three runs is submitted
 # it may change in a commit that says so; after that, only in a commit that names the fault it corrects.
-SCRIPT_SHA256 = "c8e5bcf3bc149cc2c27f3430467da847bd9fca4bc0c6d52c310070934812b503"
+SCRIPT_SHA256 = "66f6704bbf516dc5875963b5bf31d823c5be3f87652d5f845daa6fb54e476e5f"
 
 
 def ph_out(tr2, alpha, pieces=PIECES, last=None, kept=0, starts=1, processes=4, vector=VECTORS[2], threads=1,
@@ -281,6 +281,7 @@ def test_a_dry_run_shows_the_three_ph_jobs_and_submits_and_writes_nothing(bench)
         ph = [line for line in sbatch if "rtsc-zr6ga2ni-ph " in line and f"/{T.folder(key)}/run " in line]
         assert len(ph) == 1 and f"--time={limit}" in ph[0] and 'mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out' in ph[0]
         assert "--ntasks=16" in ph[0] and "--partition=compute" in ph[0] and "--qos=normal" in ph[0]
+        assert "--constraint=cascadelake " in ph[0]            # held to the node type of the two earlier runs
         assert f"== {key}: {bench.work / T.folder(key)}, time limit {limit}" in out
     assert bench.sbatch_lines() == 8 and len(bench.log("scancel")) == 2          # nothing beyond the earlier reruns
     assert not [path for path in bench.work.glob("*.ids") if path.name.split(".")[0].endswith(KEYS)]
@@ -956,6 +957,8 @@ def test_two_submits_started_at_the_same_moment_send_each_ph_job_once(bench):
     ("NK=2", "--wrap is 'mpirun -np 16 ph.x -nk 2 -in ph.in > ph.out', not 'mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out'"),
     ("PH_TIME=00:00:10", "--time is '00:00:10', not '06:00:00'"),
     ("MEM=1G", "--mem is given"),
+    ("CONSTRAINT=broadwell", "--constraint is 'broadwell', not 'cascadelake'"),
+    ("CONSTRAINT=", "--constraint is not given"),
     ("OMP_THREADS=4", "--export is 'ALL,OMP_NUM_THREADS=4', not 'ALL,OMP_NUM_THREADS=1'"),
     ("LAUNCHER=srun", "--wrap is 'srun ph.x -nk 4 -in ph.in > ph.out', not"),
     ("START_AT=scf", "it would send the jobs rtsc-zr6ga2ni-scf, rtsc-zr6ga2ni-ph, rtsc-zr6ga2ni-q2r, "
@@ -989,7 +992,7 @@ def test_what_the_chain_would_send_is_compared_option_by_option():
     good = ("resuming at ph; inputs are left\nsbatch --parsable --job-name=rtsc-zr6ga2ni-ph --partition=compute "
             f"--qos=normal --nodes=1 --ntasks=16 --time=14:00:00 --chdir={target}/run "
             f"--export=ALL,OMP_NUM_THREADS=1 --output={target}/logs/%x.%j.out --error={target}/logs/%x.%j.err "
-            '--wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"\nph dry-ph\n'
+            '--constraint=cascadelake --wrap="mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out"\nph dry-ph\n'
             + "".join(f"sbatch --parsable --job-name=rtsc-zr6ga2ni-{step} --dependency=afterok:dry\n"
                       for step in ("q2r", "matdyn", "report")))
     assert T.plan_faults("td", target, good) == []
@@ -1006,6 +1009,10 @@ def test_what_the_chain_would_send_is_compared_option_by_option():
             ("--parsable --job-name=rtsc-zr6ga2ni-ph", "--parsable=x --job-name=rtsc-zr6ga2ni-ph",
              "--parsable is 'x', not ''"),
             ("--nodes=1", "--nodes=1 --dependency=afterok:7", "--dependency is given"),
+            ("--constraint=cascadelake", "--constraint=haswell", "--constraint is 'haswell', not 'cascadelake'"),
+            ("--constraint=cascadelake ", "", "--constraint is not given"),
+            ("--constraint=cascadelake", "--constraint=cascadelake|broadwell",
+             "--constraint is 'cascadelake|broadwell', not 'cascadelake'"),
             ("--nodes=1", "--nodes=1 --time=14:00:00", "an option is given twice"),
             ('ph.out"', "ph.out", "its sbatch lines cannot be read")):
         assert good.count(old) >= 1
@@ -1064,7 +1071,8 @@ def test_the_chain_is_given_the_settings_of_the_earlier_reruns_whatever_the_shel
     (bench.stub / "scancel.rc").write_text("0\n")
     shell = {"PATH": f"{bench.stub}{os.pathsep}{os.environ['PATH']}", "HOME": str(bench.home), "STUB": str(bench.stub),
              "DRY_RUN": "1", "LOCAL": "1", "PH_TIME": "00:01:00", "CHAIN_MODE": "smoke", "START_AT": "scf", "NK": "2",
-             "LAUNCHER": "srun", "OMP_THREADS": "4", "MEM": "1G", "FIT_TIME": "00:00:01", "SCF_TIME": "00:00:02",
+             "LAUNCHER": "srun", "OMP_THREADS": "4", "MEM": "1G", "CONSTRAINT": "haswell", "FIT_TIME": "00:00:01",
+             "SCF_TIME": "00:00:02",
              "SMOKE_PH_TIME": "00:00:03", "ALLOW_FAILED": "1", "ALLOW_UNVERIFIED": "1"}  # a shell left over from other work
     assert set(shell) - {"PATH", "HOME", "STUB"} == set(T.CHAIN_SETTINGS)
     for name, value in shell.items():
@@ -1078,13 +1086,15 @@ def test_the_chain_is_given_the_settings_of_the_earlier_reruns_whatever_the_shel
     assert sorted(env.get("DRY_RUN", "") for env in seen) == (["1"] * 3 if dry_run else [""] * 3 + ["1"] * 3)
     for env in seen:
         assert (env["CHAIN_MODE"], env["START_AT"], env["NK"], env["LAUNCHER"]) == ("full", "ph", "4", "mpirun -np 16")
-        assert env["OMP_THREADS"] == "1"
-        assert set(env) & set(T.CHAIN_SETTINGS) == {"CHAIN_MODE", "START_AT", "NK", "LAUNCHER", "PH_TIME", "OMP_THREADS"} \
+        assert env["OMP_THREADS"] == "1" and env["CONSTRAINT"] == T.NODE_TYPE == "cascadelake"
+        assert set(env) & set(T.CHAIN_SETTINGS) == {"CHAIN_MODE", "START_AT", "NK", "LAUNCHER", "PH_TIME", "OMP_THREADS",
+                                                    "CONSTRAINT"} \
             | ({"DRY_RUN"} if "DRY_RUN" in env else set())
     assert bench.sbatch_lines() == (8 if dry_run else 20)     # the real submit went to sbatch in spite of the shell
     lines = [line for line in capfd.readouterr().out.splitlines() if line.startswith("sbatch ")] if dry_run \
         else bench.log("sbatch")[8:]
     assert len(lines) == 12 and all("OMP_NUM_THREADS=1 " in line and "--mem" not in line for line in lines)
+    assert all("--constraint=cascadelake " in line and "haswell" not in line for line in lines)
 
 
 @pytest.mark.parametrize("fault, said", [

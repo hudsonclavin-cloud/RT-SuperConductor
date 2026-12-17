@@ -5077,3 +5077,201 @@ convergence table) lowers the stall risk, confirms the limits and trims the lead
   mixing, or a second q-point). `decider` advised option A, which does not include it; it needs the owner's
   agreement and a new commit made before any of the three is submitted. This consult does not settle which
   reading of the `decider` trigger of the section "`decider`" above is meant.
+
+### Node types of `compute`, and the three `ph` jobs held to one, 2026-12-17
+
+Nothing has been made or submitted on Hazel, and the Hazel clone is still at `e984fe1`. This subsection records
+five reads that the owner made at the login prompt on 2026-12-16 and 2026-12-17 (this session's clock, UTC), what
+they show, what `decider` advised between the fourth and the fifth, and a change to two scripts that the main
+session made after the fifth. It is about the Zr6Ga2Ni benchmark only and holds no frequency and no λ. The
+rules subsection above is unchanged, and so is `RULES_SHA256`.
+
+**The reads [Certain, as pasted in chat].** Each was run at the Hazel login prompt and changes nothing.
+
+1. The read of "Next, after the reads and `decider`" above, `sinfo -N -h -p compute -o "%c %f" | sort | uniq -c`,
+   printed three lines and not one, so the stop rule written there applied:
+
+   ```
+        45 20 intel,haswell,e52650v3,avx,avx2,sse4_1,sse4_2
+        39 24 intel,broadwell,e52650v4,avx,avx2,sse4_1,sse4_2
+       104 32 intel,cascadelake,gold6226,avx,avx2,avx512,sse4_1,sse4_2,ib
+   ```
+
+2. `sinfo -N -h -p compute -o "%c %w %t" | sort | uniq -c` (CPUs, scheduling weight, state) printed a weight of
+   1 on every line and no idle node: for 20 CPUs `6 alloc` and `39 mix-`; for 24 CPUs `13 alloc`, `1 inval` and
+   `25 mix-`; for 32 CPUs `58 alloc`, `1 down*` and `45 mix-`.
+3. The nodes of every job of this account since 2026-11-15 whose name ends in `-ph`, and what `sinfo` prints
+   for each node:
+
+   ```bash
+   nodes=$(sacct -X -u $USER -S 2026-11-15 -n -P -o JobName,NodeList | grep -E -- '-ph\|' | cut -d'|' -f2 | grep -v -E '^(None assigned)?$' | sort -u | paste -sd,); echo "$nodes"; sinfo -N -h -n "$nodes" -o "%N %c %f" | sort -u
+   ```
+
+   It printed twelve nodes. For c020n04, c021n04, c022n03, c024n01, c025n02, c025n04 and c026n02 it printed `32`
+   and the cascadelake line of read 1; for c200n08, `20` and the haswell line; for c201n12, c201n13, c202n13 and
+   c205n14, `24` and the broadwell line.
+4. `scontrol show node` for the first node that `sinfo` lists with 20, 24 and 32 CPUs (c200n01, c201n01,
+   c001n01) printed `Weight=1` for each, `BootTime` of 2026-06-19, 2026-09-14 and 2026-12-09, and the same
+   `SlurmdStartTime=2026-12-15T20:49:55` for all three.
+5. `sacct -X -u $USER -S 2026-11-15 -n -P -o JobID,JobName,Start,Elapsed,NodeList,State | grep -E -- '-ph\|'`
+   printed fourteen jobs. One job of another package is left out below, and so is the number that `sacct`
+   printed after `CANCELLED by`. The columns Run and Type are not from this read: the run is from the job
+   numbers in the sections above, and the type is the feature that read 3 printed for the node.
+
+   | `ph` job | Run (sections above) | Start | Elapsed | Node | Type (read 3) | State |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | 2524443 | full run without pools | 2026-12-09T17:53:35 | 12:41:27 | c020n04 | cascadelake | FAILED |
+   | 2526207 | `NK=4` timing copy | 2026-12-09T18:29:37 | 01:00:22 | c022n03 | cascadelake | TIMEOUT |
+   | 2537615 | `zr6ga2ni-full-nk4` (Γ of `zr6ga2ni-joined`, default mixing) | 2026-12-09T22:18:57 | 08:27:24 | c021n04 | cascadelake | FAILED |
+   | 2589414 | q-point 2, mixing test A | 2026-12-10T13:56:49 | 03:00:01 | c205n14 | broadwell | TIMEOUT |
+   | 2589418 | q-point 2, mixing test B | 2026-12-10T13:56:49 | 02:07:28 | c201n12 | broadwell | CANCELLED |
+   | 2636458 | q-point 2, resume | 2026-12-11T02:08:41 | 09:42:09 | c201n13 | broadwell | COMPLETED |
+   | 2702043 | `zr6ga2ni-q1-a` (Γ of `zr6ga2ni-joined-g`) | 2026-12-11T22:35:08 | 04:09:14 | c200n08 | haswell | COMPLETED |
+   | 2702047 | `zr6ga2ni-q3-a` | 2026-12-11T22:45:35 | 02:51:40 | c025n02 | cascadelake | COMPLETED |
+   | 2702051 | `zr6ga2ni-q4-a` | 2026-12-11T22:50:48 | 07:12:46 | c024n01 | cascadelake | COMPLETED |
+   | 2702055 | `zr6ga2ni-q5-a` | 2026-12-11T23:01:14 | 1-10:10:33 | c202n13 | broadwell | COMPLETED |
+   | 2702059 | `zr6ga2ni-q6-a` | 2026-12-11T22:50:48 | 06:22:08 | c025n04 | cascadelake | COMPLETED |
+   | 2789995 | `zr6ga2ni-q3-d` | 2026-12-14T17:38:44 | 03:09:53 | c026n02 | cascadelake | COMPLETED |
+   | 2789999 | `zr6ga2ni-q6-d` | 2026-12-14T22:09:10 | 09:21:10 | c025n04 | cascadelake | COMPLETED |
+
+`-N`, `-h`, `-p`, `-n`, `-o`, `%c`, `%f`, `%w` and `%t` are in the manual page of `sinfo` at slurm.schedmd.com,
+fetched on 2026-12-16 (the current release; Hazel's version of Slurm was not read). `%N` was not looked up; it
+printed the node names. The field names of read 4 were given from memory and not from a manual; all three were
+printed. The filters were tried here on made-up lines only, before they were given.
+
+**What the reads show.**
+
+- **`compute` holds three node types** [Certain]: 188 nodes, of which 104 carry the feature `cascadelake`, 39
+  `broadwell` and 45 `haswell`, with 32, 24 and 20 CPUs. The names are written here as `sinfo` prints them. Of
+  the thirteen benchmark `ph` jobs, eight ran on a cascadelake node, four on broadwell and one on haswell.
+- **Nothing in these reads prefers a type** [Certain for what was printed]: every weight printed is 1, and no
+  node of any type was idle at the read. How Slurm chooses among nodes of equal weight was not read.
+- **The Γ pair ran on different node types** [Certain]. Γ of `zr6ga2ni-joined` is from `zr6ga2ni-full-nk4` (job
+  2537615, default mixing, c021n04, cascadelake) and Γ of `zr6ga2ni-joined-g` from `zr6ga2ni-q1-a` (job 2702043,
+  `alpha_mix(1) = 0.3`, `nmix_ph = 8`, c200n08, haswell). So the difference at Γ recorded in "Mixing reruns of
+  q-points 3 and 6" above lies between two runs that differ in the mixing and in the node type at once, which no
+  section above says, and these reads cannot tell the two apart there.
+- **The pairs of q-points 3 and 6 do not differ in node type** [Certain]: `zr6ga2ni-q3-a` and `zr6ga2ni-q3-d`
+  ran on two cascadelake nodes, and `zr6ga2ni-q6-a` and `zr6ga2ni-q6-d` on the same node, c025n04. Both pairs
+  are outside the limit ("Reading of the result", above in this section). So a difference of that size has
+  arisen with the node type the same, and once on one node [Certain]; that does not show that the node type has
+  no effect at Γ.
+- **Mixing tests A and B both ran on broadwell nodes.** This corrects the sentence of the mixing-test section
+  above that says of c205n14 and c201n12 "whether the two nodes have the same processor type was not checked":
+  read 3 printed the same CPU count and features for both.
+- **The time limits were set from cascadelake timings, and older nodes may be slower** [Speculative]. No
+  q-point has been run on two types, so no ratio is given. What there is: `zr6ga2ni-q5-a` took 1-10:10:33 on a
+  broadwell node, against 07:12:46 and 06:22:08 for `zr6ga2ni-q4-a` and `zr6ga2ni-q6-a` on cascadelake, each of
+  the three with 27 pieces; and Γ took 04:09:14 on haswell against 02:51:40 for `zr6ga2ni-q3-a` on cascadelake,
+  each with 18 pieces. The q-points differ in more than the node, so these times are a reason for care and
+  not a measure. The repeat R has a limit of 06:00:00, against the 03:09:53 that `zr6ga2ni-q3-d` took on
+  cascadelake.
+- **Job 2636458, q-point 2's resume, ran on broadwell** [Certain]. The brief to `decider` (below) gave no node
+  for it, and `decider` set its time per piece against test A's, which also ran on broadwell. That ratio is
+  therefore between two broadwell runs and says nothing of one type against another.
+- `SlurmdStartTime` is the same on the three nodes of read 4, so it shows a restart of all three and not when a
+  node joined the partition. `BootTime` differs; nothing here is read from it.
+
+**`decider`, consulted after read 4 and before read 5** (a summary in the main session's words except where
+quoted; the brief and the report are in the session record and not in this repository). The brief gave options
+A (go on as written, and write beforehand how a run on another node type is read), B (first hold the three
+`ph` jobs to cascadelake), C (add the constraint after submission with `scontrol update`), D (raise R's limit)
+and E (something else). Its report:
+
+- Hidden assumption: "That a mixed allocation only costs." A repeat on an older type that still repeats would
+  be a free control for hardware. Its condition of 2026-12-16 (the partition "had changed") was not shown met,
+  because older nodes ran `compute` jobs on 2026-12-10.
+- Recommendation: option A after read 5, "70% that this is right [Speculative]", with the reading rule in a new
+  dated subsection outside the pinned rules, with the owner's agreement, pushed before step 3; R's 06:00:00
+  kept unless read 5 says otherwise; option C rejected, because it goes around the comparison that the tool
+  makes before it sends.
+- Strongest argument against its own advice: option B. For it, about 45% of its odds were on DOES NOT CLOSE,
+  where a difference of type inside the tight pair muddies the reading that matters. Against it, B "costs more
+  session and review time than the whole compute". Another processor moving a converged result by the limit: no,
+  about 85% [Likely]. An ambiguous outcome under A: 8 to 15% [Speculative].
+- Risks: the biggest, a verdict of outside across types read as a cause; the most likely failure, R running
+  out of time, about 10% [Speculative], from the ratio that the bullet above shows to be within broadwell. The
+  brief had left out the wait in the queue under a constraint and the cost of a commit that changes a limit.
+- What the reading rule under A must and must not say (seven points and three; not repeated here, since no
+  such rule is written, below), and the correction of the mixing-test sentence, made above.
+- A correction of the brief: the rules are not silent on the node. The sentence that the repeat "may run on
+  another node than `zr6ga2ni-q3-d` did" and result 2 name the node and leave out its type.
+- What would change its advice: "Resume job 2636458 on cascadelake: raise R's limit to about 10:00:00 by a new
+  commit, with the owner's agreement." "The Γ pair on different types: hardware becomes a live cause, and I
+  would move to B." "The owner valuing a clean first round over a day's delay: B."
+- On how Slurm breaks ties between nodes of equal weight: "I am guessing [Speculative]."
+
+**What read 5 did to that advice.** The first of the three conditions is not met (job 2636458 ran on
+broadwell), so R's limit stays at 06:00:00. The second is met: the Γ pair ran on different types. `decider`
+was not consulted again after read 5; the main session applied the condition as its report states it.
+
+**The owner's words, and what the main session did** (2026-12-17). With read 5 the owner wrote: "by the end of
+this process we should have a working script to run, you have 1 hour". The owner did not choose option A or B
+by name, and had not answered the main session's question of the message before, whether to go on with
+option A. Read here as: a script that can be run on Hazel, within the hour. The main session took option B,
+on `decider`'s second condition and on the timings above. It did not put that choice to the owner first: the
+first message to the owner that names it is a progress note written after the two scripts had been edited
+("Still on the node-type pin: the script edits are in"). **This goes beyond what the owner chose in words.**
+Option A is still there: the Hazel clone at `e984fe1` holds the script without the node type, and stays so
+until step 1 below is run.
+
+**What changed, before any of the three runs was made or submitted** (item 5 of the rules allows a change to
+the script then, "in a commit that says so"):
+
+- `scripts/hpc/submit_phonon_chain.sh`: a new setting. `CONSTRAINT=<feature>` adds `--constraint=<feature>` to
+  every job of a chain. Unset or empty, no option is added and the chain's jobs are what they were. In the
+  three runs here the jobs behind `ph` (`q2r`, `matdyn`, `report`) get the option as well; `submit` cancels
+  them once `ph` is taken, as before, so their wait in the queue does not matter.
+- `scripts/hpc/threshold_check.py`: `NODE_TYPE = "cascadelake"`. `submit` gives the chain
+  `CONSTRAINT=cascadelake` whatever the shell holds, and its comparison of the chain's dry run now requires
+  `--constraint=cascadelake` on each `ph` line: without it, or with any other value, it refuses before anything
+  is sent. `CONSTRAINT` joins the settings that the tool withholds from the shell, so "fourteen" in "The
+  scripts" above now reads fifteen, and the `ph` line that step 4 of "The commands for Hazel" describes now
+  also holds `--constraint=cascadelake`. `prepare` and `check` are unchanged; `check` does not read the type of
+  the node a job ran on.
+- `SCRIPT_SHA256` in `tests/test_threshold_check.py` is now `66f6704b…76e5f`, the hash of the changed script.
+- **No rule is changed.** The brief's option B included a sentence in the rules that would make a run on
+  another type no evidence. None was written: with the option on the job, `sbatch`'s manual page says that
+  "Only nodes having features matching the job constraints will be used to satisfy the request" and, of a
+  single name, "Only nodes which have the specified feature will be used" (slurm.schedmd.com/sbatch.html,
+  fetched on 2026-12-17; the current release, and Hazel's version was not read). The reading rule for mixed
+  types that option A needed was not written either.
+- The time limits are unchanged: 06:00:00 for R and 14:00:00 for each tight run.
+
+**Tests.** `tests/test_threshold_check.py`: the dry run's `ph` lines hold the option; a chain that sets another
+feature or none is refused before anything is sent (four new cases); the option-by-option comparison refuses a
+missing option, another feature and `cascadelake|broadwell`; `CONSTRAINT` is among the settings withheld and
+the chain is given `cascadelake` when the shell says `haswell`. `tests/test_phonon_candidate.py`: unset or
+empty adds nothing, and `CONSTRAINT=cascadelake` puts the option once on each of the six jobs. Five changes
+that each take one part out (the option not required, not given to the chain, ignored by the chain script,
+not withheld, another type) each made at least one of these tests fail, with a control that passed and the
+files the same afterwards. Before those five, `tests/test_threshold_check.py` had passed whole on the changed
+script (177 tests).
+
+**Not done, and not known.**
+
+- The list of 224 changes of the mutation check ("The scripts" above) was not run again on the changed script.
+- Nothing was tried on Hazel, and this container has no `sbatch`: that Hazel's `sbatch` takes
+  `--constraint=cascadelake` rests on the manual page quoted above and on read 1. Step 4's dry run prints the
+  line and sends nothing; the first real test is step 5.
+- The three jobs can now use 104 of the 188 nodes. How much longer they wait in the queue is not known.
+- A chain started by hand or by `scripts/hpc/mixing_check.py` takes `CONSTRAINT` from the shell it is started
+  from, as it takes `MEM`. A shell that sets a variable of that name for something else would change those
+  chains' jobs, and nothing warns of it (a point of `reviewer`'s pass on the code, noted and not changed).
+- The option holds the type and not the node or its state: the repeat can still run on another cascadelake
+  node than `zr6ga2ni-q3-d` did, which the rules already say of the node.
+- The Γ pair is left as it is. Whether Γ should be run again with both mixings on one node type is open, for
+  the owner.
+
+**Commands for Hazel.** Steps 1 to 6 of "The commands for Hazel" above stand, with `WORK` set as that
+subsection says, and with these two differences. In step 1, after the merge, this should print `1`:
+
+```bash
+cd $WORK/RT-SuperConductor && grep -c 'NODE_TYPE = "cascadelake"' scripts/hpc/threshold_check.py
+```
+
+In step 4, each of the three `sbatch` lines shown should also hold `--constraint=cascadelake`, between
+`--error=…` and `--wrap=`. After step 5, once the three jobs have started, the listing of step 6 gives the node
+of each job, and the command of read 3 above prints the CPUs and features of every node that a `-ph` job of
+this account has run on since 2026-11-15, those nodes among them: the node of each of the three jobs should be
+on a cascadelake line.

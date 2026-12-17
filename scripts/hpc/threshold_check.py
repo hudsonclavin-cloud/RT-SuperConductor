@@ -27,13 +27,15 @@ alone.
 
 submit runs scripts/hpc/submit_phonon_chain.sh on each folder with the arguments compute, normal and 16
 (partition, QOS, tasks) and with CHAIN_MODE=full START_AT=ph NK=4, LAUNCHER="mpirun -np 16" and the run's time
-limit as PH_TIME, as the reruns of 2026-12-14 were run, and with OMP_THREADS=1, the chain's default. None of the
-fourteen settings the chain reads from its environment (CHAIN_SETTINGS below) is passed on from the caller's
+limit as PH_TIME, as the reruns of 2026-12-14 were run, with OMP_THREADS=1, the chain's default, and with
+CONSTRAINT=cascadelake (NODE_TYPE below), which the reruns were not given: the feature that sinfo printed for the
+nodes both earlier runs of q-point 3 ran on, in a partition that holds three node types. None of the
+fifteen settings the chain reads from its environment (CHAIN_SETTINGS below) is passed on from the caller's
 shell. Neither are nine variables that bash takes in when it starts a script (SHELL_STARTUP below: BASH_ENV, which
-names a file that bash runs first and which could set any of the fourteen again, and BASHOPTS, BASH_COMPAT,
+names a file that bash runs first and which could set any of the fifteen again, and BASHOPTS, BASH_COMPAT,
 CDPATH, FUNCNEST, POSIXLY_CORRECT, POSIX_PEDANTIC, SHELLOPTS and TMOUT), nor the functions the shell exports
 (BASH_FUNC_*); submit prints the names of those of the nine, and of the functions, that the shell sets, and
-withholds the fourteen without a line. The rest of the shell's environment is passed on as it stands, PATH and
+withholds the fifteen without a line. The rest of the shell's environment is passed on as it stands, PATH and
 LD_PRELOAD with it, and each job inherits it (the chain gives sbatch --export=ALL). While the shell sets an
 SBATCH_* variable, SLURM_CLUSTERS or SLURM_HINT, submit refuses, with --dry-run as well: sbatch reads these as
 options of each job it is given, and the chain's dry run does not print them. Any other SLURM_* variable that
@@ -42,7 +44,8 @@ that sbatch reads, which this tool neither reads nor compares. Before anything i
 the chain's own dry run (DRY_RUN=1) on each of the three folders with the command and the environment that the
 real run will be given, and refuses unless the jobs that run would send are ph, q2r, matdyn and report and the
 ph job's options are exactly these: --parsable, the job name, the partition compute, the QOS normal, one node,
-16 tasks, the run's time limit, the run folder, --export with OMP_NUM_THREADS=1, the two log files, and the
+16 tasks, the run's time limit, the run folder, --export with OMP_NUM_THREADS=1, the two log files,
+--constraint=cascadelake, and the
 command "mpirun -np 16 ph.x -nk 4 -in ph.in > ph.out" (so the chain gives sbatch no --mem and no dependency
 for it). That compares what the dry run prints, no more: what sbatch adds from its configuration (the site's, or
 the file that SLURM_CONF names) is not in it, and the dry run is the chain script run by bash with the shell's
@@ -156,8 +159,12 @@ EARLIER_WORST = "3.5823"                           # zr6ga2ni-q3-a against zr6ga
 TASKS, POOLS = "16", "4"                           # MPI processes and k-point pools, as in the two earlier runs
 # Every setting scripts/hpc/submit_phonon_chain.sh reads from its environment. None is passed on from the caller's
 # shell; submit sets the ones the rules state (tests/test_threshold_check.py checks this list against the chain).
-CHAIN_SETTINGS = ("ALLOW_FAILED", "ALLOW_UNVERIFIED", "CHAIN_MODE", "DRY_RUN", "FIT_TIME", "LAUNCHER", "LOCAL", "MEM",
-                  "NK", "OMP_THREADS", "PH_TIME", "SCF_TIME", "SMOKE_PH_TIME", "START_AT")
+CHAIN_SETTINGS = ("ALLOW_FAILED", "ALLOW_UNVERIFIED", "CHAIN_MODE", "CONSTRAINT", "DRY_RUN", "FIT_TIME", "LAUNCHER",
+                  "LOCAL", "MEM", "NK", "OMP_THREADS", "PH_TIME", "SCF_TIME", "SMOKE_PH_TIME", "START_AT")
+# The node feature each of the three ph jobs is held to (sbatch --constraint): what sinfo printed, among other
+# features, for the nodes that zr6ga2ni-q3-a and zr6ga2ni-q3-d ran on. The partition compute also holds nodes
+# without it (read on 2026-12-16), and the time limits were set from runs on nodes with it.
+NODE_TYPE = "cascadelake"
 # What bash takes in from its environment when it starts a script, each seen to change what a script does (bash
 # 5.2.21): shell options (two names), the compatibility level, a file that is run first, where a relative cd goes,
 # how deep one function may call another, POSIX mode (two names), and a time limit on read. With the functions a
@@ -251,7 +258,8 @@ def plan_faults(key, target, said):
     wanted = {"--parsable": "", "--job-name": steps[0], "--partition": "compute", "--qos": "normal", "--nodes": "1",
               "--ntasks": TASKS, "--time": RUNS[key][4], "--chdir": f"{target}/run",
               "--export": "ALL,OMP_NUM_THREADS=1", "--output": f"{target}/logs/%x.%j.out",
-              "--error": f"{target}/logs/%x.%j.err", "--wrap": f"mpirun -np {TASKS} ph.x -nk {POOLS} -in ph.in > ph.out"}
+              "--error": f"{target}/logs/%x.%j.err", "--constraint": NODE_TYPE,
+              "--wrap": f"mpirun -np {TASKS} ph.x -nk {POOLS} -in ph.in > ph.out"}
     faults = [f"{name} is {given[name]!r}, not {value!r}" if name in given else f"{name} is not given"
               for name, value in wanted.items() if given.get(name) != value]
     faults += [f"{name} is given" for name in given if name not in wanted]
@@ -344,7 +352,7 @@ def submit(rtsc, dry_run):
         env = {name: value for name, value in os.environ.items()
                if name not in CHAIN_SETTINGS + SHELL_STARTUP and not name.startswith("BASH_FUNC_")}
         env.update(CHAIN_MODE="full", START_AT="ph", NK=POOLS, PH_TIME=RUNS[key][4], LAUNCHER=f"mpirun -np {TASKS}",
-                   OMP_THREADS="1")
+                   OMP_THREADS="1", CONSTRAINT=NODE_TYPE)
         command = [str(mixing.CHAIN), str(mixing.PACKAGE), str(target), "compute", "normal", TASKS]
         tried = subprocess.run(command, env=dict(env, DRY_RUN="1"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                text=True)                # the real run below is given this command and this

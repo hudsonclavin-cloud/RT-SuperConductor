@@ -23,6 +23,10 @@
 #
 # MEM=16G adds --mem=16G to every job (Slurm's default memory is used if unset).
 #
+# CONSTRAINT=<feature> adds --constraint=<feature> to every job, so that each runs only
+# on nodes that sinfo lists with that feature (one partition can hold several node
+# types). Unset, a job takes any node of the partition, as before.
+#
 # Every job runs with OMP_NUM_THREADS=1, one OpenMP thread per MPI rank, because the
 # QE build uses both MPI and OpenMP and a job can otherwise start as many threads per
 # rank as the node has cores, which slows it and makes every time estimate optimistic
@@ -240,6 +244,7 @@ submit() {  # submit <name> <ntasks> <time> <command>
               --export="ALL,OMP_NUM_THREADS=$omp_threads"
               --output="$run_dir/logs/%x.%j.out" --error="$run_dir/logs/%x.%j.err" "${dep[@]}")
   [ -n "${MEM:-}" ] && args+=(--mem="$MEM")
+  [ -n "${CONSTRAINT:-}" ] && args+=(--constraint="$CONSTRAINT")
   cmd="${cmd//srun /$launcher }"
   if [ "$local_run" = 1 ]; then
     if [ "$dry_run" = 1 ]; then
