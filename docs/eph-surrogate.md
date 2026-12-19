@@ -159,3 +159,241 @@ trained on these targets yet, and nothing below was chosen from a result.
 Not changed: the 300-epoch cosine schedule with patience 30. A reviewer
 flagged it, and the verifier measured no gain from shortening it. Each
 member keeps its best-validation epoch either way.
+
+## Result, 2026-11-28 (run of 2026-11-27 to 28, scored once by the script)
+
+**Main idea:** the network reproduces Alexandria's calculated Tc on whole
+held-out chemical systems, so the plan's rule says to use it. Applied to the
+26,911 made compounds, it finds **nothing that a calculation would put above
+19 K** once insulators, magnetic compounds and compounds unlike the training
+set are removed. It is a tool for spending Hazel time. It does not find a
+room-temperature superconductor among known compounds.
+
+Record: `data/benchmarks/local-gpu/eph-20261128/` (the run), the reading in
+`docs/eph-surrogate.json` and `docs/eph-surrogate-candidates.csv`, by
+`scripts/eph_read.py`. The run: 41 networks in 5.75 h on an RTX 5070 laptop
+GPU, five averaged.
+
+### The plan's rule
+
+| Measure (3,303 test rows, 1,894 chemical systems) | Result | Needed |
+| --- | --- | --- |
+| AUC, calculated Tc ≥ 10 K | **0.951** (95% interval 0.940–0.959) | at least 0.85 |
+| Tc error | **2.10 K**, 0.39 × the median baseline (interval 0.36–0.42) | at most 0.7 × 5.38 K = 3.76 K |
+| Spearman correlation of Tc | 0.895 | not set |
+| AUC, Tc ≥ 20 K | 0.961 | not set |
+| λ error, ln ωlog error | 0.11, 0.12 | not set |
+
+**Both conditions are met. The ensemble is used.** Intervals resample whole
+chemical systems; they are reported only.
+
+**Predictions against outcomes:**
+- AUC at least 0.85: 65%; happened, by a wide margin.
+- Error at most 0.7 × baseline: 60%; happened.
+- Both: 50%; happened.
+- Any made metal at 77 K or more with a small spread: 15%; did not happen.
+
+### Reported only
+
+- **The spread says when to trust a prediction.** Test AUC for Tc ≥ 10 K is
+  0.994 in the third of rows where the five networks agree most, 0.975 in the
+  middle third and 0.879 in the third where they disagree most. Errors are
+  0.54, 1.80 and 3.94 K.
+- **The top end.** Three test rows have calculated Tc of at least 77 K. All
+  three were predicted at 40 K or more.
+- **Transfer to Materials Project cells, the plan's check 7.** 549 candidate
+  compositions are also in Alexandria's held-out systems. The prediction on
+  the Materials Project cell against Alexandria's own value: Spearman 0.84,
+  error 0.91 K against 1.80 K for the median, AUC 0.95 for Tc ≥ 10 K (only
+  26 of the 549 are above 10 K). [Likely] The PBEsol and Materials Project
+  cells do not matter much for ranking.
+- **The ranking is coarse below a few K.** [Likely] The network tells 10 K
+  from 1 K. It does not tell 0.1 K from 1 K, where its error is about the
+  size of the values.
+
+### The candidates: what the first list got wrong
+
+The first list put 28 K to 47 K compounds at the top. They were lithium
+oxides and Mg(BC)2, which have band gaps of 1.6 to 3.8 eV in Materials
+Project. The "made metals" list is not limited to metallic compounds:
+**8,759 of its 26,911 have a Materials Project band gap above zero.** The network has
+only ever seen metals, so its output for an insulator is meaningless, and its
+spread did not warn of it. 66 of the top 100 were insulators.
+
+Two flags were therefore **added after seeing that list** (not metallic, and
+magnetic in Materials Project, because Alexandria's calculations are not
+spin-polarised [Likely]). The three flags fixed in advance are unchanged.
+
+| Funnel | Compounds |
+| --- | --- |
+| Made compounds listed | 26,911 |
+| Not metallic in Materials Project | 8,759 |
+| Magnetic in Materials Project | 3,793 |
+| Flagged by the three pre-set rules | 6,748 |
+| Flagged by any rule (overlapping) | 14,070 |
+| Already in Alexandria (its own value is used) | 3,445 |
+| Matching a known superconductor | 1,892 |
+| **New and unflagged** | **9,185** |
+| of those: predicted at least 10 K / 20 K / 40 K | **12 / 0 / 0** |
+
+- **The strongest new ones** are 8 to 19 K: La3(CrN3)2 (19.0 K),
+  NaVO2 (16.2), SrRhF6 (13.8), CeB4 (13.0), Ce2CrN3 (12.4), AlV6Sn (12.1),
+  Li2Ta3N5 (12.0), Cr2GeC (11.2), V6GaGe (11.2), LaCeOs4 (10.7), LiRuN
+  (10.5) and Cr3IrN (10.3).
+- **Read these with suspicion.** [Likely] Cr, V, Mn and Ce compounds are
+  where a calculation without spin fluctuations is most too high, and the
+  oxide and fluoride entries (NaVO2, SrRhF6) are probably Mott or magnetic
+  insulators that Materials Project calls metals. None is a Hazel
+  candidate until someone has read why.
+- **Mg(BC)2** (47 K before the metallic flag) is a calculated semiconductor.
+  It belongs to the LiBC family of the room-temperature track (C2, Li0.5BC),
+  where doping is what would make it metallic. That is a reason to read the
+  track, not evidence for it.
+
+### The queue
+
+| Compound | Network Tc (K) | Spread | Alexandria | Pool rank in the ranking of record |
+| --- | --- | --- | --- | --- |
+| ScTaN2 | 12.8 | 0.18 | entry flagged unreliable | 13 |
+| LiRuN | 10.5 | 0.32 | none | 62 |
+| Re3Ir | 4.1 | 0.11 | none | 4 |
+| Nb2GeC | 2.4 | 0.14 | 1.4 | 12 |
+| V2GaN | 1.6 | 0.41 (high) | 0.9 | 6 |
+| NaMgPb2 | 1.3 | 0.21 | none | 2 |
+| SbTe2 | 0.9 | 0.17 | imaginary mode | 1 |
+| SrAl3Ag | 0.2 | 0.07 | 0.14 | 44 |
+| LiGaIr | 0.1 | 0.08 | none | 35 |
+| TaNbRe2 | 0.0 | 0.07 | 0.0 | 20 |
+
+- **The two rankings answer different questions.** The ranking of record
+  scores the chance of a *measured* superconductor. The network scores a
+  *calculated* Tc. A compound can be a real superconductor with a small
+  calculated Tc, which is what Hazel would then show.
+- **What the network says about the queue** [Likely]: most of it is a
+  one-to-few-kelvin calculation. Of the pool, ScTaN2 (12.8 K) and LiRuN
+  (10.5 K) stand out. Nb2ReRu, TaTiRu2, Ta2ReRu and Ti3Pb already have
+  Alexandria values (10.1, 8.7, 6.4 and 5.6 K).
+- **No change to the queue is made here.** It is the owner's decision, and
+  the Hazel runs test the calculation itself, which the network only
+  imitates.
+
+### Where calculated Tc above 77 K sits
+
+Alexandria's own calculations: 24 stable, unflagged compositions with
+Allen–Dynes Tc of at least 77 K. They are hydrides (H6KPt, H6NiRb, H6CsNi,
+H6CuLi2, H3AlK, H6Mg2Pt, H4Pd and others) and boron–carbon frameworks (C8B2X,
+CB, C7B5, B2Be4N2). KInH3 and SrAuH3 of the room-temperature track are
+in the same perovskite-hydride family as H3AlK (87.6 K).
+- [Certain] These are calculations on cells that are mostly hypothetical.
+- [Likely] They are the right place to test how far a PBE Hazel run
+  agrees with a published PBEsol calculation at the high end.
+- **No made compound in the 26,911 is predicted anywhere near them.**
+
+### What follows
+
+1. The ensemble orders Hazel candidates within the rung-4 and
+   room-temperature tracks, as the plan said.
+2. A reading of the 12 new compounds at 10 K or more, for magnetism and
+   for what is already known, comes before any of them is proposed.
+3. The Alexandria high-Tc entries are the next thing to compare with a
+   Hazel run, once the benchmark has run on Hazel.
+
+### Correction and a gap, 2026-11-28 (after the literature reading)
+
+Found by `docs/eph-candidate-reading.md`.
+- **ScTaN2 was mislabelled above.** The queue table calls its Alexandria
+  entry "flagged unreliable". It is not.
+  - Alexandria has two dynamically stable ScTaN2 entries with λ = 0.05 and
+    0.07, too small for the Allen–Dynes formula to give a Tc: a calculated
+    Tc of about 0 K.
+  - A published DFPT run agrees (Li et al., PRB 2026, Tc 0.0 K).
+  - Experiment finds a semiconductor or semimetal.
+  - So the network's 12.8 K for ScTaN2 is simply wrong.
+  - `scripts/eph_read.py` now reads such entries as 0 K. No count in the
+    funnel changes.
+  - The transfer check becomes 587 compositions: Spearman 0.835, error
+    0.86 K against 1.70 K for the median, AUC 0.954.
+- **The training rows had a hole at the weakest coupling.**
+  - 447 dynamically stable entries (λ ≤ 0.11) have no Allen–Dynes Tc, and
+    `cmd_export` dropped them. The network never saw a Tc = 0 metal or
+    semimetal, and the test rows left them out too.
+  - [Speculative] The effect on the reported AUC is small (1.7% of stable
+    entries), but it is not measured.
+  - Either a next run includes them at Tc = 0, or the saved networks are
+    scored on them as a reported-only check.
+- **Of the 13 compounds read, 2 survive as conditional candidates**
+  (La3Cr2N6, Li2Ta3N5). The network's errors sit where its training could
+  not reach: magnetism, insulators that Materials Project calls metals, weak
+  coupling, and hypothetical orderings.
+
+### Planned: scoring the networks on the weak-coupling rows (reported only), written 2026-11-28 before it runs
+
+- **What.** `python scripts/eph_gpu.py predict` on
+  `data/benchmarks/local-gpu/eph-weak.npz`, on the owner's laptop, where
+  the networks are saved.
+  - The bundle holds **442** stable Alexandria entries too weak for an
+    Allen–Dynes Tc (λ ≤ 0.107, calculated Tc 0 K).
+  - That is 447 less 5 with ωlog below 100 K. 52 of them are in test
+    chemical systems.
+- **Scaling.** `predict` takes the target scaling and the per-graph input
+  scaling from the training bundle. On a 100-row check against a rehearsal
+  run here, it reproduced the run's own predictions exactly.
+- **Reading.**
+  - Reported only: the plan's rule has been applied, and this changes no
+    decision already taken.
+  - If adding the 52 test-system rows to the test rows lowers the AUC
+    (Tc ≥ 10 K) by more than 0.02, the 0.951 above is called optimistic
+    here.
+  - If 10% or more of the 442 are predicted at 10 K or more, the network's
+    10 K list is called unreliable for weak-coupling compounds. The ScTaN2
+    kind would then be a common error, not a single case.
+- **Either way,** `export` now includes these rows at Tc = 0 by default
+  (`--weak exclude` rebuilds the old bundle), so any next run trains on
+  them.
+
+**Predictions [Speculative]:**
+
+| Outcome | Chance |
+| --- | --- |
+| Median predicted Tc of the 442 below 1 K | 70% |
+| Under 5% of them predicted at 10 K or more | 65% |
+| AUC with the 52 added falls by less than 0.01 | 70% |
+
+### Correction, 2026-11-29: the "magnetic in Materials Project" flag missed calculated moments
+
+**Main idea:** the flag read only Materials Project's `is_magnetic` field.
+That field is False for every row whose ordering is "Unknown", even when
+the calculation found a moment. La3(CrN3)2 has 2.69 μB per cell and was not
+flagged. Its gate check then found it ferromagnetic in PBE
+(`docs/eph-candidate-reading.md`).
+
+- **Change:** `scripts/eph_read.py` now also flags a total moment above
+  10⁻³ μB per cell. That is the threshold `scripts/build_untested_pool.py`
+  already uses.
+- **Files:** the corrected reading is in `docs/eph-surrogate-2026-11-29.json`
+  and `docs/eph-surrogate-candidates-2026-11-29.csv`. The first reading's
+  files are kept unchanged.
+- **Effect on the funnel table above**, which is kept as it was:
+
+| Funnel | Before | After |
+| --- | --- | --- |
+| Magnetic in Materials Project | 3,793 | 9,769 |
+| Flagged by any rule (overlapping) | 14,070 | 17,408 |
+| **New and unflagged** | 9,185 | 6,437 |
+| of those: predicted at least 10 K | 12 | **4** |
+| Highest new unflagged prediction | 19.0 K | 13.0 K |
+
+- **The 4 that remain at 10 K or more:** CeB4 (13.0 K), Li2Ta3N5 (12.0),
+  LaCeOs4 (10.7) and LiRuN (10.5).
+- **The 8 now flagged** carry Materials Project moments: La3(CrN3)2, NaVO2,
+  SrRhF6, Ce2CrN3, AlV6Sn, Cr2GeC, V6GaGe and Cr3IrN. The literature reading
+  had already set aside 7 of them, for magnetism or other reasons. The eighth,
+  La3(CrN3)2, failed its gate.
+- **Threshold sensitivity:** of the rows not marked `is_magnetic`, 6,544 have
+  a moment above 10⁻³ μB per cell, and 4,339 have one above 0.1. Some of
+  the smallest moments may be numerical noise. A flag is a warning, not an
+  exclusion.
+- **[Likely] Lesson:** a network trained only on non-magnetic calculations
+  ranks compounds with a high d density of states at the Fermi level near
+  the top. Those are the compounds most likely to be magnetic. The moment
+  flag should be checked before any reading or gate.

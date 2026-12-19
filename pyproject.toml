@@ -38,3 +38,11 @@ rt-superconductor-pipeline = "rt_superconductor.pipeline:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# A passing test's tmp_path folder is removed when that test ends. The tests that stand in for Hazel build about
+# 57 MB each (the real staging copies every pseudopotential into every run folder): a run of them that kept each
+# test's folder left 11.8 GB in the temporary folder, and pytest keeps the folders of its last three runs.
+# The folder of a test whose body fails is kept. One that fails in a fixture, before its body or after it,
+# loses its folder too (pytest 9.1.1); to look at what it built, run it with: -o tmp_path_retention_policy=all
+tmp_path_retention_policy = "failed"

@@ -14,7 +14,6 @@
     occupations = 'smearing'
     smearing    = 'mv'
     degauss     = 0.02
-    la2F        = .true.
  /
  &electrons
     mixing_beta = 0.4

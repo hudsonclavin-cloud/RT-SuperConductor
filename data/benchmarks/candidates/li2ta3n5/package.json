@@ -1,0 +1,47 @@
+{
+ "name": "li2ta3n5",
+ "formula": "Li2Ta3N5",
+ "mp_id": "mp-aaaabqfb",
+ "atoms": 20,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  10,
+  10,
+  4
+ ],
+ "fit_k_mesh": [
+  20,
+  20,
+  8
+ ],
+ "q_mesh": [
+  2,
+  2,
+  1
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   2.10709576,
+   4.92828178,
+   -0.001026524
+  ],
+  [
+   2.10709576,
+   -4.92828178,
+   0.001026524
+  ],
+  [
+   -0.0,
+   -0.169755888,
+   -9.666821407
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Li_ONCV_PBE_sr.upf": "c618f91dc57000278fdc6db70b87c73b37a96b2c30ccd1074c0e1920a2032faa",
+  "N_ONCV_PBE_sr.upf": "9fbceb8aed5acaf7e461b6e00fb45b7e3c9094c75fa0a42e24802b969d26ce8f",
+  "Ta_ONCV_PBE_sr.upf": "1c42c99cf04cc6c73f00a95dfdc9c6e40b38187bd70d3dde4f4e1469a19f35d4"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

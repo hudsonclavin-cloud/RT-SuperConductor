@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'lirun.dyn'
+    flfrc  = 'lirun.fc'
+    la2F   = .true.
+ /

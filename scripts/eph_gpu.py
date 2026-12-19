@@ -8,9 +8,17 @@ metals by what a Hazel calculation would probably say, before any Hazel time is 
     python scripts/eph_gpu.py export                                   # here: writes data/processed/local-gpu/eph.npz
     python scripts/eph_gpu.py train data/processed/local-gpu/eph.npz --out runs/eph-YYYYMMDD --hours 6 --device cuda
     python scripts/eph_gpu.py train ... --profile smoke --device cpu   # two tiny members, about a minute
+    python scripts/eph_gpu.py export-weak                              # here: the 447 weak-coupling rows, as a bundle
+    python scripts/eph_gpu.py predict data/benchmarks/local-gpu/eph-weak.npz --run runs/eph-YYYYMMDD \
+        --train-bundle data/processed/local-gpu/eph.npz --out runs/eph-YYYYMMDD/weak --device cuda
+
+predict scores any bundle with pred_* keys using a finished run's five chosen networks. It takes the target scaling
+and the per-graph input scaling from the training bundle, so its outputs are exactly what the run itself would give.
 
 Rows: dynamically stable entries with a Tc, without the flags of docs/alexandria-eph-2025.json (lambda > 5 or
-omega_log < 100 K). Targets: lambda, ln(omega_log / K) and ln(1 + Tc), Tc by Allen-Dynes at mu* = 0.10.
+omega_log < 100 K). Since 2026-11-28, export also keeps the 447 stable entries whose coupling is too weak for the
+Allen-Dynes formula to give a Tc (lambda <= 0.2, no Tc), at Tc = 0; --weak exclude rebuilds the bundle of the
+2026-11-27 run, which left them out (docs/eph-surrogate.md, "Correction and a gap"). Targets: lambda, ln(omega_log / K) and ln(1 + Tc), Tc by Allen-Dynes at mu* = 0.10.
 Split, fixed at export: whole chemical systems (element sets) go to fit (75%), validation (10%) or test (15%), by a
 hash of the element set, so no test compound has a sibling of the same elements in training.
 
@@ -72,24 +80,35 @@ def _graph(args):
         return None
 
 
-def cmd_export(workers: int) -> dict:
+WEAK_LAMBDA = 0.2
+WEAK_BUNDLE = ROOT / "data/benchmarks/local-gpu/eph-weak.npz"
+
+
+def read_rows(weak: str = "include") -> dict[str, tuple[str, list[float]]]:
+    """mat_id -> (composition, targets). weak: "include" (Tc = 0 for stable entries too weak for a Tc), "exclude"
+    (the 2026-11-27 rows), or "only" (just those weak entries)."""
     import csv
     import gzip
-    from multiprocessing import Pool
-
-    import structure_gpu as G
-
-    old = dict(np.load(STRUCTURE_BUNDLE, allow_pickle=False))
-    symbols = [str(s) for s in old["elem_symbols"]]
-    index = {s: i for i, s in enumerate(symbols)}
     rows = {}
     for r in csv.DictReader(gzip.open(EPH / "table.csv.gz", "rt", newline="", encoding="utf-8")):
-        if r["imag"] != "False" or not (r["lambda"] and r["wlog_k"] and r["tc_allen_dynes_mu010"]):
+        if r["imag"] != "False" or not (r["lambda"] and r["wlog_k"]):
             continue
-        lam, wlog, tc = float(r["lambda"]), float(r["wlog_k"]), float(r["tc_allen_dynes_mu010"])
-        if lam > 5 or wlog < 100:
+        lam, wlog = float(r["lambda"]), float(r["wlog_k"])
+        if not (math.isfinite(lam) and math.isfinite(wlog)) or lam > 5 or wlog < 100:
             continue
+        has_tc = bool(r["tc_allen_dynes_mu010"])
+        if not has_tc and lam > WEAK_LAMBDA:
+            continue
+        if (weak == "exclude" and not has_tc) or (weak == "only" and has_tc):
+            continue
+        tc = float(r["tc_allen_dynes_mu010"]) if has_tc else 0.0
         rows[r["mat_id"]] = (r["composition"], [lam, math.log(wlog), math.log1p(max(tc, 0.0))])
+    return rows
+
+
+def graphs_for(rows: dict, index: dict, workers: int) -> list[tuple[str, dict]]:
+    import gzip
+    from multiprocessing import Pool
     structures = {}
     for path in sorted(EPH.glob("structures-*.jsonl.gz")):
         for line in gzip.open(path, "rt", encoding="utf-8"):
@@ -99,7 +118,42 @@ def cmd_export(workers: int) -> dict:
     ids = sorted(set(rows) & set(structures))
     with Pool(workers) as pool:
         made = pool.map(_graph, [(structures[i], index) for i in ids], chunksize=50)
-    kept = [(i, g) for i, g in zip(ids, made) if g is not None]
+    return [(i, g) for i, g in zip(ids, made) if g is not None]
+
+
+def cmd_export_weak(workers: int) -> dict:
+    """The stable entries too weak for an Allen-Dynes Tc, as a small bundle for the predict command (committed)."""
+    import structure_gpu as G
+    old = np.load(STRUCTURE_BUNDLE, allow_pickle=False)
+    index = {str(s): i for i, s in enumerate(old["elem_symbols"])}
+    rows = read_rows("only")
+    kept = graphs_for(rows, index, workers)
+    bundle = G.stack_graphs([g for _, g in kept])
+    bundle.update({"elem_features": old["elem_features"], "elem_symbols": old["elem_symbols"],
+                   "cutoff_angstrom": old["cutoff_angstrom"], "max_neighbors": old["max_neighbors"],
+                   "pred_graph": np.arange(len(kept), dtype=np.int32), "pred_ids": np.array([i for i, _ in kept]),
+                   "pred_composition": np.array([rows[i][0] for i, _ in kept]),
+                   "pred_targets": np.array([rows[i][1] for i, _ in kept], np.float32),
+                   "pred_split": np.array([split_of(rows[i][0]) for i, _ in kept]), "target_names": np.array(TARGETS)})
+    WEAK_BUNDLE.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(WEAK_BUNDLE, **bundle)
+    report = {"rows": len(kept), "without_graph": len(rows) - len(kept),
+              "split": {s: int((bundle["pred_split"] == s).sum()) for s in ("fit", "valid", "test")},
+              "lambda_max": round(float(bundle["pred_targets"][:, 0].max()), 4),
+              "sha256": hashlib.sha256(WEAK_BUNDLE.read_bytes()).hexdigest()}
+    print(json.dumps(report, indent=1))
+    return report
+
+
+def cmd_export(workers: int, weak: str = "include") -> dict:
+    import structure_gpu as G
+
+    old = dict(np.load(STRUCTURE_BUNDLE, allow_pickle=False))
+    symbols = [str(s) for s in old["elem_symbols"]]
+    index = {s: i for i, s in enumerate(symbols)}
+    rows = read_rows(weak)
+    ids = sorted(rows)
+    kept = graphs_for(rows, index, workers)
     n_old = len(old["graph_sites"])
     old_graphs = [{"species": old["node_species"][old["node_offsets"][k]:old["node_offsets"][k + 1]],
                    "occ": old["node_occ"][old["node_offsets"][k]:old["node_offsets"][k + 1]],
@@ -122,7 +176,7 @@ def cmd_export(workers: int) -> dict:
     np.savez_compressed(OUT, **bundle)
     split = bundle["eph_split"]
     tc = np.expm1(bundle["eph_targets"][:, TC])
-    report = {"rows": len(kept), "without_graph": len(ids) - len(kept), "missing_structure": len(rows) - len(ids),
+    report = {"rows": len(kept), "weak": weak, "without_graph": len(ids) - len(kept),
               "split": {s: int((split == s).sum()) for s in ("fit", "valid", "test")},
               "test_tc_at_least_10k": int(((split == "test") & (tc >= 10)).sum()),
               "test_mae_of_fit_median_k": round(float(np.mean(np.abs(tc[split == "test"] - np.median(tc[split == "fit"])))), 3),
@@ -153,6 +207,41 @@ def auc(y: np.ndarray, score: np.ndarray) -> float:
     if pos == 0 or neg == 0:
         return float("nan")
     return float((ranks(score)[y == 1].sum() - pos * (pos - 1) / 2) / (pos * neg))
+
+
+def glob_stats(bundle) -> tuple[np.ndarray, np.ndarray]:
+    """Mean and spread of the two per-graph inputs (ln volume per atom, ln sites), computed as S.Graphs does."""
+    g = np.stack([np.log(bundle["graph_volume_per_atom"].astype(np.float64)),
+                  np.log(bundle["graph_sites"].astype(np.float64))], axis=1)
+    sd = g.std(axis=0)
+    return g.mean(axis=0), np.where(sd > 0, sd, 1.0)
+
+
+def rescale_glob(torch, graphs, bundle, reference, device) -> None:
+    """Give graphs of a new bundle the per-graph input scaling of the bundle the networks were trained on."""
+    mean, sd = glob_stats(reference)
+    g = np.stack([np.log(bundle["graph_volume_per_atom"].astype(np.float64)),
+                  np.log(bundle["graph_sites"].astype(np.float64))], axis=1)
+    graphs.glob = torch.as_tensor(((g - mean) / sd).astype(np.float32), device=device)
+
+
+def member_outputs(torch, S, graphs, elem, members_dir: Path, chosen: list[dict], gids: np.ndarray,
+                   mean: np.ndarray, std: np.ndarray, device) -> np.ndarray:
+    """members x rows x targets, in target units, for graphs gids of `graphs`."""
+    outs = []
+    for m in chosen:
+        ns = SimpleNamespace(conv=m["config"]["conv"], hidden=m["config"]["hidden"], embed=64, rbf=41, cutoff=8.0)
+        enc = S.build_encoder(torch, elem, ns).to(device)
+        head = torch.nn.Sequential(torch.nn.Linear(enc.out_dim, 128), torch.nn.SiLU(),
+                                   torch.nn.Dropout(m["config"]["dropout"]), torch.nn.Linear(128, len(TARGETS))).to(device)
+        saved = torch.load(members_dir / f"{m['index']:03d}.pt", map_location=device)
+        enc.load_state_dict(saved["encoder"]); head.load_state_dict(saved["head"])
+        enc.eval(); head.eval()
+        G = torch.as_tensor(np.asarray(gids).astype(np.int64), device=device)
+        with torch.no_grad():
+            out = torch.cat([head(enc(graphs.batch(G[s:s + 1024]))) for s in range(0, len(G), 1024)])
+        outs.append(out.cpu().numpy() * std + mean)
+    return np.stack(outs)
 
 
 def configs(seed: int) -> list[dict]:
@@ -347,21 +436,8 @@ def cmd_train(args) -> int:
         raise SystemExit("no member finished")
     chosen = sorted(members, key=lambda m: m["valid_mse_tc"])[:ENSEMBLE]
 
-    def ensemble(gids: np.ndarray) -> np.ndarray:
-        outs = []
-        for m in chosen:
-            ns = SimpleNamespace(conv=m["config"]["conv"], hidden=m["config"]["hidden"], embed=64, rbf=41, cutoff=8.0)
-            enc = S.build_encoder(torch, elem, ns).to(device)
-            head = torch.nn.Sequential(torch.nn.Linear(enc.out_dim, 128), torch.nn.SiLU(),
-                                       torch.nn.Dropout(m["config"]["dropout"]), torch.nn.Linear(128, len(TARGETS))).to(device)
-            saved = torch.load(members_dir / f"{m['index']:03d}.pt", map_location=device)
-            enc.load_state_dict(saved["encoder"]); head.load_state_dict(saved["head"])
-            enc.eval(); head.eval()
-            G = torch.as_tensor(gids.astype(np.int64), device=device)
-            with torch.no_grad():
-                out = torch.cat([head(enc(graphs.batch(G[s:s + 1024]))) for s in range(0, len(G), 1024)])
-            outs.append(out.cpu().numpy() * std + mean)
-        return np.stack(outs)                                       # members x rows x targets, in target units
+    def ensemble(gids: np.ndarray) -> np.ndarray:                  # members x rows x targets, in target units
+        return member_outputs(torch, S, graphs, elem, members_dir, chosen, gids, mean, std, device)
 
     test_out = ensemble(b["eph_graph"][test])                       # the one scoring of the test rows
     pred, spread = test_out.mean(axis=0), test_out[:, :, TC].std(axis=0)
@@ -409,11 +485,77 @@ def cmd_train(args) -> int:
     return 0
 
 
+def cmd_predict(args) -> int:
+    """Score a bundle's pred_* graphs with a finished run's chosen networks. Reported-only: it changes no scoring."""
+    import torch
+
+    import structure_gpu_train as S
+
+    device = S.pick_device(torch, args.device)
+    run = args.run
+    result = json.loads((run / "share" / "result.json").read_text())
+    state = json.loads((run / "state.json").read_text())
+    train_sha = hashlib.sha256(args.train_bundle.read_bytes()).hexdigest()
+    if train_sha != result["bundle_sha256"]:
+        raise SystemExit(f"{args.train_bundle} (sha256 {train_sha[:12]}...) is not the bundle {run} was trained on")
+    train, b = np.load(args.train_bundle, allow_pickle=False), np.load(args.bundle, allow_pickle=False)
+    if not np.array_equal(train["elem_symbols"], b["elem_symbols"]) or not np.allclose(train["elem_features"], b["elem_features"]):
+        raise SystemExit("the bundle's element table differs from the training bundle's")
+    fit = np.flatnonzero(train["eph_split"] == "fit")
+    if state.get("settings", {}).get("profile") == "smoke":
+        fit = fit[:400]
+    raw = train["eph_targets"].astype(np.float64)
+    mean, std = raw[fit].mean(axis=0), raw[fit].std(axis=0)      # the run's own target scaling
+    graphs = S.Graphs(torch, b, device)
+    rescale_glob(torch, graphs, b, train, device)                 # and its per-graph input scaling
+    members = {m["index"]: m for m in json.loads((run / "share" / "members.json").read_text())}
+    chosen = [members[i] for i in result["ensemble"]]
+    out = member_outputs(torch, S, graphs, train["elem_features"], run / "members", chosen, b["pred_graph"], mean, std, device)
+    pred, spread = out.mean(axis=0), out[:, :, TC].std(axis=0)
+    args.out.mkdir(parents=True, exist_ok=True)
+    save = {"ids": b["pred_ids"], "pred": pred, "member_pred": out, "ln1p_tc_spread": spread, "target_names": np.array(TARGETS)}
+    summary = {"bundle": str(args.bundle), "bundle_sha256": hashlib.sha256(args.bundle.read_bytes()).hexdigest(),
+               "run": str(run), "ensemble": result["ensemble"], "rows": int(len(pred)), **S.device_info(torch, device)}
+    tc_pred = np.clip(np.expm1(pred[:, TC]), 0.0, None)
+    summary["predicted_tc_k_quartiles"] = [round(float(x), 3) for x in np.percentile(tc_pred, [25, 50, 75])]
+    summary["predicted_at_least"] = {f"{t}k": int((tc_pred >= t).sum()) for t in (1, 5, 10, 20)}
+    if "pred_targets" in b.files:
+        true = b["pred_targets"].astype(np.float64)
+        save["true"] = true
+        tc_true = np.expm1(true[:, TC])
+        summary["tc_mae_k"] = round(float(np.mean(np.abs(tc_pred - tc_true))), 3)
+        summary["lambda_mae"] = round(float(np.mean(np.abs(pred[:, 0] - true[:, 0]))), 4)
+        test_file = run / "share" / "test_predictions.npz"
+        if "pred_split" in b.files and test_file.is_file() and state.get("settings", {}).get("profile") != "smoke":
+            t = np.load(test_file, allow_pickle=False)                # the run's test rows, plus these rows in test systems
+            extra = b["pred_split"] == "test"
+            y = np.concatenate([np.expm1(t["true"][:, TC]), tc_true[extra]])
+            s = np.concatenate([np.clip(np.expm1(t["pred"][:, TC]), 0.0, None), tc_pred[extra]])
+            summary["test_with_these_rows"] = {"added_rows": int(extra.sum()),
+                                               "auc_tc_at_least_10k": round(auc((y >= 10).astype(float), s), 4),
+                                               "tc_mae_k": round(float(np.mean(np.abs(s - y))), 3),
+                                               "test_alone_auc": result["test"]["auc_tc_at_least_10k"],
+                                               "test_alone_mae_k": result["test"]["tc_mae_k"]}
+    np.savez_compressed(args.out / "predictions.npz", **save)
+    write_atomic(args.out / "summary.json", json.dumps(summary, indent=1) + "\n")
+    print(json.dumps(summary, indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     ex = sub.add_parser("export")
     ex.add_argument("--workers", type=int, default=3)
+    ex.add_argument("--weak", choices=["include", "exclude"], default="include")
+    ew = sub.add_parser("export-weak")
+    ew.add_argument("--workers", type=int, default=3)
+    pr = sub.add_parser("predict")
+    pr.add_argument("bundle", type=Path)
+    pr.add_argument("--run", type=Path, required=True, help="a finished train --out folder (members/ and share/)")
+    pr.add_argument("--train-bundle", type=Path, required=True, help="the bundle that run was trained on")
+    pr.add_argument("--out", type=Path, required=True)
+    pr.add_argument("--device", default="auto")
     tr = sub.add_parser("train")
     tr.add_argument("bundle", type=Path)
     tr.add_argument("--out", type=Path, required=True)
@@ -426,8 +568,13 @@ def main(argv=None) -> int:
     tr.add_argument("--expect-sha256", default="")
     args = parser.parse_args(argv)
     if args.command == "export":
-        cmd_export(args.workers)
+        cmd_export(args.workers, args.weak)
         return 0
+    if args.command == "export-weak":
+        cmd_export_weak(args.workers)
+        return 0
+    if args.command == "predict":
+        return cmd_predict(args)
     keep_awake(True)
     try:
         return cmd_train(args)

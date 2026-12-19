@@ -1,0 +1,390 @@
+
+     Program PHONON v.7.6 starts on 11Dec2026 at  5: 6:19 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI & OpenMP), running on       4 processor cores
+     Number of MPI processes:                 4
+     Threads/MPI process:                     1
+
+     MPI processes distributed on     1 nodes
+     13861 MiB available memory on the printing compute node when the environment starts
+
+     Reading input from ph.in
+
+     Reading xml data from directory:
+
+     ./tmp/al.save/
+
+     K-points division:     npool     =       4
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         163     163     61                 1363     1363     331
+
+     Using Slab Decomposition
+
+     Reading collected, re-writing distributed wavefunctions in ./tmp/
+
+     Saving dvscf to file. Distribute only q points, not irreducible representations.
+        1 /   8 q-points for this run, from  5 to  5:
+       N       xq(1)         xq(2)         xq(3) 
+       1   0.000000000   0.000000000   0.000000000
+       2  -0.250000000   0.250000000  -0.250000000
+       3   0.500000000  -0.500000000   0.500000000
+       4   0.000000000   0.500000000   0.000000000
+       5   0.750000000  -0.250000000   0.750000000
+       6   0.500000000   0.000000000   0.500000000
+       7   0.000000000  -1.000000000   0.000000000
+       8  -0.500000000  -1.000000000   0.000000000
+
+
+     Calculation of q =    0.7500000  -0.2500000   0.7500000
+
+     Bands found: reading from ./tmp/_ph0/al.q_5/
+
+     Reading xml data from directory:
+
+     ./tmp/_ph0/al.q_5/al.save/
+     Message from routine qexsd_readschema :
+     input info not found or not readable in xml file
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         163     163     85                 1363     1363     531
+
+     Using Slab Decomposition
+
+     read_file_new: Wavefunctions not in collected format?!?
+     read_file: Wavefunctions in collected format not available
+
+     Restart in Phonon calculation
+
+     phonons and electron-phonon coupling                                       
+
+     bravais-lattice index     =            2
+     lattice parameter (alat)  =       7.6300  a.u.
+     unit-cell volume          =     111.0487 (a.u.)^3
+     number of atoms/cell      =            1
+     number of atomic types    =            1
+     kinetic-energy cut-off    =      20.0000  Ry
+     charge density cut-off    =      80.0000  Ry
+     convergence threshold     =      1.0E-14
+     beta                      =       0.3000
+     number of iterations used =            8
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+
+
+     celldm(1)=    7.63000  celldm(2)=    0.00000  celldm(3)=    0.00000
+     celldm(4)=    0.00000  celldm(5)=    0.00000  celldm(6)=    0.00000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = ( -0.5000  0.0000  0.5000 )  
+               a(2) = (  0.0000  0.5000  0.5000 )  
+               a(3) = ( -0.5000  0.5000  0.0000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = ( -1.0000 -1.0000  1.0000 )  
+               b(2) = (  1.0000  1.0000  1.0000 )  
+               b(3) = ( -1.0000  1.0000 -1.0000 )  
+
+
+     Atoms inside the unit cell: 
+
+     Cartesian axes
+
+     site n.  atom      mass           positions (alat units)
+        1  Al     26.9800   tau(    1) = (    0.00000    0.00000    0.00000  )
+
+     Computing dynamical matrix for 
+                    q = (   0.7500000  -0.2500000   0.7500000 )
+
+      2 Sym.Ops. (no q -> -q+G )
+
+
+     G cutoff =  117.9721  (   1363 G-vectors)     FFT grid: ( 15, 15, 15)
+
+     number of k points=  4352  Marzari-Vanderbilt smearing, width (Ry)=  0.0500
+
+     PseudoPot. # 1 for Al read from file:
+     ../pp/Al_ONCV_PBE_sr.upf
+     MD5 check sum: 71949a6c272e6faf888e318530e21af5
+     Pseudo is Norm-conserving + core correction, Zval =  3.0
+     Generated using ONCVPSP code by D. R. Hamann
+     Using radial grid of 1876 points,  6 beta functions with: 
+                l(1) =   0
+                l(2) =   0
+                l(3) =   1
+                l(4) =   1
+                l(5) =   2
+                l(6) =   2
+
+     Mode symmetry, C_s (m)     point group:
+
+
+     Atomic displacements:
+     There are    3 irreducible representations
+
+     Representation     1      1 modes -  Done
+
+     Representation     2      1 modes -  Done
+
+     Representation     3      1 modes -  To be done
+
+
+     Message from routine init_vloc:
+     Interpolation table for Vloc re-allocated
+     PHONON       :      0.86s CPU      0.89s WALL
+
+
+
+     Representation #   3 mode #   3
+
+     Self-consistent Calculation
+
+      iter #   2 total cpu time :     1.2 secs   av.it.:   1.4
+      thresh= 1.000E-02 alpha_mix =  0.300 |ddv_scf|^2 =  2.394E-07
+
+      iter #   3 total cpu time :     1.6 secs   av.it.:   6.4
+      thresh= 4.893E-05 alpha_mix =  0.300 |ddv_scf|^2 =  6.413E-10
+
+      iter #   4 total cpu time :     1.9 secs   av.it.:   5.7
+      thresh= 2.532E-06 alpha_mix =  0.300 |ddv_scf|^2 =  3.359E-10
+
+      iter #   5 total cpu time :     2.2 secs   av.it.:   6.0
+      thresh= 1.833E-06 alpha_mix =  0.300 |ddv_scf|^2 =  1.569E-12
+
+      iter #   6 total cpu time :     2.6 secs   av.it.:   6.2
+      thresh= 1.253E-07 alpha_mix =  0.300 |ddv_scf|^2 =  1.344E-13
+
+      iter #   7 total cpu time :     2.9 secs   av.it.:   6.1
+      thresh= 3.666E-08 alpha_mix =  0.300 |ddv_scf|^2 =  1.064E-14
+
+      iter #   8 total cpu time :     3.4 secs   av.it.:   6.4
+      thresh= 1.032E-08 alpha_mix =  0.300 |ddv_scf|^2 =  7.277E-18
+
+     End of self-consistent calculation
+
+     Convergence has been achieved 
+
+     Number of q in the star =   24
+     List of q in the star:
+          1   0.750000000  -0.250000000   0.750000000
+          2   0.750000000  -0.250000000  -0.750000000
+          3   0.750000000   0.250000000  -0.750000000
+          4  -0.750000000  -0.750000000   0.250000000
+          5  -0.750000000  -0.750000000  -0.250000000
+          6  -0.750000000   0.750000000   0.250000000
+          7  -0.750000000   0.750000000  -0.250000000
+          8  -0.750000000   0.250000000  -0.750000000
+          9  -0.750000000   0.250000000   0.750000000
+         10  -0.750000000  -0.250000000  -0.750000000
+         11   0.750000000   0.250000000   0.750000000
+         12  -0.250000000   0.750000000   0.750000000
+         13   0.250000000   0.750000000  -0.750000000
+         14  -0.250000000  -0.750000000  -0.750000000
+         15  -0.250000000   0.750000000  -0.750000000
+         16   0.750000000   0.750000000  -0.250000000
+         17   0.750000000  -0.750000000   0.250000000
+         18   0.250000000  -0.750000000   0.750000000
+         19   0.250000000   0.750000000   0.750000000
+         20  -0.250000000  -0.750000000   0.750000000
+         21  -0.750000000  -0.250000000   0.750000000
+         22   0.750000000   0.750000000   0.250000000
+         23   0.250000000  -0.750000000  -0.750000000
+         24   0.750000000  -0.750000000  -0.250000000
+
+     Diagonalizing the dynamical matrix
+
+     q = (    0.750000000  -0.250000000   0.750000000 ) 
+
+ **************************************************************************
+     freq (    1) =       5.277765 [THz] =     176.047297 [cm-1]
+     freq (    2) =       6.741933 [THz] =     224.886683 [cm-1]
+     freq (    3) =       9.012892 [THz] =     300.637714 [cm-1]
+ **************************************************************************
+
+     Mode symmetry, C_s (m)     point group:
+
+     freq (   1-   1) =        176.0  [cm-1]   --> A''                
+     freq (   2-   2) =        224.9  [cm-1]   --> A'                 
+     freq (   3-   3) =        300.6  [cm-1]   --> A'                 
+     Electron-phonon interaction  ...
+
+     Gaussian Broadening:   0.005 Ry, ngauss=   0
+     DOS =  2.571367 states/spin/Ry/Unit Cell at Ef=  7.978300 eV
+     lambda(    1)=  0.0790   gamma=    5.40 GHz
+     lambda(    2)=  0.0822   gamma=    9.17 GHz
+     lambda(    3)=  0.1538   gamma=   30.68 GHz
+     Gaussian Broadening:   0.010 Ry, ngauss=   0
+     DOS =  2.680321 states/spin/Ry/Unit Cell at Ef=  7.982022 eV
+     lambda(    1)=  0.0919   gamma=    6.55 GHz
+     lambda(    2)=  0.0838   gamma=    9.75 GHz
+     lambda(    3)=  0.1412   gamma=   29.35 GHz
+     Gaussian Broadening:   0.015 Ry, ngauss=   0
+     DOS =  2.709281 states/spin/Ry/Unit Cell at Ef=  7.984593 eV
+     lambda(    1)=  0.1008   gamma=    7.26 GHz
+     lambda(    2)=  0.0898   gamma=   10.56 GHz
+     lambda(    3)=  0.1644   gamma=   34.55 GHz
+     Gaussian Broadening:   0.020 Ry, ngauss=   0
+     DOS =  2.712789 states/spin/Ry/Unit Cell at Ef=  7.986455 eV
+     lambda(    1)=  0.1059   gamma=    7.64 GHz
+     lambda(    2)=  0.0926   gamma=   10.90 GHz
+     lambda(    3)=  0.1835   gamma=   38.62 GHz
+     Gaussian Broadening:   0.025 Ry, ngauss=   0
+     DOS =  2.715288 states/spin/Ry/Unit Cell at Ef=  7.987086 eV
+     lambda(    1)=  0.1065   gamma=    7.70 GHz
+     lambda(    2)=  0.0930   gamma=   10.96 GHz
+     lambda(    3)=  0.1926   gamma=   40.56 GHz
+     Gaussian Broadening:   0.030 Ry, ngauss=   0
+     DOS =  2.718508 states/spin/Ry/Unit Cell at Ef=  7.986648 eV
+     lambda(    1)=  0.1057   gamma=    7.65 GHz
+     lambda(    2)=  0.0928   gamma=   10.95 GHz
+     lambda(    3)=  0.1958   gamma=   41.30 GHz
+     Gaussian Broadening:   0.035 Ry, ngauss=   0
+     DOS =  2.720982 states/spin/Ry/Unit Cell at Ef=  7.985543 eV
+     lambda(    1)=  0.1047   gamma=    7.58 GHz
+     lambda(    2)=  0.0926   gamma=   10.94 GHz
+     lambda(    3)=  0.1967   gamma=   41.52 GHz
+     Gaussian Broadening:   0.040 Ry, ngauss=   0
+     DOS =  2.722403 states/spin/Ry/Unit Cell at Ef=  7.984099 eV
+     lambda(    1)=  0.1038   gamma=    7.52 GHz
+     lambda(    2)=  0.0925   gamma=   10.93 GHz
+     lambda(    3)=  0.1968   gamma=   41.55 GHz
+     Gaussian Broadening:   0.045 Ry, ngauss=   0
+     DOS =  2.723074 states/spin/Ry/Unit Cell at Ef=  7.982508 eV
+     lambda(    1)=  0.1029   gamma=    7.45 GHz
+     lambda(    2)=  0.0924   gamma=   10.93 GHz
+     lambda(    3)=  0.1966   gamma=   41.52 GHz
+     Gaussian Broadening:   0.050 Ry, ngauss=   0
+     DOS =  2.723324 states/spin/Ry/Unit Cell at Ef=  7.980854 eV
+     lambda(    1)=  0.1020   gamma=    7.39 GHz
+     lambda(    2)=  0.0925   gamma=   10.94 GHz
+     lambda(    3)=  0.1963   gamma=   41.48 GHz
+
+
+     Number of q in the star =   24
+     List of q in the star:
+          1   0.750000000  -0.250000000   0.750000000
+          2   0.750000000  -0.250000000  -0.750000000
+          3   0.750000000   0.250000000  -0.750000000
+          4  -0.750000000  -0.750000000   0.250000000
+          5  -0.750000000  -0.750000000  -0.250000000
+          6  -0.750000000   0.750000000   0.250000000
+          7  -0.750000000   0.750000000  -0.250000000
+          8  -0.750000000   0.250000000  -0.750000000
+          9  -0.750000000   0.250000000   0.750000000
+         10  -0.750000000  -0.250000000  -0.750000000
+         11   0.750000000   0.250000000   0.750000000
+         12  -0.250000000   0.750000000   0.750000000
+         13   0.250000000   0.750000000  -0.750000000
+         14  -0.250000000  -0.750000000  -0.750000000
+         15  -0.250000000   0.750000000  -0.750000000
+         16   0.750000000   0.750000000  -0.250000000
+         17   0.750000000  -0.750000000   0.250000000
+         18   0.250000000  -0.750000000   0.750000000
+         19   0.250000000   0.750000000   0.750000000
+         20  -0.250000000  -0.750000000   0.750000000
+         21  -0.750000000  -0.250000000   0.750000000
+         22   0.750000000   0.750000000   0.250000000
+         23   0.250000000  -0.750000000  -0.750000000
+         24   0.750000000  -0.750000000  -0.250000000
+
+     PHONON       :     14.53s CPU     14.84s WALL
+
+     INITIALIZATION: 
+     phq_setup    :      0.00s CPU      0.00s WALL (       1 calls)
+     phq_init     :      0.05s CPU      0.06s WALL (       1 calls)
+
+     phq_init     :      0.05s CPU      0.06s WALL (       1 calls)
+     set_drhoc    :      0.01s CPU      0.01s WALL (       1 calls)
+     init_vloc    :      0.01s CPU      0.01s WALL (       2 calls)
+     init_us_1    :      0.00s CPU      0.00s WALL (       2 calls)
+     init_us_2    :      0.14s CPU      0.16s WALL (    5984 calls)
+
+     DYNAMICAL MATRIX:
+     phqscf       :      2.43s CPU      2.68s WALL (       1 calls)
+     dynmatrix    :      0.00s CPU      0.00s WALL (       1 calls)
+
+     phqscf       :      2.43s CPU      2.68s WALL (       1 calls)
+     solve_linter :      2.39s CPU      2.64s WALL (       1 calls)
+     dfpt_kernel  :      2.07s CPU      2.30s WALL (       1 calls)
+     sth_kernel   :      2.06s CPU      2.29s WALL (       7 calls)
+     h_prec       :      0.00s CPU      0.01s WALL (    3808 calls)
+     apply_dpot_b :      0.17s CPU      0.20s WALL (    4352 calls)
+     ortho        :      0.02s CPU      0.02s WALL (    3808 calls)
+     cgsolve      :      0.88s CPU      1.03s WALL (    3808 calls)
+     incdrhoscf   :      0.12s CPU      0.14s WALL (    3808 calls)
+     vpsifft      :      0.05s CPU      0.07s WALL (     544 calls)
+     dv_of_drho   :      0.00s CPU      0.00s WALL (       7 calls)
+     mix_pot      :      0.00s CPU      0.00s WALL (       7 calls)
+     drhodv       :      0.04s CPU      0.04s WALL (       1 calls)
+     psymdvscf    :      0.00s CPU      0.00s WALL (      14 calls)
+     com_dvloc    :      0.01s CPU      0.01s WALL (     547 calls)
+     addcore      :      0.00s CPU      0.00s WALL (       5 calls)
+
+     dvqpsi_us    :      0.15s CPU      0.15s WALL (     544 calls)
+     dvqpsi_us_on :      0.06s CPU      0.06s WALL (     544 calls)
+
+     add_vuspsi   :      0.06s CPU      0.07s WALL (   21881 calls)
+
+
+      Electron-phonon coupling
+     elphel       :      0.15s CPU      0.17s WALL (       1 calls)
+     elphsum      :     11.24s CPU     11.26s WALL (       1 calls)
+
+      General routines
+     calbec       :      0.07s CPU      0.08s WALL (   26233 calls)
+     fft          :      0.02s CPU      0.02s WALL (     115 calls)
+     ffts         :      0.00s CPU      0.00s WALL (     547 calls)
+     fftw         :      0.67s CPU      0.78s WALL (  102076 calls)
+     davcio       :      0.09s CPU      0.11s WALL (   23496 calls)
+     write_rec    :      0.00s CPU      0.00s WALL (       8 calls)
+
+      Additional routines
+     ch_psi       :      0.85s CPU      0.99s WALL (   21881 calls)
+     last         :      0.08s CPU      0.09s WALL (   21881 calls)
+     Hesh         :      0.01s CPU      0.01s WALL (   21881 calls)
+     ch_psi_all_k :      0.05s CPU      0.06s WALL (   21881 calls)
+     h_psi_bgrp   :      0.73s CPU      0.85s WALL (   21881 calls)
+     h_psi        :      0.71s CPU      0.84s WALL (   21881 calls)
+     h_psi:pot    :      0.70s CPU      0.81s WALL (   21881 calls)
+     h_psi:calbec :      0.06s CPU      0.07s WALL (   21881 calls)
+     s_psi_bgrp   :      0.02s CPU      0.03s WALL (   47570 calls)
+
+
+     PHONON       :     14.53s CPU     14.84s WALL
+
+
+   This run was terminated on:   5: 6:34  11Dec2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

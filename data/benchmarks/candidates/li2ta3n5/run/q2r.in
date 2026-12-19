@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'li2ta3n5.dyn'
+    flfrc  = 'li2ta3n5.fc'
+    la2F   = .true.
+ /
