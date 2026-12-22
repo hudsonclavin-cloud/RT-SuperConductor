@@ -3,7 +3,7 @@
     "materials-project": {
       "command": "uvx",
       "args": ["--from", "mp-api[mcp]", "mpmcp"],
-      "env": { "MP_API_KEY": "${MP_API_KEY}" }
+      "env": { "MP_API_KEY": "${MP_API_KEY:-}" }
     },
     "openalex": {
       "type": "http",

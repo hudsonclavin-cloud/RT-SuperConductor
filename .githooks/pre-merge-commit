@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git runs this, not pre-commit, for a merge that needs no conflict resolution. Same checks as pre-commit. Git has not
+# written MERGE_HEAD yet, so the append-only check is told it is a merge whose other parents it cannot see.
+exec sh "$(dirname "$0")/pre-commit" --merge

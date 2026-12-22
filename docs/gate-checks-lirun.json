@@ -1,0 +1,119 @@
+{
+ "plan": "docs/eph-candidate-reading.md (LiRuN gate, 2026-12-01, and its amendment)",
+ "lirun": {
+  "nm": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50347755,
+   "total_magnetization": null,
+   "absolute_magnetization": null,
+   "largest_site_moment": null,
+   "n_ru": 4
+  },
+  "fm": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": 0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_a": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": -0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_b": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": -0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_c": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": 0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_chain": {
+   "done": true,
+   "atoms": 24,
+   "energy_ry": -1899.00693492,
+   "total_magnetization": -0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 8,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "fm_low": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": 0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_a_low": {
+   "done": true,
+   "atoms": 12,
+   "energy_ry": -949.50346746,
+   "total_magnetization": 0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 4,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  },
+  "afm_chain_low": {
+   "done": true,
+   "atoms": 24,
+   "energy_ry": -1899.00693492,
+   "total_magnetization": 0.0,
+   "absolute_magnetization": 0.0,
+   "largest_site_moment": 0.0,
+   "n_ru": 8,
+   "minus_nm_mev_per_ru": 0.03,
+   "absolute_magnetization_per_ru": 0.0,
+   "fails_gate": false,
+   "moment_for_rule": 0
+  }
+ },
+ "lirun_verdict": "pass"
+}

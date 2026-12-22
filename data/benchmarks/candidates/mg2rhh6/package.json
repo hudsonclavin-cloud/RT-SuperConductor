@@ -1,0 +1,48 @@
+{
+ "name": "mg2rhh6",
+ "formula": "Mg2RhH6",
+ "alexandria_id": "agm002153628",
+ "target_pressure_kbar": 500.0,
+ "atoms": 9,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  8,
+  8,
+  8
+ ],
+ "fit_k_mesh": [
+  16,
+  16,
+  16
+ ],
+ "q_mesh": [
+  4,
+  4,
+  4
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   0.0,
+   2.95329745,
+   2.95329745
+  ],
+  [
+   2.95329745,
+   0.0,
+   2.95329745
+  ],
+  [
+   2.95329745,
+   2.95329745,
+   0.0
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "H_ONCV_PBE_sr.upf": "e5ee4b2f74aa051d63f35b53fccb2d9b78fdd987c65d720bba7919a991eca0aa",
+  "Mg_ONCV_PBE_sr.upf": "cbbacab070d13dcbd12603f65af68a66cca7d3e7e0af8a13cc9fb19e1daac7de",
+  "Rh_ONCV_PBE_sr.upf": "36a6bb4399e82fe0a3b1393a7178c3f178b99a38a29f92ca0dde587268ab6be4"
+ },
+ "relaxed_from": "Alexandria structure, vc-relax with these pseudopotentials and cutoff"
+}

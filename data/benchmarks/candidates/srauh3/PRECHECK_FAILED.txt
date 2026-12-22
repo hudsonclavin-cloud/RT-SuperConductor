@@ -1,0 +1,7 @@
+SrAuH3, 2026-12-04: imaginary phonon modes at the zone corner R (1/2 1/2 1/2), six modes below -5 cm-1,
+the lowest -719.5 cm-1, calculated with this package's own ground-state settings (k 12x12x12, 90 Ry,
+smearing 0.02 Ry, relaxed at 0 GPa). The package holds Alexandria's arrangement (Sr 1a, Au 1b, H 3d),
+which is about 4.1 eV per formula unit above the published one (Au 1a, Sr 1b, H 3d). The published
+arrangement, relaxed here at 0 GPa with the same settings, is also unstable, at X, M and R (lowest
+-486.9 cm-1), and clean at the zone centre. Fails the candidate rule in docs/hazel-candidates.md. Not
+checked at pressure: the literature has it stable only above about 7 GPa. Not checked on a denser k mesh.

@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          # The append-only check of RT-HOPEFULLY/ reads the folder's whole history (scripts/check_rt_hopefully.py).
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v6
         with:

@@ -1,0 +1,5 @@
+phonons
+&inputph
+ prefix='al', outdir='./tmp', fildyn='alf.dyn', tr2_ph=1.0d-14, ldisp=.true., nq1=2, nq2=2, nq3=2,
+ fildvscf='dvscf', recover=.false., start_q=2, last_q=2, niter_ph=3, alpha_mix(1)=0.3, nmix_ph=8
+/

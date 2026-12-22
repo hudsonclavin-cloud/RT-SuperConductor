@@ -1,0 +1,8 @@
+# Smoke-mode edits: file, text to find, replacement (tab-separated). Coarser meshes; tools check only.
+run/scf_fit.in	 20 20 8 0 0 0	 8 8 4 0 0 0
+run/scf.in	 10 10 4 0 0 0	 4 4 2 0 0 0
+run/ph.in	nq1 = 2	nq1 = 1
+run/ph.in	nq2 = 2	nq2 = 1
+run/matdyn.in	nk1 = 20	nk1 = 8
+run/matdyn.in	nk2 = 20	nk2 = 8
+run/matdyn.in	nk3 = 8	nk3 = 4

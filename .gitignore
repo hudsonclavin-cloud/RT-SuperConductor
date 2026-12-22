@@ -15,8 +15,32 @@ data/processed/
 artifacts/
 runs/
 
-# Hazel results for candidate compounds stay private until NC State's Office of Research Commercialization
-# has reviewed them (owner's decision, 2026-11-19; AGENTS.md). The benchmark (zr6ga2ni) is exempt.
+# Results for candidate compounds, from Hazel or any other machine, stay private until NC State's Office of
+# Research Commercialization has reviewed them (owner's decisions, 2026-11-19 and 2026-12-04; AGENTS.md).
+# The benchmark (zr6ga2ni) is exempt.
 results/*
 !results/zr6ga2ni/
 !results/README.md
+
+# A candidate folder under data/benchmarks/candidates/ holds inputs only. Whatever a run writes there (outputs, reports,
+# run archives, scratch folders) is a result for a candidate and stays private (AGENTS.md). scripts/check_hazel_privacy.py
+# holds nearly the same list as a hard check (git's patterns are case-sensitive and the hook's are not, and a few paths
+# differ: see docs/hazel-candidates.md, 2026-12-12). tests/test_privacy_rules.py checks fixed lists of paths against
+# both, not that the two agree everywhere. The benchmark is exempt.
+data/benchmarks/candidates/*/*
+!data/benchmarks/candidates/*/*.cif
+!data/benchmarks/candidates/*/package.json
+!data/benchmarks/candidates/*/chain.conf
+!data/benchmarks/candidates/*/smoke-edits.tsv
+!data/benchmarks/candidates/*/run/
+data/benchmarks/candidates/*/run/*
+!data/benchmarks/candidates/*/run/*.in
+!data/benchmarks/candidates/pp/*.upf
+# the three pre-check notes that were already public (a new PRECHECK_FAILED.txt carries pre-check numbers: ask the owner)
+!data/benchmarks/candidates/namgpb2tet/PRECHECK_FAILED.txt
+!data/benchmarks/candidates/re3ir/PRECHECK_FAILED.txt
+!data/benchmarks/candidates/srauh3/PRECHECK_FAILED.txt
+!data/benchmarks/candidates/zr6ga2ni/**
+
+# Records of reviewed candidate results written by scripts/promote_dft_results.py. They hold lambda and omega_log values.
+data/training/hazel-*

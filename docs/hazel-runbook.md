@@ -1843,3 +1843,85 @@ export PATH=<research_storage>/envs/rtsc-qe/bin:$PATH
   ```bash
   salloc --nodes=2 --ntasks-per-node=8 --mem=16GB --qos short --partition=compute_partners --time 00:60:00
   ```
+
+## Live progress page (added 2026-12-10)
+
+`scripts/hpc/progress_page.py` reads a phonon run's `ph.out` and `squeue` and writes a page that reloads itself every
+60 s. For each run it shows the Slurm jobs, which q-point and which piece (irreducible representation) `ph.x` is on,
+how many pieces are done, and the error |ddv_scf|² after every iteration of the piece in progress. It reads no
+frequencies or coupling values. Its warnings:
+
+- red, stopped: `ph.x` printed "No convergence has been achieved";
+- red, diverging: the highest of the latest three values of the error is at least 100 times its lowest value in the
+  piece, and that lowest value is 10 or more iterations old;
+- red, not running: `ph.out` has no JOB DONE and no `ph` job is in the queue. The jobs queued after `ph` (with
+  `afterok`) then never start, as item 4 of "Gaps found" under "Hazel run readiness, six days out" in
+  `docs/hazel-candidates.md` says; the page lists them for `scancel`. After any other job of the chain fails, it
+  lists all the jobs still queued for the run when none of them is running, every one waits on a dependency, one of
+  them shows "DependencyNeverSatisfied", and no two share a name. Otherwise it lists only the jobs that show
+  "DependencyNeverSatisfied" (but when `ph` ran and did not succeed, and no `ph` job is waiting to start other than one
+  the page lists as never starting, every job still queued for the run waits on it, and all are listed). Slurm very
+  likely marks only the job right after the failed one that way and leaves the rest on "Dependency" (not yet seen on
+  Hazel), which is why the page looks at the whole chain. Two queued jobs with one name mean an earlier chain's jobs are
+  still queued; the page then says so in yellow. Check `squeue` before cancelling;
+- yellow: the job looks too short at the pace so far, `ph.out` has not changed for a while, or the piece has reached
+  iteration 60.
+
+The time projections are rough: they assume the pieces still to come take as long as the median finished piece.
+
+What the red diverging rule is for. On 2026-12-10 both Zr6Ga2Ni benchmark `ph` jobs, 2524443 (no pools) and 2537615
+(four pools), stopped with "No convergence has been achieved" after iteration 150 of the first piece of q-point 2. The
+owner read this from their `ph.out` files on Hazel that day. In 2524443, read at every 15th iteration and at
+iterations 148 and 150, |ddv_scf|² went
+2.4e-3 (iteration 1), 4.8e-9 (16), 1.5e-13 (31), then up: 1.6e-11 (46), 3.1e-10 (61), 3.0e-8 (76), 3.9e-7 (91),
+4.7e-4 (106), 3.9e-3 (121), 0.22 (136), 19 (148) and 1.39 (150). The values between these were not read, and neither
+was the error history of 2537615. Joined in a straight line on a log scale, the readings of 2524443 trip the rule by
+iteration 46 (`tests/test_progress_page.py`).
+
+How far the rule has been tested. On 2026-12-10 it raised no alarm on any of the 218 converged pieces in the 37
+distinct files named `ph*.out` in this container (3 of them hold no `ph.x` output). Only 5 of those pieces ran to 11
+iterations or more, and a piece cannot trip the rule before that, so this says little about false alarms. How it
+behaves on long pieces that do converge has not been tested.
+
+Commands for the Hazel bash prompt, in the clone, with `conda activate rtsc-qe` done. `$WORK` is
+`/share/$GROUP/$USER` (`export WORK=/share/$GROUP/$USER`), as in `docs/hazel-candidates.md`. Replace `<run>` with the
+run directory's name.
+
+1. Text, once:
+   ```bash
+   python3 scripts/hpc/progress_page.py $WORK/rtsc/<run>
+   ```
+2. Text, refreshed every 60 s in the terminal until Ctrl-C (whether `watch` is installed on Hazel has not been
+   checked):
+   ```bash
+   watch -n 60 python3 scripts/hpc/progress_page.py $WORK/rtsc/<run>
+   ```
+   Without `watch`, the same in plain bash:
+   ```bash
+   while true; do clear; python3 scripts/hpc/progress_page.py $WORK/rtsc/<run>; sleep 60; done
+   ```
+3. The page, once, to download and open on a laptop. It is a snapshot: it reloads every 60 s but shows the same
+   thing until a new one is made and downloaded. In Open OnDemand go to Files, then Home Directory, then
+   `progress.html`, and download it; it carries no external files.
+   ```bash
+   python3 scripts/hpc/progress_page.py --out $HOME/progress.html $WORK/rtsc/<run>
+   ```
+4. The page, refreshed every 60 s by a one-core job. It is of use only once a way to view a page live on Hazel is
+   found (see the check below). It holds one core for as long as it runs. It stops by itself
+   after three checks in a row that find no job for its runs that can still run, at `--max-hours` (default 100), or
+   at its time limit. While two queued jobs of a run share a name, it counts every job of that run that Slurm has
+   not marked "DependencyNeverSatisfied" as one that can still run, unless `ph` ran and did not succeed and no `ph`
+   job is waiting to start other than one the page lists as never starting, so it keeps going until the earlier
+   chain's jobs are cancelled.
+   ```bash
+   sbatch --partition=compute --qos=normal --ntasks=1 --mem=1G --time=4-00:00:00 --job-name=progress --output=$WORK/progress.%j.log --wrap="python3 scripts/hpc/progress_page.py --every 60 --out $HOME/progress.html $WORK/rtsc/<run>"
+   ```
+
+Checked on 2026-12-10: Open OnDemand 4.1.5 (`servood`), opening a small test HTML file from Files, then Home
+Directory, showed the file's source text, not the page, in the one way tried (whether the file's name or its View
+action was clicked is not known). So its Files app probably does not show the page live. Not checked: the other of
+those two actions; the download route in item 3; whether one of its interactive apps, or a proxy to a compute node,
+can show the page.
+
+If `squeue` does not work on the compute node, the page says that Slurm's state is not available, and the loop runs
+until `--max-hours` or its time limit.
