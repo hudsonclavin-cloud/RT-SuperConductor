@@ -27,8 +27,8 @@ import numpy as np
 try:                                      # live numbers for scripts/live_dashboard.py; the run does not need it
     import live_metrics as live
 except ImportError:
-    class live:                           # noqa: N801  (the same four calls, doing nothing)
-        start = begin = epoch = end = staticmethod(lambda *a, **k: None)
+    class live:                           # noqa: N801  (the same five calls, doing nothing)
+        start = plan = begin = epoch = end = staticmethod(lambda *a, **k: None)
 
 
 def content_sha256(bundle) -> str:
@@ -115,7 +115,7 @@ def train_one(torch, X_fit, y_fit, t_fit, X_val, y_val, args, seed: int, device)
         with torch.no_grad():
             logit_v, _ = model(Xv)
             val = float(bce(logit_v[labelled_v], yv[labelled_v])) if labelled_v.any() else 0.0
-        live.epoch(epoch, val, min(best, val))
+        live.epoch(epoch, val, min(best, val), model=model)
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -181,6 +181,7 @@ def main(argv=None) -> int:
     folds = [int(f) for f in bundle["folds"]]
     if args.folds:
         folds = [f for f in folds if str(f) in args.folds.split(",")]
+    live.plan(networks=len(folds) * args.seeds)
     log_tc = np.where((label == 1) & np.isfinite(tc_k), np.log1p(np.nan_to_num(tc_k, nan=0.0)), np.nan)
     candidate_names = sorted(k[len("candidates_"):-len("_X")] for k in bundle.files
                              if k.startswith("candidates_") and k.endswith("_X"))

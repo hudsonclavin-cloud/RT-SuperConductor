@@ -333,7 +333,8 @@ def train_member(torch, S, graphs, elem, cfg, seed, data, max_epochs, patience, 
         out = predict(data["valid_t"])
         err = (out - Y[data["valid_t"]]) ** 2
         val, val_tc = float(err.mean()), float(err[:, TC].mean())
-        live.epoch(epoch, val, min(best, val))
+        live.epoch(epoch, val, min(best, val), model=(encoder, head))
+        live.plan(left_s=clock.left())
         if val < best - 1e-5:
             best, best_tc, best_epoch, waited = val, val_tc, epoch, 0
             best_state = {"encoder": {k: v.detach().cpu().clone() for k, v in encoder.state_dict().items()},

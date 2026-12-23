@@ -38,8 +38,8 @@ import numpy as np
 try:                                      # live numbers for scripts/live_dashboard.py; the run does not need it
     import live_metrics as live
 except ImportError:
-    class live:                           # noqa: N801  (the same four calls, doing nothing)
-        start = begin = epoch = end = staticmethod(lambda *a, **k: None)
+    class live:                           # noqa: N801  (the same five calls, doing nothing)
+        start = plan = begin = epoch = end = staticmethod(lambda *a, **k: None)
 
 GRAPH_MODELS = ("cgcnn", "hybrid", "hybrid_all")
 ALL_ROW_MODELS = ("hybrid_all", "formula_all")
@@ -353,7 +353,7 @@ def train_one(torch, make_net, fit: dict, valid: dict, graphs, args, seed: int, 
             val = float(weighted_bce(torch, torch.logit(torch.as_tensor(p, device=device).clamp(1e-6, 1 - 1e-6)),
                                      valid["y"], valid["w"]))
         sched.step(val)
-        live.epoch(epoch, val, min(best, val))
+        live.epoch(epoch, val, min(best, val), model=net)
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
@@ -424,6 +424,7 @@ def cmd_train(args) -> int:
     folds = [int(f) for f in fold_source["folds"]]
     if args.folds:
         folds = [f for f in folds if str(f) in args.folds.split(",")]
+    live.plan(networks=len(folds) * args.seeds)
     candidate_names = sorted(k[5:-6] for k in sb.files if k.startswith("cand_") and k.endswith("_graph"))
     if args.candidates:
         candidate_names = [c for c in candidate_names if c in args.candidates.split(",")]
@@ -535,6 +536,7 @@ def cmd_pretrain(args) -> int:
         return per.sum() / known.sum().clamp(min=1)
 
     best, best_state, best_epoch, waited, epoch, history = float("inf"), None, 0, 0, 0, []
+    live.plan(networks=1)
     live.begin("pretrain", args.epochs, "pretraining loss")
     for epoch in range(1, args.epochs + 1):
         encoder.train(); head.train()
@@ -555,7 +557,7 @@ def cmd_pretrain(args) -> int:
             val = float(np.mean([float(loss_of(vi[s:s + 1024])) for s in range(0, len(vi), 1024)]))
         history.append(round(val, 5))
         log(f"  pretrain epoch {epoch}: validation loss {val:.4f}")
-        live.epoch(epoch, val, min(best, val))
+        live.epoch(epoch, val, min(best, val), model=(encoder, head))
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().cpu().clone() for k, v in encoder.state_dict().items()}

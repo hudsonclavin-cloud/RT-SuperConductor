@@ -21,7 +21,8 @@ Order:
 Selection uses only each fold's early-stopping rows (``mean_validation_bce`` in ``run.json``). No test row is scored
 on this machine. ``share/`` holds everything to send back (predictions and logs, no model weights).
 
-Standalone: the Python standard library here, numpy and PyTorch in the two trainers it calls.
+Standalone: the Python standard library here (and the owner's ``trainwatch`` package if it is installed), numpy and
+PyTorch in the two trainers it calls.
 """
 from __future__ import annotations
 
@@ -35,6 +36,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+try:                                      # optional: the owner's phone view. It writes files on this computer only
+    from trainwatch import Watch
+except Exception:  # noqa: BLE001
+    Watch = None
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -67,6 +73,7 @@ class Run:
         self.deadline = self.started + 3600.0 * args.hours
         self.jobs: list[dict] = []
         self.smoke = args.profile == "smoke"
+        self.watch = None                                  # set in main() when trainwatch is installed
 
     # -- logging and state -------------------------------------------------
     def log(self, message: str) -> None:
@@ -141,6 +148,9 @@ class Run:
                 folder.rename(folder.with_name(f"{name}-unfinished-{int(now())}"))
         folder.mkdir(parents=True)
         batch = None
+        if self.watch:
+            self.watch.begin(name)
+            self.watch.plan(left_s=self.left())
         for attempt in (1, 2):
             cmd = self.command(job, batch)
             job["command"] = cmd
@@ -158,6 +168,8 @@ class Run:
                            seconds_per_network=run.get("seconds_per_network"))
                 self.log(f"[done] {name}: {job['minutes']} min, mean validation BCE {job['mean_validation_bce']}")
                 self.publish(job)
+                if self.watch:
+                    self.watch.end()
                 return job
             if "out of memory" in text.lower() and job["kind"] == "structure" and attempt == 1:
                 batch = max(16, int(self.batch_of(job) / 2))
@@ -168,6 +180,8 @@ class Run:
         job.update(status="failed", exit_code=code, log_tail=tail)
         self.log(f"[FAILED] {name} (exit {code}). Last lines of {folder / 'train.log'}:\n{tail}")
         self.publish(job)
+        if self.watch:
+            self.watch.end()
         return job
 
     def batch_of(self, job: dict) -> int:
@@ -264,6 +278,11 @@ class Run:
 
     # -- the whole run ---------------------------------------------------------
     def main(self) -> int:
+        if Watch is not None:
+            try:
+                self.watch = Watch(name=self.out.name, private=True)
+            except Exception:  # noqa: BLE001
+                self.watch = None
         self.log(f"=== overnight run, profile {self.args.profile}, {self.args.hours} h, device {self.args.device}, out {self.out}")
         self.write_env()
         keep_awake(True)
@@ -332,6 +351,8 @@ class Run:
     def finish(self, code: int) -> int:
         self.write_summary(code)
         self.log(f"=== finished with code {code}: {self.share / 'summary.json'}")
+        if self.watch:
+            self.watch.done()
         return code
 
     def write_env(self) -> None:

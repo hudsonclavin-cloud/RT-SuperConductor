@@ -197,10 +197,11 @@ a file the trainer writes once, last, has appeared: `run.json` (`local_gpu_train
 `result.json` (`eph_gpu.py train`) or, for the overnight driver, a `summary.json` that holds an exit code (the driver
 rewrites it after every job without one). A run that was killed writes none of these, so it ends as "idle".
 
-**How it gets the numbers.** The trainers call four functions in `scripts/live_metrics.py` (`start`,
-`begin`, `epoch`, `end`), which append one line per epoch to `live.jsonl` in the `--out` folder. They hold
-a network's name, the epoch, the validation loss and the lowest so far, and nothing else: no predictions,
-no compounds, no weights. The calls swallow every error. `local_gpu_train.py` and `structure_gpu_train.py`
+**How it gets the numbers.** The trainers call five functions in `scripts/live_metrics.py` (`start`,
+`plan`, `begin`, `epoch`, `end`), which append one line per epoch to `live.jsonl` in the `--out` folder. The lines hold
+a network's name, the epoch, the best epoch and the epoch limit, the validation loss and the lowest so far, the
+name of that loss and the times, and nothing else: no predictions, no compounds, no weights. The calls swallow
+every error. `local_gpu_train.py` and `structure_gpu_train.py`
 still run when `live_metrics.py` is missing (the first is meant to be copied alone to another machine);
 `eph_gpu.py` imports it directly and needs the repository's `scripts` folder in any case. `RTSC_LIVE=0`
 switches them off. For runs made before this change, the page falls back to the lines the
@@ -208,7 +209,26 @@ logs already hold (`driver.log`, `train.log`, `log.txt`), so it shows one point 
 per-epoch curve. A plain `local_gpu_train.py` run writes no log (its progress goes to the terminal), so for
 one made before this change, or with `RTSC_LIVE=0`, the page can only say that it is finished (`run.json`).
 
-**What it does not do.**
+**On the owner's phone (optional).** If the owner's `trainwatch` package is installed in the Python that trains, the
+same calls also go to it, and `overnight_gpu.py` reports the night as a whole. `plan` (how many networks, or how much
+time is left) goes only there. TrainWatch writes to `.trainwatch` in the user's home folder, never to `--out` or
+`share/`. It stores the last two folder names of `--out`, the networks' names, the losses and the times. Unlike
+`live.jsonl`, it also stores a small sample of the network: the weights and the average activity of at most 12 neurons
+in each of at most 5 layers, latest picture only. So never name `--out`, or the folder that holds it, after a
+candidate, and never copy `.trainwatch` into the repository or a `share/` folder.
+
+A separate program, `python -m trainwatch`, shows those files. It answers on this computer and, when Tailscale runs, on
+the owner's private Tailscale address; with `--wifi` it answers on every network the computer is on. It refuses a
+request without its key. Its page loads its fonts from Google.
+- `TRAINWATCH=0` switches it off everywhere. `RTSC_LIVE=0` switches it off in the trainers, not in `overnight_gpu.py`.
+- A night that failed or was stopped also reads "Finished" there. Read the last line of `driver.log` instead:
+  `finished with code 0` means that no job failed. Jobs skipped for lack of time still give 0;
+  `share/REPORT.txt` lists them.
+- Tested on a CPU with made-up data on 2026-12-22 and 2026-12-23: predictions, the pretrained encoder and the saved
+  networks were identical to the last bit with it on, off and not installed, for each trainer and for a smoke night.
+  Not tried: a real GPU, Windows or the phone.
+
+**What `live_dashboard.py` does not do.**
 - It reads the folder and writes nothing. It listens on `127.0.0.1` only, serves two fixed addresses
   (`/` and `/api/state`) and no files, refuses a request whose Host header is not `localhost` or
   `127.0.0.1`, and loads nothing from the internet. It shows no log text and no paths, because a log can
