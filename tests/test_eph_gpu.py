@@ -222,6 +222,19 @@ PREDICTED = ("0.7531", "2.468", "10.8", "10.9", "11.", "0.4321", "0.8765", "mae"
 
 
 @ONE_ROW
+def test_only_a_public_run_starts_the_live_page_and_the_phone_display(tmp_path, monkeypatch):
+    fake_torch(monkeypatch)
+    started = []
+    monkeypatch.setattr(E.live, "start", lambda out: started.append(Path(out).name))
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    trained(tmp_path / "a", monkeypatch, "private")
+    assert started == []
+    trained(tmp_path / "b", monkeypatch)
+    assert started == ["run"]
+
+
+@ONE_ROW
 def test_a_private_training_run_keeps_its_scores_off_the_screen(tmp_path, monkeypatch, capsys):
     import json
     fake_torch(monkeypatch)

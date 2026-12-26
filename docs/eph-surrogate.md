@@ -446,7 +446,7 @@ empty today, so every candidate is held, whatever a folder says.
   `docs/hazel-candidates.md` says ("The rules, written before either rerun was
   submitted" and what followed them there: both joins had to pass, and after
   the reruns came back OUTSIDE no λ is read).
-- The same commit writes the SHA-256 into `docs/hazel-candidates.md`, beside
+- The same commit writes the fingerprint into `docs/hazel-candidates.md`, beside
   the decision. A test fails when the list holds one that is not there.
 - The other checks still run on an accepted folder: full mode, no imaginary
   mode, coupling on the fit mesh, λ at 0.020 Ry from 0.56 to 0.84.
@@ -523,7 +523,8 @@ that name.
 - **On the screen** the commands show counts, file names and why a folder was
   refused. A reason that says something of the result goes to `records.json`
   only, and so does every outcome. For a private bundle, `train` and `predict`
-  print no score. A count can still tell something: with one candidate,
+  print no score, and `train` writes no `live.jsonl` and nothing to the phone
+  display. A count can still tell something: with one candidate,
   `export-check` writes one row only when no imaginary mode was found.
 - **Not caught by the privacy check:**
   - a renamed `.npz` or `.gz` file, so also a private `share/` folder copied

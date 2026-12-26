@@ -35,6 +35,12 @@ from pathlib import Path
 
 import numpy as np
 
+try:                                      # live numbers for scripts/live_dashboard.py; the run does not need it
+    import live_metrics as live
+except ImportError:
+    class live:                           # noqa: N801  (the same five calls, doing nothing)
+        start = plan = begin = epoch = end = staticmethod(lambda *a, **k: None)
+
 GRAPH_MODELS = ("cgcnn", "hybrid", "hybrid_all")
 ALL_ROW_MODELS = ("hybrid_all", "formula_all")
 MODELS = ("cgcnn", "hybrid", "formula", "hybrid_all", "formula_all")
@@ -347,6 +353,7 @@ def train_one(torch, make_net, fit: dict, valid: dict, graphs, args, seed: int, 
             val = float(weighted_bce(torch, torch.logit(torch.as_tensor(p, device=device).clamp(1e-6, 1 - 1e-6)),
                                      valid["y"], valid["w"]))
         sched.step(val)
+        live.epoch(epoch, val, min(best, val), model=net)
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
@@ -392,6 +399,7 @@ def load_bundle(path: Path):
 def cmd_train(args) -> int:
     import torch
 
+    live.start(args.out)
     device = pick_device(torch, args.device)
     started = time.time()
     sb = load_bundle(args.bundle)
@@ -416,6 +424,7 @@ def cmd_train(args) -> int:
     folds = [int(f) for f in fold_source["folds"]]
     if args.folds:
         folds = [f for f in folds if str(f) in args.folds.split(",")]
+    live.plan(networks=len(folds) * args.seeds)
     candidate_names = sorted(k[5:-6] for k in sb.files if k.startswith("cand_") and k.endswith("_graph"))
     if args.candidates:
         candidate_names = [c for c in candidate_names if c in args.candidates.split(",")]
@@ -438,8 +447,10 @@ def cmd_train(args) -> int:
         make = lambda: build_net(torch, args.model, sb["elem_features"], n_x, args)  # noqa: E731
         nets, infos = [], []
         for s in range(args.seeds):
+            live.begin(f"fold {fold} seed {s}", args.epochs, "validation BCE")
             net, info = train_one(torch, make, fit, valid, graphs, args, seed=args.seed_base + 1000 * fold + s,
                                   device=device, encoder_state=encoder_state)
+            live.end(info["best_epoch"], info["best_validation_bce"])
             nets.append(net)
             infos.append(info)
             log(f"  fold {fold} seed {s}: best epoch {info['best_epoch']} of {info['epochs_run']}, "
@@ -484,6 +495,7 @@ def cmd_pretrain(args) -> int:
     """Teach the encoder calculated properties of the Materials Project structures. No superconductivity labels."""
     import torch
 
+    live.start(args.out)
     device = pick_device(torch, args.device)
     started = time.time()
     sb = load_bundle(args.bundle)
@@ -524,6 +536,8 @@ def cmd_pretrain(args) -> int:
         return per.sum() / known.sum().clamp(min=1)
 
     best, best_state, best_epoch, waited, epoch, history = float("inf"), None, 0, 0, 0, []
+    live.plan(networks=1)
+    live.begin("pretrain", args.epochs, "pretraining loss")
     for epoch in range(1, args.epochs + 1):
         encoder.train(); head.train()
         perm = torch.as_tensor(rng.permutation(fit_i), device=device)
@@ -543,6 +557,7 @@ def cmd_pretrain(args) -> int:
             val = float(np.mean([float(loss_of(vi[s:s + 1024])) for s in range(0, len(vi), 1024)]))
         history.append(round(val, 5))
         log(f"  pretrain epoch {epoch}: validation loss {val:.4f}")
+        live.epoch(epoch, val, min(best, val), model=(encoder, head))
         if val < best - 1e-5:
             best, best_epoch, waited = val, epoch, 0
             best_state = {k: v.detach().cpu().clone() for k, v in encoder.state_dict().items()}
@@ -550,6 +565,7 @@ def cmd_pretrain(args) -> int:
             waited += 1
             if waited >= args.patience:
                 break
+    live.end(best_epoch, best)
     args.out.mkdir(parents=True, exist_ok=True)
     config = {key: getattr(args, key) for key in ENCODER_KEYS}
     torch.save({"state": best_state, "config": config, "targets": names}, args.out / "encoder.pt")

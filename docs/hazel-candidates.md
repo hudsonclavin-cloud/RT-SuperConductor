@@ -6553,3 +6553,124 @@ cd $WORK/RT-SuperConductor && python3 scripts/hpc/phonon_convergence_table.py $W
 - Still open from before: the rest of A (its rules, a script and `decider`'s advice before any of it is
   submitted); the `tr2_ph` of candidate runs and how verdicts already made are treated (`decider` first, then
   the owner); the run of record and the 0.1 cm⁻¹ limit.
+
+### Steps 2 to 4 as run, `decider`'s report and the free read: the run is parked, 2026-12-23
+
+`zr6ga2ni-q1-ld` was made on Hazel and **not submitted**, as far as the owner's pastes show. The owner parked it
+after a read of two older runs. This subsection holds benchmark figures only and no λ, and no candidate result
+was read for it. The rules, `scripts/hpc/gamma_loose_check.py` and the SHA-256 values the tests hold are
+unchanged.
+
+**What was run on Hazel (from the owner's pastes of 2026-12-23).**
+
+- `squeue -u $USER` listed no job. The outputs of step 1 and of the `diff` in step 3 were not pasted, so the
+  clone's commit is not known from them.
+- Step 2: `quota_display` gave the group's share as 1.042 TB of 20.00 TB and 392,347 of 1,000,000 files. The last
+  read, of 2026-12-17, was 1.709 TB and 474,818 files. What was removed, and by whom or what, is not known.
+- Step 3: `ld: made …/zr6ga2ni-q1-ld (tr2_ph = 1.0d-14, default mixing)` and `rc=0`.
+- Step 4: the two notes named the same variables as on 2026-12-17; then the `==` line with 08:00:00, "resuming at
+  ph", `staged OK`, two `skipped` lines, one `sbatch` line with the options step 4 lists and no `--mem`, four
+  `dry-` lines and `rc=0`.
+- Step 5 was not given to the owner on 2026-12-23, and the owner did not run it in what was pasted.
+
+**`decider`, consulted 2026-12-23** (a summary in the main session's words, by its own numbering; the brief and the
+report are in the session record and not in this repository). It was asked because the fourth trigger had fired
+("Where this goes beyond what the owner chose", above). The owner had been asked several times since 2026-12-19
+whether to skip the pass and had not answered, so the main session ran it. The brief gave four options: A, submit
+as the rules stand; B, add `decider`'s third run; C, change the rules or the script first; D, do not run it.
+
+1. Hidden assumption: that X can change a decision; it holds "only weakly [Likely]". The rules put ABOVE at 78%,
+   `decider` is consulted before the rest of A whatever the result, and BELOW would leave two loose runs more than
+   1.25 cm⁻¹ apart, unexplained. The run's better product is the line with no limit, the first read of Γ alone
+   against Γ in an all-q run, which bears on the split-and-join recipe.
+2. Recommendation: A, "70% [Speculative]", after the free read, and without holding up the rest of A or the
+   question of the candidates' threshold. On the guard: refusing the copied `.dyn1` is right [Likely], and the
+   disagreement is settled in substance [Likely]; whether the pass was owed is the owner's ruling. It found no
+   blocking flaw [Likely]. Not worth a new hash: the reading of BELOW, that no spread between loose runs of Γ had
+   been measured, and that the software is compared only by program, version, processes, pools and threads.
+3. Strongest argument against: option D. Point 5 of its report of 2026-12-17 is, as written, already not met;
+   q-point 3 shows the threshold's effect without a node confound ([Likely] there); and the real cost is the
+   record of the result, not the core-hours. For A: the rules, script and tests are sunk, and D leaves TD's line
+   unsplit. B: not in this round, because a new commit and its reviews have cost more than the compute they guard,
+   and because the third run bears mostly on the node type, so on the candidate side; it should have a round of its
+   own.
+4. Risks. Biggest: ABOVE retold as "the threshold caused it". Most likely failure: something the script needs has
+   gone from Hazel. Opportunity cost: attention kept from the candidates' `tr2_ph`, "which matters more".
+   Missing from the brief: the time to record and review the result, and the queue wait (the brief does say that
+   the wait is not known).
+5. What would change it: the free read above about 0.55 cm⁻¹, on which "ABOVE would be nearly uninformative, and I
+   would lean to D"; agreement to about 0.001 would make the run most informative; the base's or
+   `zr6ga2ni-q1-td`'s files being gone.
+6. Cheapest next step: the free read before submitting, with the 0.55 line written into chat before it is read. It
+   names as confounds the pools, the node (c020n04 against c021n04, both cascadelake) and [Likely] ground states
+   computed separately, where the new run shares `zr6ga2ni-full-nk4`'s. "If the file is gone, submit anyway."
+
+It did not check anything on Hazel, `run_state()` and the comparison reader, the test file beyond its hashes, the
+`ph.in` and SCF jobs of `zr6ga2ni-full`, or the session record, and it did not run the tests.
+
+**The reading written before the read.** The main session put this to the owner in chat with the command, before
+the output was seen: at 0.55 cm⁻¹ or less, submit; above it, "Don't submit yet, and we talk first." It added that
+the two runs also differ in how the work was split across processors and in their node, "So a large difference
+would mean stop and think, not automatically cancel." It is not one of the rules above. No test stands behind the
+0.55, which is the top of their band.
+
+**The free read [Certain, as printed].** `zr6ga2ni-full` (job 2524443) against `zr6ga2ni-full-nk4` (job 2537615),
+both Γ at `1.0d-14` under the default mixing, computed first in an all-q run. It was not a new idea. "Pool test and
+two benchmark runs, 2026-12-10", above, records that `decider` advised comparing "the two runs' Γ dynamical
+matrices once both have finished Γ", and says that they "should agree to numerical noise [Likely; not yet
+checked]". It was made 13 days later.
+
+- `ph.in: same` and `scf.in: same`; the total energy in both `scf.out` files is −1249.19465766 Ry.
+- 24 modes; worst difference **0.6509 cm⁻¹**. The tool ends `OUTSIDE the limits` with `rc=1`: its limit is the 0.1
+  cm⁻¹ set for the benchmark's joins, and this pair, whose `ph.in` and `scf.in` are the same, is 6.5 times that
+  limit. The tool does not name the mode, and the mode table was not run.
+- The translations: −10.3737 (twice) and 13.7217 (`zr6ga2ni-full`), −12.9240 (twice) and 13.7694
+  (`zr6ga2ni-full-nk4`).
+
+**What it shows, and what it does not.**
+
+- [Certain] Two loose runs of Γ with the same `ph.in` and the same `scf.in` differ by up to 0.6509 cm⁻¹, more than
+  the line written beforehand. So the expectation of 2026-12-10 that they would agree to numerical noise did not
+  hold.
+- [Likely] At `1.0d-14`, Γ's frequencies depend at this level on something that should not matter.
+- Which difference caused it is not known. The two runs differ in their pools (none against 4), their node, and
+  the ground state each computed for itself, which the energies do not show to be the same beyond the digits
+  printed. The shell each was sent from, and whether its node was shared, are not known. `scf_fit.in`, the
+  pseudopotentials and the ground-state files were not compared.
+- It is one pair, so it is not a measured spread.
+- It does not measure the scatter that X would carry. `zr6ga2ni-q1-ld` and `zr6ga2ni-q1-td` both use 4 pools and
+  start from copies of one ground state, and a repeat at q-point 3 that kept both came back within 0.0001 cm⁻¹ of
+  its run. This is the strongest argument for submitting after all. The owner was given it in chat with the pools
+  and the 0.0001, without the shared ground state.
+- Nothing here says that `1.0d-18` removes this kind of difference. The two tight runs of Γ agree within 0.0466
+  cm⁻¹ under two mixings, with the same pools and copies of one ground state; no tight run with other pools or a
+  ground state of its own exists.
+- It says nothing about λ, about other q-points or about other materials.
+
+**The owner's decision (2026-12-23).** The main session recommended parking the run, "about 75% confident"
+[Speculative], and asked: "Should I park the Γ run, write this result into the project record and push it to
+`claude/practical-tesla-ctf6oq`?" The app's box had two buttons, "Park it and record it" and "Submit Γ run
+anyway", and the owner answered with the first. Read here as: `zr6ga2ni-q1-ld` is not submitted for now, its
+folder stays as it is, and its rules stand if it is taken up again. If it is, this read was made before the
+submission, and the rules do not mention it.
+
+**What stays unknown because of it.** How much of the 1.7065 cm⁻¹ by which `zr6ga2ni-q1-td` moved comes from the
+threshold, so also whether the sense of the second condition of `decider`'s point 5 of 2026-12-17 is met ("Against
+`decider`'s advice of 2026-12-17", above).
+
+**Storage.** Hazel's login notice of 2026-12-16 says that files on `/share` not accessed for 30 days are deleted,
+and `docs/hazel-runbook.md` that `/share` is not backed up. The benchmark's oldest runs started on 2026-12-09, so
+a file not opened since then could go from about 2027-01-08 on [Likely]. Access times were not read. The main
+session gave the owner a command that measures the run folders without `tmp`; no copy to backed-up storage has
+been made for this subsection, and whether an earlier one exists was not checked.
+
+**Open, for the owner.**
+
+- The `tr2_ph` of candidate runs, and how verdicts already made are treated: `decider` first, then the owner. The
+  main session recommends this next. It matters because every candidate package's `ph.in` in this repository sets
+  `1.0d-14`; whether any candidate's verdict is affected is not known.
+- A read that costs no compute and was not made: `scripts/hpc/compare_run_setup.py` on the same two folders, which
+  compares their other inputs, their ground-state files and how `ph.x` ran. It would narrow what can have caused
+  the 0.6509, and would not settle it.
+- The backup of the run folders.
+- The rest of A, the run of record, the 0.1 cm⁻¹ limit and `decider`'s third run, as before.

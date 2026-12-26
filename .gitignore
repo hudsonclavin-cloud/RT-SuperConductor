@@ -47,3 +47,7 @@ data/training/hazel-*
 
 # Records of our own phonon runs, and bundles and network runs made from them (scripts/bridge_phonon_records.py).
 hazel-eph-*
+
+# A working file of scripts/live_dashboard.py (validation losses and times, written next to a run's results).
+# It is not a result to commit; `git add -f` keeps one on purpose.
+live.jsonl
