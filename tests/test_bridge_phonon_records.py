@@ -98,7 +98,8 @@ def chain(root: Path, name="xx", formula="NbAl", species=("Nb", "Al"), cell=CELL
 
 def benchmark(root: Path, **changes) -> Path:
     """A made-up run under the benchmark's name whose lambda at 0.020 Ry is inside rule 1's band."""
-    return chain(root, **{"name": "zr6ga2ni", "formula": "ZrGa", "species": ("Zr", "Ga"), "lam": lambda n: 0.60 + 0.02 * n,
+    return chain(root, **{"name": "zr6ga2ni", "formula": "Zr6Ga2Ni", "species": ("Zr",) * 6 + ("Ga",) * 2 + ("Ni",),
+                          "positions": tuple((i / 9, i * i / 81, 0.0) for i in range(9)), "lam": lambda n: 0.60 + 0.02 * n,
                           "review": False, **changes})
 
 
@@ -351,7 +352,9 @@ BENCHMARKS = {
     "lambda_outside_the_band": ({"lam": lambda n: 0.90}, "not a zr6ga2ni run that passes rule 1"),
     "in_the_band_at_0.030_ry_only": ({"lam": lambda n: 0.98 - 0.03 * n}, "not a zr6ga2ni run that passes rule 1"),
     "unstable": ({"lowest": -20.0}, "not a zr6ga2ni run that passes rule 1"),
-    "another_compound": ({"name": "other"}, "not a zr6ga2ni run that passes rule 1"),
+    "another_compound": ({"name": "other", "formula": "NbAl", "species": ("Nb", "Al"), "positions": ((0, 0, 0), (0.5, 0.5, 0.5))},
+                         "not a zr6ga2ni run that passes rule 1"),
+    "under_another_name": ({"name": "other"}, "package.json must name Zr6Ga2Ni zr6ga2ni"),
     "smoke": ({"mode": "smoke"}, "is refused: mode is smoke"),
     "stricter_than_the_candidate": ({"tr2": "1.0d-20"}, "tr2_ph is looser than the benchmark's"),
 }
@@ -409,6 +412,26 @@ def test_an_accepted_run_is_known_by_its_settings_too(tmp_path, file):
         path.write_text(path.read_text().replace("tr2_ph", "tr2_ph = 1.0d-10 ! ") if path.is_file() else "{}")
         with pytest.raises(X.Refused, match="not in ACCEPTED_BENCHMARKS .its fingerprint is [0-9a-f]{64}"):
             X.read_chain(good)
+
+
+def test_a_candidate_in_a_folder_with_the_benchmarks_name_is_refused_without_a_fingerprint(tmp_path, capsys):
+    folder = chain(tmp_path, name="zr6ga2ni")                                              # NbAl under the benchmark's name
+    record, = collected(tmp_path, folder, benchmarks=[], accepted=[])
+    assert record["outcome"] == "refused" and "package.json must name Zr6Ga2Ni zr6ga2ni" in record["reasons"][0]
+    assert not re.search("[0-9a-f]{64}", json.dumps(record) + capsys.readouterr().out)
+
+
+@pytest.mark.parametrize("formula", ["Ni1Ga2Zr6", "Zr6Ga2NiH0.001", "Zr6Ga2Ni0.995"])     # each may stand for the atoms of scf.in
+def test_the_benchmark_under_another_name_is_refused_before_its_lambda_is_read(tmp_path, monkeypatch, formula):
+    folder = benchmark(tmp_path / "b", name="other", formula=formula, review=True)          # else it would train as a candidate
+    monkeypatch.setattr(R, "report", lambda run: pytest.fail("the report was made, so lambda was read"))
+    record, = collected(tmp_path, folder, benchmarks=[], accepted=[])
+    assert record["outcome"] == "refused" and set(record) == {"folder", "outcome", "reasons"}
+
+
+def test_a_compound_is_known_by_its_elements_and_ratios_not_by_its_text():
+    assert all(X.same_compound(f, "Zr6Ga2Ni") for f in ("Zr6Ga2Ni", "Ni1Ga2Zr6", "Zr12 Ga4 Ni2"))
+    assert not any(X.same_compound(f, "Zr6Ga2Ni") for f in ("Zr6Ga2Co", "Zr6GaNi2", "Zr6Ga2", "Zr6Ga2NiH", "", "?"))
 
 
 def test_the_lambda_of_a_benchmark_run_that_is_not_accepted_is_not_read(tmp_path, monkeypatch):

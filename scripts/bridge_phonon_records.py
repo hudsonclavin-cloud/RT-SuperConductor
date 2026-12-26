@@ -70,6 +70,7 @@ LABEL_MU = 0.10
 RY_IN_K = 157887.5                 # 1 Ry / k_B
 BOHR = 0.529177210903
 BENCHMARK, BENCHMARK_LAMBDA = "zr6ga2ni", (0.56, 0.84)      # rule 1: at 0.020 Ry
+BENCHMARK_FORMULA = "Zr6Ga2Ni"
 # The benchmark runs the repository has accepted, by their benchmark_fingerprint(). While this is empty every
 # candidate is held, whatever a folder says. Only the owner adds a line, after rule 1 has been read the way
 # docs/hazel-candidates.md says, and that document then names the same fingerprint (a test compares the two).
@@ -215,6 +216,14 @@ def joined_settings(folder: Path, run: Path, points: int) -> list[float]:
         raise Refused(f"JOIN.json could not be read ({problem!r})") from None
 
 
+def same_compound(one: str, other: str) -> bool:
+    """The same ratios of the same elements, however the two formulas are written. The tolerance is structure_from()'s, so a
+    formula that is allowed to stand for these atoms counts as this compound."""
+    import build_mp_candidates as M
+    a, b = M.fractions(one) or {}, M.fractions(other) or {}
+    return bool(a) and all(abs(a.get(el, 0) - b.get(el, 0)) <= 1e-3 for el in {*a, *b})
+
+
 def benchmark_fingerprint(run: Path) -> str:
     """One SHA-256 over the files that say what a benchmark run gave and at what settings: report.json, ph.in and, for
     joined q-points, JOIN.json. The report alone would let the tr2_ph it was passed at be changed afterwards."""
@@ -238,6 +247,9 @@ def read_chain(given: Path) -> dict:
         name, formula = str(package["name"]), str(package["formula"])
     except (ValueError, KeyError, TypeError) as problem:
         raise Refused(f"package.json could not be read ({problem!r})") from None
+    # A benchmark run under another name would escape the benchmark's rules; another compound under its name would get them.
+    if (name == BENCHMARK) != same_compound(formula, BENCHMARK_FORMULA):
+        raise Refused(f"package.json must name {BENCHMARK_FORMULA} {BENCHMARK}, and only {BENCHMARK_FORMULA}")
     if name == BENCHMARK and (run / "report.json").is_file() and benchmark_fingerprint(run) not in ACCEPTED_BENCHMARKS:
         raise Refused(f"a {BENCHMARK} run that is not in ACCEPTED_BENCHMARKS (its fingerprint is {benchmark_fingerprint(run)}): "
                       "its lambda is not read here before the owner has accepted the run")

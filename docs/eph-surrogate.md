@@ -439,8 +439,9 @@ calculation with the prediction, not retraining.
 **Which benchmark runs are accepted:** those whose fingerprint is in
 `ACCEPTED_BENCHMARKS` in `scripts/bridge_phonon_records.py`. The fingerprint is
 one SHA-256 over the run's `report.json`, its `ph.in` and, for joined q-points,
-`JOIN.json`; `collect` prints it when it refuses a benchmark run. The list is
-empty today, so every candidate is held, whatever a folder says.
+`JOIN.json`. To read it, give the benchmark folder to `collect` as an ordinary
+folder: it is refused, and the reason names the fingerprint. The list is empty
+today, so every candidate is held, whatever a folder says.
 
 - Only the owner adds to it, after rule 1 has been read the way
   `docs/hazel-candidates.md` says ("The rules, written before either rerun was
