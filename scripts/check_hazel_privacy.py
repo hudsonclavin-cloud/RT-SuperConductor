@@ -15,6 +15,9 @@ The path rule is the firm backstop. The content rule is a best-effort tripwire f
                 scf.out, run.tgz, scratch folders). The published benchmark folder, zr6ga2ni, is exempt from the
                 allowlist (not from the output-name patterns). data/training/hazel-* is refused: it is where
                 scripts/promote_dft_results.py writes the records of reviewed results (hazel-epw-records.json).
+                Any path with a part that starts with hazel-eph- is refused, except under the two folders exempt from
+                every path rule (tests/fixtures/ and results/zr6ga2ni/): scripts/bridge_phonon_records.py, scripts/eph_gpu.py
+                and scripts/eph_read.py give that name to what they make from our own phonon runs.
                 A PRECHECK_FAILED.txt is not an input: it carries pre-check numbers, and a pre-check for a candidate
                 computed after 2026-11-19 is not ruled on (AGENTS.md), so a new one is refused; the three that are
                 already public stay (PUBLIC_PRECHECK_NOTES, matched on the exact path as git writes it). Their text may
@@ -27,7 +30,11 @@ The path rule is the firm backstop. The content rule is a best-effort tripwire f
                 the hook is not, and the two differ in a few places that the 2026-12-12 section of
                 docs/hazel-candidates.md lists. The hook is the backstop.
   content rule  blocks an added line that names a guarded candidate and gives a Tc, lambda or omega_log number within
-                40 characters of the label. precheck.csv may not gain a Tc or lambda column.
+                40 characters of the label. precheck.csv may not gain a Tc or lambda column. It also blocks an added line
+                that holds the id of one of our own phonon records (hazel-eph:<name>:<hash>) or a result file's count of
+                private training rows ("private_rows"), so a renamed text copy of either is still refused. Not caught by
+                content: a renamed binary file (.npz, .gz), and values copied out of these files into a table or a text
+                that holds neither the id nor that line.
   guarded names the name and formula columns of data/benchmarks/candidates/precheck.csv, and the directory names under
                 data/benchmarks/candidates/ (the published benchmark, zr6ga2ni, is excluded).
 
@@ -80,6 +87,9 @@ PUBLIC_PRECHECK_NOTE_SHA256 = {
 }
 PUBLIC_PRECHECK_NOTES = frozenset(PUBLIC_PRECHECK_NOTE_SHA256)
 HAZEL_RECORDS_PREFIX = "data/training/hazel-"
+# Folders, records and bundles made from our own phonon runs (scripts/bridge_phonon_records.py, scripts/eph_gpu.py)
+EPH_RECORDS = re.compile(r"(^|/)hazel-eph-")
+EPH_RECORD_LINE = re.compile(r"hazel-eph:[a-z0-9-]+:[0-9a-f]{12}|\"private_rows\"\s*:\s*[1-9]")
 # Files that hold example strings for the checker itself.
 CONTENT_EXEMPT = ("tests/test_hazel_privacy_check.py", "scripts/check_hazel_privacy.py")
 
@@ -136,6 +146,8 @@ def blocked_path(path: str, names: frozenset[str] | set[str] = frozenset()) -> s
         return "the file name looks like a phonon or electron-phonon output (lambda, a2F, .dyn, .freq, matdyn, ph.out, elph_dir and the like)"
     if p.startswith(HAZEL_RECORDS_PREFIX):
         return "data/training/hazel-* holds the records of reviewed candidate results (promote_dft_results.py writes it); keep it uncommitted"
+    if EPH_RECORDS.search(p):
+        return "hazel-eph-* holds records of our own phonon runs, or a bundle or run made from them; keep it uncommitted"
     if path in PUBLIC_PRECHECK_NOTES:  # the raw path, as git writes it: no case, "./" or backslash spelling is exempt
         return None
     reason = candidate_folder_reason(p)
@@ -195,6 +207,8 @@ def content_problems(path: str, lines: list[str], names: set[str]) -> list[str]:
     key = path.replace("\\", "/").lower()
     if key in CONTENT_EXEMPT:
         return []
+    if any(EPH_RECORD_LINE.search(line) for line in lines):
+        return [f"{path}: an added line holds a record of one of our own phonon runs, or the result of a network trained on one"]
     if key == PRECHECK:
         return [f"{path}: an added line has a Tc or lambda label; precheck.csv holds frequencies only"
                 for line in lines if LABEL.search(line)][:1]

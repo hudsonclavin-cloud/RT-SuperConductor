@@ -2,6 +2,11 @@
 """Read the overnight electron-phonon run (plan: docs/eph-surrogate.md). Reads outputs; trains nothing, scores nothing new.
 
     python scripts/eph_read.py [data/benchmarks/local-gpu/eph-20261128]
+    python scripts/eph_read.py runs/hazel-eph-X/share data/raw/local/hazel-eph-read-X    # writes that name + .json, .csv
+
+A run that saw our own phonon results (private_rows in its result.json) is private, its predictions for candidates
+included: it is read only into names that start with hazel-eph-, as in the second line, and the screen shows no value of
+it. A folder without its result.json counts as private and is not read.
 
 The test rows were scored once, by eph_gpu.py, and are in result.json. Here:
   * the plan's rule is applied to those numbers;
@@ -30,7 +35,7 @@ import build_mp_candidates as M  # noqa: E402
 import build_scratchnet_data as B  # noqa: E402
 import eph_gpu as E  # noqa: E402
 
-RUN = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/benchmarks/local-gpu/eph-20261128"
+RUN = ROOT / "data/benchmarks/local-gpu/eph-20261128"
 EPH = ROOT / "data/processed/alexandria-eph-2025/table.csv.gz"
 MP = ROOT / "data/candidates/mp-candidates.csv.gz"
 POOL = ROOT / "data/benchmarks/rung4/shortlist3-ranked.csv"
@@ -50,8 +55,11 @@ def tc_k(ln1p: np.ndarray) -> np.ndarray:
     return np.clip(np.expm1(ln1p), 0.0, None)
 
 
-def main() -> int:
-    result = json.loads((RUN / "result.json").read_text())
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    run = Path(argv[0]).resolve() if argv else RUN
+    out_json, out_csv = (Path(f"{argv[1]}.json"), Path(f"{argv[1]}.csv")) if len(argv) > 1 else (OUT_JSON, OUT_CSV)
+    result = E.run_note(run, "result.json", out_json, out_csv)
     alex = {}
     for r in csv.DictReader(gzip.open(EPH, "rt", newline="", encoding="utf-8")):
         alex[r["mat_id"]] = r
@@ -85,7 +93,7 @@ def main() -> int:
     rule["ensemble_used"] = bool(rule["auc_tc_at_least_10k"] >= 0.85 and rule["tc_mae_k"] <= rule["needs_at_most"])
 
     # --- reported only: group bootstrap and spread breakdown on the test rows
-    tp = np.load(RUN / "test_predictions.npz", allow_pickle=False)
+    tp = np.load(run / "test_predictions.npz", allow_pickle=False)
     true_tc, pred_tc = tc_k(tp["true"][:, 2]), tc_k(tp["pred"][:, 2])
     groups = np.array([element_set(alex[i]["composition"]) for i in tp["ids"]])
     uniq = np.unique(groups)
@@ -116,7 +124,7 @@ def main() -> int:
     pool = {r["mp_id"]: r for r in csv.DictReader(open(POOL, newline="", encoding="utf-8"))}
     out_rows, summary = [], {}
     for name in ("made_metals", "shortlist_pool"):
-        c = np.load(RUN / f"candidates_{name}.npz", allow_pickle=False)
+        c = np.load(run / f"candidates_{name}.npz", allow_pickle=False)
         tc = tc_k(c["pred"][:, 2])
         for k, mid in enumerate(c["keys"]):
             m = mp[str(mid)]
@@ -169,7 +177,7 @@ def main() -> int:
     new_made = [r for r in made if r["alexandria_status"] == "" and r["known_match"] == "" and not r["flags"]]
     new_made.sort(key=lambda r: -r["net_tc_k"])
     queue = [r for r in pool_rows if r["formula"] in QUEUE]
-    summary = {"plan": "docs/eph-surrogate.md", "run": str(RUN.relative_to(ROOT)), "rule": rule, "reported_only": reported,
+    summary = {"plan": "docs/eph-surrogate.md", "run": str(run.relative_to(ROOT) if run.is_relative_to(ROOT) else run), "rule": rule, "reported_only": reported,
                "flag_rule": {"max_sites": result["fit_max_sites"], "min_element_cells": MIN_ELEMENT_CELLS,
                              "spread_cut_ln1p": round(spread_cut, 4), "spread_quantile": SPREAD_QUANTILE},
                "candidates": {"made_metals": len(made), "flagged": sum(1 for r in made if r["flags"]),
@@ -183,14 +191,19 @@ def main() -> int:
                               "new_unflagged_net_tc_at_least_40k": sum(1 for r in new_made if r["net_tc_k"] >= 40),
                               "new_unflagged_max_net_tc_k": new_made[0]["net_tc_k"] if new_made else None},
                "transfer_check": transfer}
+    if result.get("private_rows"):                                  # so that a renamed copy is still refused by the check
+        summary["private_rows"] = result["private_rows"]
     cols = list(out_rows[0])
     keep = new_made[:100] + sorted(pool_rows, key=lambda r: -r["net_tc_k"])
-    with open(OUT_CSV, "w", newline="", encoding="utf-8") as handle:
+    with open(out_csv, "w", newline="", encoding="utf-8") as handle:
         w = csv.DictWriter(handle, fieldnames=["table"] + cols, lineterminator="\n")
         w.writeheader()
         for i, r in enumerate(keep):
             w.writerow({"table": "top 100 new made metals" if i < len(new_made[:100]) else "shortlist 3 pool", **r})
-    OUT_JSON.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    out_json.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    if result.get("private_rows"):
+        print(f"{len(keep)} rows written to {out_csv} and the summary to {out_json} (private: do not commit)")
+        return 0
     print(json.dumps(summary, indent=1))
     print("\nQUEUE COMPOUNDS (network vs ranking of record)")
     for r in sorted(queue, key=lambda r: -r["net_tc_k"]):

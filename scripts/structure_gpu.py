@@ -306,7 +306,8 @@ def cmd_compare(folder: str) -> dict:
     root = Path(folder)
     if not (root / "summary.json").is_file():
         root = G.RETURNED / folder
-    summary = json.loads((root / "summary.json").read_text(encoding="utf-8"))
+    from eph_gpu import run_note
+    summary = run_note(root, "summary.json")                      # it writes under docs/: no run that saw private rows
     manifests = {"structure": json.loads((WORK / "structures.json").read_text(encoding="utf-8")),
                  "formula": json.loads((WORK / "bundle.json").read_text(encoding="utf-8"))}
     ds = C.load_dataset()

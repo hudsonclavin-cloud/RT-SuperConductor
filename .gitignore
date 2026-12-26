@@ -44,3 +44,6 @@ data/benchmarks/candidates/*/run/*
 
 # Records of reviewed candidate results written by scripts/promote_dft_results.py. They hold lambda and omega_log values.
 data/training/hazel-*
+
+# Records of our own phonon runs, and bundles and network runs made from them (scripts/bridge_phonon_records.py).
+hazel-eph-*

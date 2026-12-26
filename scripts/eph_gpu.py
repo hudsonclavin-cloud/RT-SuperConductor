@@ -9,8 +9,15 @@ metals by what a Hazel calculation would probably say, before any Hazel time is 
     python scripts/eph_gpu.py train data/processed/local-gpu/eph.npz --out runs/eph-YYYYMMDD --hours 6 --device cuda
     python scripts/eph_gpu.py train ... --profile smoke --device cpu   # two tiny members, about a minute
     python scripts/eph_gpu.py export-weak                              # here: the 447 weak-coupling rows, as a bundle
+    python scripts/eph_gpu.py export-check data/raw/local/hazel-eph-X  # our own phonon runs, as a bundle for predict
+    python scripts/eph_gpu.py export --extra-records data/raw/local/hazel-eph-X    # the rows above plus our own runs
     python scripts/eph_gpu.py predict data/benchmarks/local-gpu/eph-weak.npz --run runs/eph-YYYYMMDD \
         --train-bundle data/processed/local-gpu/eph.npz --out runs/eph-YYYYMMDD/weak --device cuda
+
+The folder of our own runs is made by scripts/bridge_phonon_records.py, which decides what counts. Such rows are
+private: a bundle that holds them says so (private_rows), train and predict then want an --out whose name starts with
+hazel-eph- and print counts and file names only, and scripts/check_hazel_privacy.py refuses that name and the result
+files' private_rows line in a commit. Scripts that write files from a run's predictions ask run_note() first.
 
 predict scores any bundle with pred_* keys using a finished run's five chosen networks. It takes the target scaling
 and the per-graph input scaling from the training bundle, so its outputs are exactly what the run itself would give.
@@ -53,6 +60,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 EPH = ROOT / "data/processed/alexandria-eph-2025"
 STRUCTURE_BUNDLE = ROOT / "data/processed/local-gpu/structures.npz"   # its graph store and candidate lists are reused
 OUT = ROOT / "data/processed/local-gpu/eph.npz"
+PRIVATE_PREFIX = "hazel-eph-"      # names every file and folder made from our own runs; the privacy check refuses it
 TARGETS = ["lambda", "ln_wlog_k", "ln1p_tc_ad_mu010"]
 TC = 2                                                   # column of ln(1 + Tc): what members are chosen on
 ENSEMBLE = 5
@@ -84,13 +92,13 @@ WEAK_LAMBDA = 0.2
 WEAK_BUNDLE = ROOT / "data/benchmarks/local-gpu/eph-weak.npz"
 
 
-def read_rows(weak: str = "include") -> dict[str, tuple[str, list[float]]]:
+def read_rows(weak: str = "include", folder: Path | None = None) -> dict[str, tuple[str, list[float]]]:
     """mat_id -> (composition, targets). weak: "include" (Tc = 0 for stable entries too weak for a Tc), "exclude"
-    (the 2026-11-27 rows), or "only" (just those weak entries)."""
+    (the 2026-11-27 rows), or "only" (just those weak entries). folder: another table in the release's format."""
     import csv
     import gzip
     rows = {}
-    for r in csv.DictReader(gzip.open(EPH / "table.csv.gz", "rt", newline="", encoding="utf-8")):
+    for r in csv.DictReader(gzip.open((folder or EPH) / "table.csv.gz", "rt", newline="", encoding="utf-8")):
         if r["imag"] != "False" or not (r["lambda"] and r["wlog_k"]):
             continue
         lam, wlog = float(r["lambda"]), float(r["wlog_k"])
@@ -106,11 +114,11 @@ def read_rows(weak: str = "include") -> dict[str, tuple[str, list[float]]]:
     return rows
 
 
-def graphs_for(rows: dict, index: dict, workers: int) -> list[tuple[str, dict]]:
+def graphs_for(rows: dict, index: dict, workers: int, folder: Path | None = None) -> list[tuple[str, dict]]:
     import gzip
     from multiprocessing import Pool
     structures = {}
-    for path in sorted(EPH.glob("structures-*.jsonl.gz")):
+    for path in sorted((folder or EPH).glob("structures-*.jsonl.gz")):
         for line in gzip.open(path, "rt", encoding="utf-8"):
             d = json.loads(line)
             if d["mat_id"] in rows:
@@ -145,15 +153,80 @@ def cmd_export_weak(workers: int) -> dict:
     return report
 
 
-def cmd_export(workers: int, weak: str = "include") -> dict:
+def cmd_export_check(folder: Path, workers: int) -> dict:
+    """Our own runs (scripts/bridge_phonon_records.py, <folder>/check) as a bundle for predict: calculation against
+    prediction, nothing trained. The split is "check", so predict never adds these rows to a run's test rows."""
+    import structure_gpu as G
+    table = np.load(WEAK_BUNDLE, allow_pickle=False)           # committed; it holds the same element table
+    rows = read_rows("include", folder / "check")
+    kept = graphs_for(rows, {str(s): i for i, s in enumerate(table["elem_symbols"])}, workers, folder / "check")
+    if not kept:
+        raise SystemExit(f"{folder / 'check'} gave no row with a graph")
+    bundle = G.stack_graphs([g for _, g in kept])
+    bundle.update({k: table[k] for k in ("elem_features", "elem_symbols", "cutoff_angstrom", "max_neighbors")})
+    bundle.update({"pred_graph": np.arange(len(kept), dtype=np.int32), "pred_ids": np.array([i for i, _ in kept]),
+                   "pred_composition": np.array([rows[i][0] for i, _ in kept]),
+                   "pred_targets": np.array([rows[i][1] for i, _ in kept], np.float32),
+                   "pred_split": np.array(["check"] * len(kept)), "target_names": np.array(TARGETS),
+                   "private_rows": np.int64(len(kept))})
+    out = folder / f"{PRIVATE_PREFIX}check.npz"
+    np.savez_compressed(out, **bundle)
+    report = {"rows": len(kept), "without_graph": len(rows) - len(kept), "bundle": str(out)}
+    print(json.dumps(report, indent=1))
+    return report
+
+
+def extra_rows(folder: Path, held: dict) -> dict:
+    """Our own runs that may train (<folder>/train), checked again here: never a row whose element set is held out."""
+    rows = read_rows("include", folder / "train")
+    if not rows:
+        raise SystemExit(f"{folder / 'train'} holds no row that may train")
+    for i, (composition, _) in rows.items():
+        if i in held or split_of(composition) != "fit":
+            raise SystemExit(f"{i} may not train: its id is taken, or its element set is held out for validation or test")
+    return rows
+
+
+def private_rows(*bundles) -> int:
+    return sum(int(b["private_rows"]) for b in bundles if "private_rows" in b.files)
+
+
+def need_private_out(out: Path, *bundles) -> int:
+    """How many private rows the bundles hold; with any, the output folder must carry the name the privacy check refuses.
+    A network trained on such a row nearly repeats its label, so the candidate predictions of its share/ are private too."""
+    n = private_rows(*bundles)
+    if n and not out.name.startswith(PRIVATE_PREFIX):
+        raise SystemExit(f"the bundle holds {n} private rows: use an --out whose last part starts with {PRIVATE_PREFIX}")
+    return n
+
+
+def run_note(folder: Path, note: str, *outputs: Path) -> dict:
+    """A finished run's own note (result.json, run.json or summary.json), for a script that writes files from the run's
+    predictions; called before anything is written. Exits when the run saw private rows and an output lacks the guarded
+    name, and when the note is missing: a copied share/ folder can lose it, and nothing else in it says it is private."""
+    path = folder / note
+    if not path.is_file():
+        raise SystemExit(f"{folder} has no {note}: nothing says whether the run saw private rows, so nothing is written from it")
+    found = json.loads(path.read_text(encoding="utf-8"))
+    if found.get("private_rows") and not (outputs and all(o.name.startswith(PRIVATE_PREFIX) for o in outputs)):
+        raise SystemExit(f"the run in {folder} saw private rows: what is made from it needs names that start with "
+                         f"{PRIVATE_PREFIX}, and this command writes other names")
+    return found
+
+
+def cmd_export(workers: int, weak: str = "include", extra: Path | None = None) -> dict:
     import structure_gpu as G
 
     old = dict(np.load(STRUCTURE_BUNDLE, allow_pickle=False))
     symbols = [str(s) for s in old["elem_symbols"]]
     index = {s: i for i, s in enumerate(symbols)}
     rows = read_rows(weak)
-    ids = sorted(rows)
     kept = graphs_for(rows, index, workers)
+    ours = extra_rows(extra, rows) if extra else {}
+    if ours:
+        kept += graphs_for(ours, index, workers, extra / "train")
+        rows.update(ours)
+    ids, target = sorted(rows), OUT.with_name(f"{PRIVATE_PREFIX}train.npz") if ours else OUT
     n_old = len(old["graph_sites"])
     old_graphs = [{"species": old["node_species"][old["node_offsets"][k]:old["node_offsets"][k + 1]],
                    "occ": old["node_occ"][old["node_offsets"][k]:old["node_offsets"][k + 1]],
@@ -172,8 +245,10 @@ def cmd_export(workers: int, weak: str = "include") -> dict:
                    "eph_targets": np.array([rows[i][1] for i, _ in kept], np.float32),
                    "eph_split": np.array([split_of(rows[i][0]) for i, _ in kept]),
                    "eph_target_names": np.array(TARGETS)})
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT, **bundle)
+    if ours:
+        bundle["private_rows"] = np.int64(sum(i in ours for i, _ in kept))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(target, **bundle)
     split = bundle["eph_split"]
     tc = np.expm1(bundle["eph_targets"][:, TC])
     report = {"rows": len(kept), "weak": weak, "without_graph": len(ids) - len(kept),
@@ -181,7 +256,10 @@ def cmd_export(workers: int, weak: str = "include") -> dict:
               "test_tc_at_least_10k": int(((split == "test") & (tc >= 10)).sum()),
               "test_mae_of_fit_median_k": round(float(np.mean(np.abs(tc[split == "test"] - np.median(tc[split == "fit"])))), 3),
               "candidates": {k[5:-6]: int(len(v)) for k, v in bundle.items() if k.startswith("cand_") and k.endswith("_graph")},
-              "sha256": hashlib.sha256(OUT.read_bytes()).hexdigest()}
+              "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+    if ours:
+        report.update({"private_rows": int(bundle["private_rows"]), "bundle": str(target)})
+        del report["test_mae_of_fit_median_k"]                      # an error of a private bundle: not for the screen
     print(json.dumps(report, indent=1))
     return report
 
@@ -350,6 +428,7 @@ def cmd_train(args) -> int:
 
     device = S.pick_device(torch, args.device)
     b = np.load(args.bundle, allow_pickle=False)
+    private = need_private_out(args.out, b)
     sha = hashlib.sha256(args.bundle.read_bytes()).hexdigest()
     if args.expect_sha256 and sha != args.expect_sha256.strip().lower():
         raise SystemExit(f"bundle sha256 {sha} is not the expected {args.expect_sha256}")
@@ -373,8 +452,8 @@ def cmd_train(args) -> int:
     share.mkdir(exist_ok=True)
     log_path = share / "log.txt"
 
-    def say(message: str) -> None:
-        S.log(message)
+    def say(message: str, instead: str = "") -> None:            # instead: what the screen shows of a private run
+        S.log(instead if private and instead else message)
         with open(log_path, "a", encoding="utf-8") as handle:
             handle.write(time.strftime("%Y-%m-%d %H:%M:%S ") + message + "\n")
 
@@ -429,7 +508,7 @@ def cmd_train(args) -> int:
         state["spent_s"] = clock.spent
         write_atomic(state_path, json.dumps(state) + "\n")
         say(f"member {i} ({phase}) {cfg}: validation MSE {result['valid_mse']:.4f}, Tc column "
-            f"{result['valid_mse_tc']:.4f}, {record['minutes']} min")
+            f"{result['valid_mse_tc']:.4f}, {record['minutes']} min", f"member {i} finished, {record['minutes']} min")
 
     members = done_members()
     if not members:
@@ -454,6 +533,8 @@ def cmd_train(args) -> int:
                        "auc_tc_at_least_20k": round(auc((tc_true >= 20).astype(float), tc_pred), 4),
                        "lambda_mae": round(float(np.mean(np.abs(pred[:, 0] - raw[test, 0]))), 4),
                        "ln_wlog_mae": round(float(np.mean(np.abs(pred[:, 1] - raw[test, 1]))), 4)}}
+    if private:
+        result["private_rows"] = private
     names = np.array(TARGETS)
     np.savez_compressed(share / "test_predictions.npz", ids=b["eph_ids"][test], true=raw[test], pred=pred,
                         ln1p_tc_spread=spread, target_names=names)
@@ -481,7 +562,7 @@ def cmd_train(args) -> int:
         result[f"candidates_{name}"] = int(len(gids))
     write_atomic(share / "members.json", json.dumps(members, indent=1) + "\n")
     write_atomic(share / "result.json", json.dumps(result, indent=1) + "\n")
-    say(json.dumps(result["test"]))
+    say(json.dumps(result["test"]), f"{private} private rows; the scores are in {share / 'result.json'}")
     return 0
 
 
@@ -499,6 +580,7 @@ def cmd_predict(args) -> int:
     if train_sha != result["bundle_sha256"]:
         raise SystemExit(f"{args.train_bundle} (sha256 {train_sha[:12]}...) is not the bundle {run} was trained on")
     train, b = np.load(args.train_bundle, allow_pickle=False), np.load(args.bundle, allow_pickle=False)
+    private = need_private_out(args.out, train, b)
     if not np.array_equal(train["elem_symbols"], b["elem_symbols"]) or not np.allclose(train["elem_features"], b["elem_features"]):
         raise SystemExit("the bundle's element table differs from the training bundle's")
     fit = np.flatnonzero(train["eph_split"] == "fit")
@@ -513,9 +595,14 @@ def cmd_predict(args) -> int:
     out = member_outputs(torch, S, graphs, train["elem_features"], run / "members", chosen, b["pred_graph"], mean, std, device)
     pred, spread = out.mean(axis=0), out[:, :, TC].std(axis=0)
     args.out.mkdir(parents=True, exist_ok=True)
-    save = {"ids": b["pred_ids"], "pred": pred, "member_pred": out, "ln1p_tc_spread": spread, "target_names": np.array(TARGETS)}
+    test_file = run / "share" / "test_predictions.npz"             # named by its hash, so a comparison uses this run's own
+    test_sha = hashlib.sha256(test_file.read_bytes()).hexdigest() if test_file.is_file() else ""
+    save = {"ids": b["pred_ids"], "pred": pred, "member_pred": out, "ln1p_tc_spread": spread, "target_names": np.array(TARGETS),
+            "test_predictions_sha256": np.array(test_sha)}
     summary = {"bundle": str(args.bundle), "bundle_sha256": hashlib.sha256(args.bundle.read_bytes()).hexdigest(),
                "run": str(run), "ensemble": result["ensemble"], "rows": int(len(pred)), **S.device_info(torch, device)}
+    if private:
+        summary["private_rows"] = private
     tc_pred = np.clip(np.expm1(pred[:, TC]), 0.0, None)
     summary["predicted_tc_k_quartiles"] = [round(float(x), 3) for x in np.percentile(tc_pred, [25, 50, 75])]
     summary["predicted_at_least"] = {f"{t}k": int((tc_pred >= t).sum()) for t in (1, 5, 10, 20)}
@@ -525,7 +612,6 @@ def cmd_predict(args) -> int:
         tc_true = np.expm1(true[:, TC])
         summary["tc_mae_k"] = round(float(np.mean(np.abs(tc_pred - tc_true))), 3)
         summary["lambda_mae"] = round(float(np.mean(np.abs(pred[:, 0] - true[:, 0]))), 4)
-        test_file = run / "share" / "test_predictions.npz"
         if "pred_split" in b.files and test_file.is_file() and state.get("settings", {}).get("profile") != "smoke":
             t = np.load(test_file, allow_pickle=False)                # the run's test rows, plus these rows in test systems
             extra = b["pred_split"] == "test"
@@ -538,7 +624,8 @@ def cmd_predict(args) -> int:
                                                "test_alone_mae_k": result["test"]["tc_mae_k"]}
     np.savez_compressed(args.out / "predictions.npz", **save)
     write_atomic(args.out / "summary.json", json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary, indent=1))
+    shown = {"rows": len(pred), "private_rows": private, "written": str(args.out)} if private else summary
+    print(json.dumps(shown, indent=1))
     return 0
 
 
@@ -548,6 +635,11 @@ def main(argv=None) -> int:
     ex = sub.add_parser("export")
     ex.add_argument("--workers", type=int, default=3)
     ex.add_argument("--weak", choices=["include", "exclude"], default="include")
+    ex.add_argument("--extra-records", type=Path, help="a folder of scripts/bridge_phonon_records.py; its train/ rows are "
+                    f"added to the fit rows, in a separate private bundle ({PRIVATE_PREFIX}train.npz)")
+    ec = sub.add_parser("export-check")
+    ec.add_argument("records", type=Path, help="a folder of scripts/bridge_phonon_records.py")
+    ec.add_argument("--workers", type=int, default=1)
     ew = sub.add_parser("export-weak")
     ew.add_argument("--workers", type=int, default=3)
     pr = sub.add_parser("predict")
@@ -568,7 +660,10 @@ def main(argv=None) -> int:
     tr.add_argument("--expect-sha256", default="")
     args = parser.parse_args(argv)
     if args.command == "export":
-        cmd_export(args.workers, args.weak)
+        cmd_export(args.workers, args.weak, args.extra_records)
+        return 0
+    if args.command == "export-check":
+        cmd_export_check(args.records, args.workers)
         return 0
     if args.command == "export-weak":
         cmd_export_weak(args.workers)

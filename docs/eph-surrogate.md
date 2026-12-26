@@ -397,3 +397,147 @@ flagged. Its gate check then found it ferromagnetic in PBE
   ranks compounds with a high d density of states at the Fermi level near
   the top. Those are the compounds most likely to be magnetic. The moment
   flag should be checked before any reading or gate.
+
+## Our own phonon runs: the bridge, 2026-12-26
+
+**Main idea:** `scripts/bridge_phonon_records.py` turns a finished chain
+folder into rows in the form this network's reader takes. Until now nothing
+did: `eph_gpu.py` read the Alexandria release only, and the chain's
+`report.json` went no further. The bridge's main use is comparing a
+calculation with the prediction, not retraining.
+
+**What a label is**, read from three files of the release (010, 050 and 092,
+950 entries with a λ):
+
+- **Broadening:** 0.030 Ry (`a2F.dos6`), not the 0.020 Ry of `report.json`'s
+  headline [Certain for most entries]. Integrating the released a2F at
+  0.030 Ry gives the released λ with a median difference of 0.05% or less in
+  each file. At 0.020 Ry the median difference is 3.6% to 5.7%.
+  - The match is not exact everywhere: 63 of 761 entries of files 010 and 050
+    and 55 of 189 of file 092 differ by more than 1%. The cause is not known.
+    Leaving out frequencies below 1 meV brings about a third of the 63 within
+    1%.
+- **Tc:** Allen–Dynes at μ* = 0.10 **with** the strong-coupling factors f1
+  and f2. `report.json` uses the form without them, which the release calls
+  TcMcMillan. The two differ by a median of 4.8% and by up to 28% (file 092).
+  The factors need ω2, which `report.json` does not hold, so the bridge reads
+  the a2F file.
+- **Cell:** the primitive one (603 of 603 looked at).
+- **Not the same:** the release uses PBEsol, our chain PBE, with other
+  pseudopotentials, cutoffs and meshes.
+
+**What the bridge does with a run:**
+
+| Outcome | When |
+| --- | --- |
+| refused | Smoke run, unfinished, another QE version, coupling not shown to be on the fit mesh, not at zero pressure, or files that contradict each other. Also a Zr6Ga2Ni run the repository has not accepted (below): its λ is not read |
+| unstable | A mode below −5 cm⁻¹. Kept as a record. The network cannot use it: its rows are stable entries only and it has no output for stability |
+| held | A candidate, unless every Zr6Ga2Ni run given to the command is accepted and passes rule 1 of `docs/hazel-candidates.md`; or one whose `tr2_ph` is looser than that run's |
+| check | May be compared with a prediction, may not train: a benchmark, no accepted `review.json`, an element set in the validation or test split, or a structure the release already holds |
+| train | None of the above |
+
+**Which benchmark runs are accepted:** those whose fingerprint is in
+`ACCEPTED_BENCHMARKS` in `scripts/bridge_phonon_records.py`. The fingerprint is
+one SHA-256 over the run's `report.json`, its `ph.in` and, for joined q-points,
+`JOIN.json`; `collect` prints it when it refuses a benchmark run. The list is
+empty today, so every candidate is held, whatever a folder says.
+
+- Only the owner adds to it, after rule 1 has been read the way
+  `docs/hazel-candidates.md` says ("The rules, written before either rerun was
+  submitted" and what followed them there: both joins had to pass, and after
+  the reruns came back OUTSIDE no λ is read).
+- The same commit writes the SHA-256 into `docs/hazel-candidates.md`, beside
+  the decision. A test fails when the list holds one that is not there.
+- The other checks still run on an accepted folder: full mode, no imaginary
+  mode, coupling on the fit mesh, λ at 0.020 Ry from 0.56 to 0.84.
+
+**Two values of λ, and why their difference stops nothing.** `matdyn.x` adds
+up the same coupling twice: as the integral of a2F (the label), with
+tetrahedra, and as a simple sum over q-points (the `lambda` file)
+[Certain: `PHonon/PH/matdyn.f90` at tag `qe-7.6`, lines 2611 to 2645]. The
+first version of the bridge refused a run when they differed by more than 5%.
+In the release that limit falls on strong coupling. Rows of 41 of the 93 3D
+files that this network's reader keeps, 10,741 with a positive sum:
+
+| Released λ | Rows | Differ by more than 5% |
+| --- | --- | --- |
+| below 0.25 | 1,793 | 3.9% |
+| 0.25 to 0.5 | 3,992 | 3.0% |
+| 0.5 to 0.75 | 2,411 | 5.2% |
+| 0.75 to 1 | 1,297 | 8.7% |
+| 1 to 1.5 | 991 | 21% |
+| 1.5 to 2 | 193 | 46% |
+| 2 to 5 | 64 | 78% |
+| all | 10,741 | 7.2% |
+
+- **What it depends on** is the part of λ that comes from the lowest
+  frequencies, not λ itself. Where less than 3% of λ lies below 40 K
+  (28 cm⁻¹), 1.2% of 9,184 rows differ by more than 5% (0.5% of those with λ
+  of 1 to 1.5). Where more than 20% does, 92% of 382 rows differ, and at least
+  87% in every range of λ; in 99% of those the integral is the smaller one.
+- **What the bridge does now:** a difference above 5% is written as a flag
+  into `records.json`, for the person who fills in `review.json`. The rates in
+  the table are how often a released row would carry that flag.
+- **What it still refuses:** a ratio (integral over sum) outside 0.24 to 9.5.
+  The released rows run from 0.249 to 9.49, so this refuses none of them, at
+  any λ. Six more rows have a sum at or below zero; such a run is flagged.
+- **Added instead:** the a2F file must add up, within 0.1%, to the λ that
+  `matdyn.x` wrote on its last line, so a file that was cut off or changed is
+  refused. The release does not hold that line, so there is no rate for it; two
+  aluminium runs agree to 1e-6.
+
+**Would a few rows change the network?** Not measurably [Likely]. Five rows are 0.03% of the
+18,119 fit rows, and every row has the same weight. Changing only the random
+seed moves the validation error by 3% to 4% (standard deviation over 6 or 7
+seeds, `data/benchmarks/local-gpu/eph-20261128/members.json`). Giving five
+rows a large weight would fit five answers and not improve the rest [Likely].
+
+**What a few rows can do** is test the network and our method:
+
+- `eph_gpu.py export-check`, `predict` and then `bridge_phonon_records.py
+  residuals` place each difference among the network's own errors on its test
+  rows. Nothing is retrained and no test row is scored again. The predictions
+  hold the SHA-256 of their run's `test_predictions.npz`, and `residuals`
+  refuses the test rows of another run.
+- Five rows show a common offset only if it is large: about 0.18 in λ or 0.45
+  in ln(1 + Tc), two standard errors, if the errors are like those on the test
+  rows.
+- A run on a structure the release already holds gives the offset between our
+  method and theirs directly, with no network error in it. `records.json`
+  lists the released values beside ours. That comes before any training row:
+  a row with a systematic offset teaches the offset.
+
+**Privacy:** the records, bundles and network runs made from our own
+calculations carry the name `hazel-eph-…`. `.gitignore` ignores it and
+`scripts/check_hazel_privacy.py` refuses it. A network trained on a candidate's
+result nearly repeats that result when it predicts the candidate [Likely], so
+its `share/` folder is private too; `eph_gpu.py` refuses an `--out` without
+that name.
+
+- **Scripts that write from a run's predictions** ask for the run's own note
+  first (`run_note` in `eph_gpu.py`). `scripts/eph_read.py` reads a private run
+  only into names that start with `hazel-eph-`. `structure_gpu.py compare`,
+  `local_gpu.py compare`, `blend_ranking.py`, `lockbox_blend.py score` and
+  `nemad_outside_test.py score` refuse one. A folder without its note
+  (`result.json`, `run.json` or `summary.json`) counts as private.
+- **On the screen** the commands show counts, file names and why a folder was
+  refused. A reason that says something of the result goes to `records.json`
+  only, and so does every outcome. For a private bundle, `train` and `predict`
+  print no score. A count can still tell something: with one candidate,
+  `export-check` writes one row only when no imaginary mode was found.
+- **Not caught by the privacy check:**
+  - a renamed `.npz` or `.gz` file, so also a private `share/` folder copied
+    under another name without its `result.json`;
+  - a table made from private predictions under another name, such as a renamed
+    copy of the `.csv` that `eph_read.py` writes: it holds no record id;
+  - a value typed into a document, unless it stands beside a guarded name with
+    a label the check knows;
+  - anything under `tests/fixtures/` or `results/zr6ga2ni/`, which are exempt
+    from the path rule, the `hazel-eph-` name included.
+
+**Not tested:** the bridge has read made-up runs, and two aluminium test runs
+whose inputs were given a pressure line and an angstrom cell first. It has read
+no Hazel result, and the duplicate search has not run on the real release
+table. With PyTorch, on the CPU, a two-network rehearsal and predictions from
+it ran on the committed weak-coupling rows with made-up targets, marked as
+private; nothing ran on a GPU.

@@ -37,7 +37,10 @@ RESULT_FILES = [f"{CAND}/lirun/report.json", f"{CAND}/lirun/run/scf.out", f"{CAN
                 f"{CAND}/lirun/CHAIN_MODE.txt", f"{CAND}/brandnew/run/ph.out", f"{CAND}/lirun/run/tmp/scf.in",
                 # a new pre-check note carries pre-check numbers, which are not ruled on (AGENTS.md)
                 f"{CAND}/lirun/PRECHECK_FAILED.txt", f"{CAND}/brandnew/PRECHECK_FAILED.txt",
-                "data/training/hazel-epw-records.json"]
+                "data/training/hazel-epw-records.json",
+                # records of our own phonon runs, and bundles and runs made from them (scripts/bridge_phonon_records.py)
+                "hazel-eph-x/records.json", "docs/hazel-eph-x/check/table.csv.gz", "data/benchmarks/local-gpu/hazel-eph-run/result.json",
+                "data/benchmarks/local-gpu/hazel-eph-check.npz"]
 INPUT_FILES = [f"{CAND}/lirun/lirun.cif", f"{CAND}/lirun/package.json", f"{CAND}/lirun/chain.conf",
                f"{CAND}/lirun/smoke-edits.tsv", f"{CAND}/lirun/run/scf.in",
                # the three pre-check notes that were already public (an exact-path exemption)

@@ -153,9 +153,12 @@ def same_bundle(run: dict, manifest: dict) -> bool:
 
 
 def result_folder(name: str) -> Path:
-    """A folder path, or a tag under data/processed/local-gpu/ or data/benchmarks/local-gpu/ (results pushed from the GPU machine)."""
+    """A folder path, or a tag under data/processed/local-gpu/ or data/benchmarks/local-gpu/ (results pushed from the GPU
+    machine). What reads it writes under docs/, so a run that saw private rows is refused (eph_gpu.run_note)."""
+    from eph_gpu import run_note
     for candidate in (Path(name), WORK / name, RETURNED / name):
         if (candidate / "run.json").is_file():
+            run_note(candidate, "run.json")
             return candidate
     raise SystemExit(f"no run.json for {name!r} in {WORK} or {RETURNED}")
 

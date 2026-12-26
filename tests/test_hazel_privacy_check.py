@@ -472,3 +472,82 @@ def test_the_real_hook_refuses_a_result_in_a_candidate_folder_and_accepts_its_in
     stage(repo, "data/training/hazel-epw-records.json", "[]\n")
     done = commit_with_hooks(repo, "records")
     assert done.returncode != 0 and "data/training/hazel-epw-records.json" in done.stderr
+
+
+# Records of our own phonon runs, and bundles and network runs made from them (scripts/bridge_phonon_records.py)
+EPH_PATHS = ["hazel-eph-20270101-120000/records.json", "docs/hazel-eph-x/check/table.csv.gz", "data/training/hazel-eph-a/records.json",
+             "data/benchmarks/local-gpu/hazel-eph-run/result.json", "data/benchmarks/local-gpu/hazel-eph-check.npz",
+             "Data/Hazel-EPH-x/train/structures-hazel.jsonl.gz", "x\\hazel-eph-x\\records.json"]
+EPH_LINE = '  "mat_id": "hazel-eph:some-name:0123456789ab",'
+
+
+@pytest.mark.parametrize("path", EPH_PATHS)
+def test_records_of_our_own_phonon_runs_are_blocked_anywhere(path):
+    assert chk.blocked_path(path, NAMES)
+
+
+@pytest.mark.parametrize("path", ["scripts/bridge_phonon_records.py", "tests/test_bridge_phonon_records.py",
+                                  "data/benchmarks/local-gpu/eph-20261128/result.json", "docs/hazel-ephemera.md"])
+def test_the_bridge_itself_and_the_public_runs_are_not_blocked(path):
+    assert chk.blocked_path(path, NAMES) is None
+
+
+@pytest.mark.parametrize("line", [EPH_LINE, "hazel-eph:x:0123456789ab,Fake,0.6", ' "private_rows": 1,', '"private_rows":12'])
+def test_a_renamed_copy_of_a_record_is_caught_by_its_text(line):
+    assert chk.content_problems("notes/renamed.json", ["{", line], NAMES)
+
+
+@pytest.mark.parametrize("line", ['"private_rows": 0', "private_rows counts them", "hazel-eph:<name>:<hash>", "hazel-eph-x"])
+def test_text_about_the_records_is_not_caught(line):
+    assert not chk.content_problems("docs/x.md", [line], NAMES)
+
+
+def test_the_bridge_writes_the_id_the_check_looks_for():
+    """The two files hold the form of the id separately; this fails if one of them changes."""
+    source = (ROOT / "scripts/bridge_phonon_records.py").read_text(encoding="utf-8")
+    assert "f\"hazel-eph:{re.sub('[^a-z0-9]+', '-', name.lower())}:{digest.hexdigest()[:12]}\"" in source
+    assert 'PRIVATE_PREFIX = "hazel-eph-"' in (ROOT / "scripts/eph_gpu.py").read_text(encoding="utf-8")
+
+
+@needs_git
+def test_the_real_hook_refuses_the_records_of_our_own_phonon_runs(tmp_path):
+    repo = make_repo(tmp_path)
+    install_real_hooks(repo)
+    for relpath, text in (("data/hazel-eph-x/records.json", "{}\n"), ("data/hazel-eph-x/train/table.csv.gz", "x\n"),
+                          ("notes/renamed.json", EPH_LINE + "\n"), ("data/benchmarks/local-gpu/new/result.json", '{"private_rows": 1}\n')):
+        stage(repo, relpath, text)
+        done = commit_with_hooks(repo, "records")
+        assert done.returncode != 0 and relpath in done.stderr, relpath
+        subprocess.run(["git", "reset", "-q"], cwd=repo, check=True)
+    stage(repo, "notes/renamed.json", "{}\n")                    # the same file without a record passes
+    assert commit_with_hooks(repo, "no record").returncode == 0
+
+
+def test_the_guard_names_the_folders_where_the_private_name_is_not_refused():
+    """The path rule passes the two exempt folders before it looks for hazel-eph-; its description must say so."""
+    said = " ".join(chk.__doc__.split())
+    start = said.index("Any path with a part that starts with hazel-eph-")
+    for prefix in chk.EXEMPT_PREFIXES:
+        assert chk.blocked_path(prefix + "hazel-eph-x/records.json") is None
+        assert prefix in said[start:start + 200]
+
+
+@pytest.mark.parametrize("path, line", [("docs/renamed.npz", ""), ("data/copied/table.csv.gz", ""), ("docs/renamed.csv", "shortlist 3 pool,mp-2,FaKeCd2,17.77")])
+def test_what_the_document_lists_as_not_caught_is_not_caught(path, line):
+    """A gap that is closed one day fails here, so that the list in docs/eph-surrogate.md is changed with it."""
+    assert chk.blocked_path(path) is None and not chk.content_problems(path, [line], {"fakecand", "FaKeCd2"})
+    text = (ROOT / "docs/eph-surrogate.md").read_text(encoding="utf-8")
+    listed = text[text.index("**Not caught by the privacy check:**"):]
+    assert "a renamed `.npz` or `.gz` file" in listed and "a renamed\n    copy of the `.csv` that `eph_read.py` writes" in listed
+
+
+def test_no_file_of_the_repository_holds_a_record_line():
+    """--tracked reads names only. This reads the text too: a renamed copy that got in shows here, and so does an example in
+    a script, a test or a document that would block its own commit."""
+    found = []
+    for folder in ("scripts", "tests", "docs", "data/benchmarks", "data/training", "RT-HOPEFULLY"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            name = path.relative_to(ROOT).as_posix()
+            if path.suffix in (".py", ".md", ".json", ".jsonl", ".csv", ".txt") and "hazel-eph-" not in name and name not in chk.CONTENT_EXEMPT:
+                found += [name] if chk.EPH_RECORD_LINE.search(path.read_text(encoding="utf-8", errors="replace")) else []
+    assert not found
