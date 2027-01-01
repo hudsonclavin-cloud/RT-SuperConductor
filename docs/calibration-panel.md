@@ -125,6 +125,22 @@ they stay under `data/raw/hazel/` until the owner says otherwise. The privacy ch
 `data/benchmarks/calibration/`, and `.gitignore` follows it in most places. Neither catches a panel result saved
 elsewhere in the repository.
 
+## Added 2027-01-01: the owner agrees to open two candidates if the panel passes
+
+The owner was asked, after the rule was pushed (`9c3f945`) and before any of the eight had a result: "If the eight pass, do
+you allow LiGaIr and SbTe2 to be opened and judged with the corrected numbers, with the benchmark's fail staying on
+record?" The answer: "Allow opening both".
+
+- This settles whether these two may be opened and judged. It covers no other candidate. The limits stay the main session's.
+  The message the owner answered listed the panel's pass limits, but not the 90% range, "near the line" or the 0.60 to
+  1.13 range.
+- It is not a release. What is opened stays private until the owner says NC State's Office of Research Commercialization
+  has reviewed it (`AGENTS.md`).
+- `scripts/calibration_open.py` does the opening as the rule says, and was written before any result. It gives no number
+  or verdict for a candidate unless the panel is CONSISTENT and both runs can be read. An unstable mode or a Tc below 2 K
+  by a candidate's own values is a fail, whatever the correction says. If neither holds and the corrected λ is outside
+  0.60 to 1.13, the candidate is called "not covered", which is neither a pass nor a fail.
+
 ## Owed to the footnote of `AGENTS.md`
 
 Entry F53 is on the branch `hazel-training-bridge`, which is not merged, so these wait here until it is:

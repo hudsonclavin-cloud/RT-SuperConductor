@@ -13,6 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import calibration_open as O  # noqa: E402
 import calibration_read as C  # noqa: E402
 from check_hazel_privacy import blocked_path  # noqa: E402
 
@@ -123,6 +124,59 @@ def test_missing_runs_give_no_verdict_and_then_fail_when_final(tmp_path, capsys)
 @pytest.mark.parametrize("argv", [[], ["--final"], ["nowhere"], ["a", "b"], ["--finall"]])
 def test_wrong_use_is_a_usage_error(argv, capsys):
     assert C.main(argv) == 2 and "usage" in capsys.readouterr().err
+
+
+def candidates(folder: Path, lam: float = 0.9, omega: float = 150.0, **changes) -> Path:
+    """Two runs with made-up numbers. No real result of either compound was known when this was written."""
+    for name in O.COVERED:
+        tc = O.allen_dynes(lam, omega, 0.13)
+        write(folder, name, lam, {"headline__omega_log_k": omega, "headline__tc_allen_dynes_k_mu_0.13": tc, **changes.get(name, {})})
+    return folder
+
+
+def test_the_candidates_stay_closed_unless_the_panel_passes_and_both_can_be_read(tmp_path, capsys):
+    sweep = candidates(tmp_path / "sweep")
+    good, bad = tmp_path / "good", tmp_path / "bad"
+    panel(good, [1.2] * 8)
+    panel(bad, [1.2] * 7 + [3.0])
+    (tmp_path / "empty").mkdir()
+    assert O.main([str(tmp_path / "empty"), str(sweep)]) == 3 and O.main([str(bad), str(sweep)]) == 1
+    assert O.main([str(good), str(tmp_path / "empty")]) == 3
+    (sweep / "sbte2/run/report.json").unlink()
+    assert O.main([str(good), str(sweep)]) == 3
+    out = capsys.readouterr().out
+    assert out.count("stay closed") == 4 and "PRIVATE" not in out and "LiGaIr" not in out and "0.900" not in out
+    candidates(sweep)
+    assert O.main([str(good), str(sweep)]) == 0
+    out = capsys.readouterr().out
+    assert all(f"{formula}: PASSES" in out for formula in O.COVERED.values()) and out.count("provisional") == 1
+    assert out.count(f"corrected: lambda {0.9 / 1.2:.3f} (x/ 1.00)") == 2       # made-up inputs of this test, not a result
+
+
+def test_the_correction_is_the_one_the_document_states():
+    ratios = [1.1, 1.3, 1.2, 1.25, 1.15, 1.2, 1.3, 1.1]
+    logs = [math.log(r) for r in ratios]
+    mean = sum(logs) / 8
+    sd = math.sqrt(sum((x - mean) ** 2 for x in logs) / 7)
+    factor, width = O.correction(ratios)
+    assert factor == pytest.approx(math.exp(mean)) and width == pytest.approx(math.exp(1.895 * sd * math.sqrt(1 + 1 / 8)))
+    assert O.correction(ratios[:7])[1] > 1 and "(1.895 for n = 8)" in DOC and "0.60 to 1.13" in DOC
+
+
+@pytest.mark.parametrize("run,lam,omega,verdict", [
+    ({"lambda": 0.9, "omega_log_k": 150.0}, (1.2, 1.0), (0.9, 1.0), "PASSES"),
+    ({"lambda": 0.9, "omega_log_k": 150.0}, (1.2, 1.6), (0.9, 1.0), "NEAR THE LINE"),      # only the low end is below 2 K
+    ({"lambda": 0.61, "omega_log_k": 70.0}, (0.7, 1.0), (1.0, 1.0), "FAILS: Tc below 2 K by its own"),          # its own Tc is too low, the corrected not
+    ({"lambda": 0.9, "omega_log_k": 60.0}, (1.4, 1.0), (1.0, 1.0), "FAILS: Tc below 2 K by the corrected"),           # the corrected Tc is too low, its own not
+    ({"lambda": 0.5, "omega_log_k": 70.0}, (1.2, 1.0), (1.0, 1.0), "FAILS: Tc below 2 K by its own"),   # and out of range
+    ({"lambda": 1.5, "omega_log_k": 150.0}, (1.2, 1.0), (1.0, 1.0), "NOT COVERED"),
+    ({"lambda": 0.65, "omega_log_k": 150.0}, (1.2, 1.0), (1.0, 1.0), "NOT COVERED")])
+def test_each_verdict(run, lam, omega, verdict):
+    run = {"state": "ok", "lowest": 20.0, "tc_k": O.allen_dynes(run["lambda"], run["omega_log_k"], 0.13), **run}
+    text, got = O.judge(run, lam, omega)
+    assert text.startswith(verdict)
+    assert got["tc_low_k"] <= got["tc_k"] <= got["tc_high_k"]
+    assert O.judge({"state": "unstable", "lowest": -6.0}, lam, omega)[0].startswith("FAILS: a mode")
 
 
 def test_the_document_states_the_rule_the_script_applies():
