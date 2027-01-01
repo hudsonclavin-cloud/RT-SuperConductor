@@ -1,0 +1,46 @@
+{
+ "name": "ysn3",
+ "formula": "YSn3",
+ "mp_id": "mp-aaaaardb",
+ "atoms": 4,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  12
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  24
+ ],
+ "q_mesh": [
+  4,
+  4,
+  4
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   4.725528825,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   4.725528825,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   4.725528825
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Sn_ONCV_PBE_sr.upf": "ac69e1db0770dcd8dab7694237f2970d74eadcdc0bb26ea1c5df23a29ea5019d",
+  "Y_ONCV_PBE_sr.upf": "5363782d4ee58a03cf2b0454bd5351ea8d96f0a03156783378d51a7d0f6f3420"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

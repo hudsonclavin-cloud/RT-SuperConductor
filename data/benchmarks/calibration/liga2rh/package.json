@@ -1,0 +1,47 @@
+{
+ "name": "liga2rh",
+ "formula": "LiGa2Rh",
+ "mp_id": "mp-aaaaahgz",
+ "atoms": 4,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  12
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  24
+ ],
+ "q_mesh": [
+  4,
+  4,
+  4
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   0.0,
+   3.040008587,
+   3.040008587
+  ],
+  [
+   3.040008587,
+   0.0,
+   3.040008587
+  ],
+  [
+   3.040008587,
+   3.040008587,
+   0.0
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Ga_ONCV_PBE_sr.upf": "3d7223874277e7dfdf5dab4b3acbc5da916b43b16051d10ecc2535daab87d700",
+  "Li_ONCV_PBE_sr.upf": "c618f91dc57000278fdc6db70b87c73b37a96b2c30ccd1074c0e1920a2032faa",
+  "Rh_ONCV_PBE_sr.upf": "36a6bb4399e82fe0a3b1393a7178c3f178b99a38a29f92ca0dde587268ab6be4"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'zrs.dyn'
+    flfrc  = 'zrs.fc'
+    la2F   = .true.
+ /

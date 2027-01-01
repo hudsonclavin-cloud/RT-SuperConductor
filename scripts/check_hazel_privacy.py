@@ -15,6 +15,8 @@ The path rule is the firm backstop. The content rule is a best-effort tripwire f
                 scf.out, run.tgz, scratch folders). The published benchmark folder, zr6ga2ni, is exempt from the
                 allowlist (not from the output-name patterns). data/training/hazel-* is refused: it is where
                 scripts/promote_dft_results.py writes the records of reviewed results (hazel-epw-records.json).
+                data/benchmarks/calibration/ has the same allowlist (docs/calibration-panel.md), with
+                start-structures.json as the only file of the folder itself.
                 A PRECHECK_FAILED.txt is not an input: it carries pre-check numbers, and a pre-check for a candidate
                 computed after 2026-11-19 is not ruled on (AGENTS.md), so a new one is refused; the three that are
                 already public stay (PUBLIC_PRECHECK_NOTES, matched on the exact path as git writes it). Their text may
@@ -63,6 +65,8 @@ NOT_CANDIDATES = {"pp"}
 BENCHMARK = {"zr6ga2ni"}  # already published, exempt
 # What may be committed under data/benchmarks/candidates/ (lower case; see the docstring). Keep .gitignore in step.
 CANDIDATE_TOP_FILES = {"precheck.csv", "pp-available.txt"}
+CALIBRATION_DIR = "data/benchmarks/calibration"  # published compounds; our results for them are not ruled on
+CALIBRATION_TOP_FILES = {"start-structures.json"}
 CANDIDATE_PACKAGE_FILES = {"package.json", "chain.conf", "smoke-edits.tsv"}
 # Pre-check notes that were already public when the owner widened the rule (2026-12-04), at their exact, case-sensitive
 # paths. They hold pre-check numbers; deleting them would not undo the disclosure, so they stay. Any other
@@ -95,16 +99,18 @@ VALUE = re.compile(LABEL_TEXT + r"[^\d\n]{0,40}(?<![\w.])\.?\d", re.IGNORECASE)
 
 
 def candidate_folder_reason(p: str) -> str | None:
-    """Reason a lower-case repo-relative path under data/benchmarks/candidates/ is not an input file, or None."""
-    prefix = CANDIDATE_DIR + "/"
-    if not p.startswith(prefix):
+    """Reason a lower-case repo-relative path under the candidates or calibration folder is not an input file, or None."""
+    for folder, top_files in ((CANDIDATE_DIR, CANDIDATE_TOP_FILES), (CALIBRATION_DIR, CALIBRATION_TOP_FILES)):
+        if p.startswith(folder + "/"):
+            break
+    else:
         return None
-    parts = p[len(prefix):].split("/")
+    parts = p[len(folder) + 1:].split("/")
     top = parts[0]
     if top in BENCHMARK:
         return None  # the published benchmark
     if len(parts) == 1:
-        if top in CANDIDATE_TOP_FILES:
+        if top in top_files:
             return None
     elif top == "pp":
         if len(parts) == 2 and parts[1].endswith(".upf") and parts[1] != ".upf":
@@ -117,7 +123,7 @@ def candidate_folder_reason(p: str) -> str | None:
                     "2026-11-19 is not ruled on (AGENTS.md): ask the owner before adding one")
     elif len(parts) == 3 and parts[1] == "run" and parts[2].endswith(".in") and parts[2] != ".in":
         return None
-    return ("a candidate folder holds input files only (<name>.cif, package.json, chain.conf, smoke-edits.tsv, "
+    return ("a candidate or calibration folder holds input files only (<name>.cif, package.json, chain.conf, smoke-edits.tsv, "
             "run/*.in); this file is not one of them, so it may be a result")
 
 

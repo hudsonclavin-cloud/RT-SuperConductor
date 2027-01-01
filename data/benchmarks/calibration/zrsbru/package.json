@@ -1,0 +1,47 @@
+{
+ "name": "zrsbru",
+ "formula": "ZrSbRu",
+ "mp_id": "mp-aaaabunx",
+ "atoms": 3,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  12
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  24
+ ],
+ "q_mesh": [
+  4,
+  4,
+  4
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   0.0,
+   3.172926952,
+   3.172926952
+  ],
+  [
+   3.172926952,
+   0.0,
+   3.172926952
+  ],
+  [
+   3.172926952,
+   3.172926952,
+   0.0
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Ru_ONCV_PBE_sr.upf": "fc6c10ba2e065f6a0b91a18898a8c152a1c7f8d07c3c8c384bb2cb26d2ac400d",
+  "Sb_ONCV_PBE_sr.upf": "4501b62537dde9245fff0e1b3f781902a0236a87c20d6119d248187b6a8fa8f9",
+  "Zr_ONCV_PBE_sr.upf": "9aecf0e70c2c92bafb227dedcdbcbc9567cabefbf58f4fd0fdf6620f9465e5f4"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

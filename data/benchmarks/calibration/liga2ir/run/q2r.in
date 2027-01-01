@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'liga2ir.dyn'
+    flfrc  = 'liga2ir.fc'
+    la2F   = .true.
+ /

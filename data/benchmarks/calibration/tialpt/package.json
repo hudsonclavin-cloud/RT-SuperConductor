@@ -1,0 +1,47 @@
+{
+ "name": "tialpt",
+ "formula": "TiAlPt",
+ "mp_id": "mp-aaabgmgn",
+ "atoms": 6,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  8
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  16
+ ],
+ "q_mesh": [
+  4,
+  4,
+  2
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   4.440196346748186,
+   0.0,
+   0.0
+  ],
+  [
+   -2.220098173374093,
+   3.845322834074787,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   5.439046467
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Al_ONCV_PBE_sr.upf": "763aa02cc9ba0ce18a2f762fb9485d769eacc3474609a74c440b45cde2400ad9",
+  "Pt_ONCV_PBE_sr.upf": "963ba3663b329591b6f2d3c51b8a66241f224fa0a22cc3002187753213bf4031",
+  "Ti_ONCV_PBE_sr.upf": "02643042ac2d585753383397a6cce84ebd6c8010afe83ba93a8509cec4e581da"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

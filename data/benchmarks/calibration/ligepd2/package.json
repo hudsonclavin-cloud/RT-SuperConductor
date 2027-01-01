@@ -1,0 +1,47 @@
+{
+ "name": "ligepd2",
+ "formula": "LiGePd2",
+ "mp_id": "mp-aaaabrvt",
+ "atoms": 4,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  12
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  24
+ ],
+ "q_mesh": [
+  4,
+  4,
+  4
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   -0.0,
+   3.037852358,
+   3.037852358
+  ],
+  [
+   3.037852358,
+   -0.0,
+   3.037852358
+  ],
+  [
+   3.037852358,
+   3.037852358,
+   -0.0
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Ge_ONCV_PBE_sr.upf": "257e35e4b57f3dfea0ffa95ecc8a45cfbc9baae43976497d089ef40141005467",
+  "Li_ONCV_PBE_sr.upf": "c618f91dc57000278fdc6db70b87c73b37a96b2c30ccd1074c0e1920a2032faa",
+  "Pd_ONCV_PBE_sr.upf": "0a7b54619e363ccd86ffdd151bad126c8aba117312a421335d11b178ecfd5cf1"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

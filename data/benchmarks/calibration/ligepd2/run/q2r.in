@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'ligepd2.dyn'
+    flfrc  = 'ligepd2.fc'
+    la2F   = .true.
+ /

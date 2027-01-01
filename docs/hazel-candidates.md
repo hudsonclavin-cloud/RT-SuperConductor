@@ -6674,3 +6674,12 @@ been made for this subsection, and whether an earlier one exists was not checked
   the 0.6509, and would not settle it.
 - The backup of the run folders.
 - The rest of A, the run of record, the 0.1 cm⁻¹ limit and `decider`'s third run, as before.
+
+## The benchmark's fresh full run fails rule 1, and a calibration panel, 2027-01-01
+
+- On 2026-12-27 the owner chose to send the benchmark and nine candidates at once, before the benchmark had passed. That
+  set aside three earlier orders: benchmark first, small test runs first, and stability pre-checks first for `mg2rhh6`
+  and `srb3c3`.
+- **Zr6Ga2Ni: λ = 0.8562 at 0.020 Ry, outside 0.56 to 0.84. It fails rule 1.** [Certain] No mode is below −5 cm⁻¹.
+- No candidate report of that batch has been read. By rule 1 their numbers are not used.
+- What follows, with its rule written before any run: `docs/calibration-panel.md`.

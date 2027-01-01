@@ -1,0 +1,36 @@
+ &control
+    calculation = 'scf'
+    prefix      = 'zrsbru'
+    pseudo_dir  = '../pp/'
+    outdir      = './tmp'
+    tprnfor     = .true.
+    tstress     = .true.
+ /
+ &system
+    ibrav       = 0
+    nat         = 3
+    ntyp        = 3
+    ecutwfc     = 90
+    occupations = 'smearing'
+    smearing    = 'mv'
+    degauss     = 0.02
+    la2F        = .true.
+ /
+ &electrons
+    mixing_beta = 0.4
+    conv_thr    = 1.0d-12
+ /
+ATOMIC_SPECIES
+ Ru 101.07000 Ru_ONCV_PBE_sr.upf
+ Sb 121.76000 Sb_ONCV_PBE_sr.upf
+ Zr 91.22400 Zr_ONCV_PBE_sr.upf
+CELL_PARAMETERS angstrom
+ 0.000000000 3.172926952 3.172926952
+ 3.172926952 0.000000000 3.172926952
+ 3.172926952 3.172926952 0.000000000
+ATOMIC_POSITIONS crystal
+ Zr 0.000000000 0.000000000 0.000000000
+ Sb 0.500000000 0.500000000 0.500000000
+ Ru 0.750000000 0.750000000 0.750000000
+K_POINTS automatic
+ 24 24 24 0 0 0

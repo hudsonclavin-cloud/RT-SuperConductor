@@ -1,0 +1,36 @@
+ &control
+    calculation = 'scf'
+    prefix      = 'ysn3'
+    pseudo_dir  = '../pp/'
+    outdir      = './tmp'
+    tprnfor     = .true.
+    tstress     = .true.
+ /
+ &system
+    ibrav       = 0
+    nat         = 4
+    ntyp        = 2
+    ecutwfc     = 90
+    occupations = 'smearing'
+    smearing    = 'mv'
+    degauss     = 0.02
+    la2F        = .true.
+ /
+ &electrons
+    mixing_beta = 0.4
+    conv_thr    = 1.0d-12
+ /
+ATOMIC_SPECIES
+ Sn 118.71000 Sn_ONCV_PBE_sr.upf
+ Y 88.90585 Y_ONCV_PBE_sr.upf
+CELL_PARAMETERS angstrom
+ 4.725528825 0.000000000 0.000000000
+ 0.000000000 4.725528825 0.000000000
+ 0.000000000 0.000000000 4.725528825
+ATOMIC_POSITIONS crystal
+ Y 0.000000000 0.000000000 0.000000000
+ Sn 0.500000000 0.500000000 0.000000000
+ Sn 0.500000000 0.000000000 0.500000000
+ Sn 0.000000000 0.500000000 0.500000000
+K_POINTS automatic
+ 24 24 24 0 0 0

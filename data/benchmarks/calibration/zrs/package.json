@@ -1,0 +1,46 @@
+{
+ "name": "zrs",
+ "formula": "ZrS",
+ "mp_id": "mp-aaaaalqh",
+ "atoms": 4,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  8
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  16
+ ],
+ "q_mesh": [
+  4,
+  4,
+  2
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   3.606276496,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   3.606276496,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   5.53577837
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "S_ONCV_PBE_sr.upf": "352b9c4bda49c74b5575f0843f1623a6c17efdfe08fcc8e1f7fd0b8363b4f83c",
+  "Zr_ONCV_PBE_sr.upf": "9aecf0e70c2c92bafb227dedcdbcbc9567cabefbf58f4fd0fdf6620f9465e5f4"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

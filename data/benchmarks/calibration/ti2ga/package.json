@@ -1,0 +1,46 @@
+{
+ "name": "ti2ga",
+ "formula": "Ti2Ga",
+ "mp_id": "mp-aaaabtjr",
+ "atoms": 6,
+ "ecutwfc_ry": 90,
+ "smearing": "mv",
+ "degauss_ry": 0.02,
+ "k_mesh": [
+  12,
+  12,
+  8
+ ],
+ "fit_k_mesh": [
+  24,
+  24,
+  16
+ ],
+ "q_mesh": [
+  4,
+  4,
+  2
+ ],
+ "relaxed_cell_angstrom": [
+  [
+   4.534403086727525,
+   0.0,
+   0.0
+  ],
+  [
+   -2.2672015433637625,
+   3.9269082641046094,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   5.464072957
+  ]
+ ],
+ "pseudopotential_sha256": {
+  "Ga_ONCV_PBE_sr.upf": "3d7223874277e7dfdf5dab4b3acbc5da916b43b16051d10ecc2535daab87d700",
+  "Ti_ONCV_PBE_sr.upf": "02643042ac2d585753383397a6cce84ebd6c8010afe83ba93a8509cec4e581da"
+ },
+ "relaxed_from": "Materials Project structure, vc-relax with these pseudopotentials and cutoff"
+}

@@ -41,6 +41,16 @@ data/benchmarks/candidates/*/run/*
 !data/benchmarks/candidates/re3ir/PRECHECK_FAILED.txt
 !data/benchmarks/candidates/srauh3/PRECHECK_FAILED.txt
 !data/benchmarks/candidates/zr6ga2ni/**
+# The calibration panel (docs/calibration-panel.md): inputs only, as above.
+data/benchmarks/calibration/*/*
+!data/benchmarks/calibration/*/*.cif
+!data/benchmarks/calibration/*/package.json
+!data/benchmarks/calibration/*/chain.conf
+!data/benchmarks/calibration/*/smoke-edits.tsv
+!data/benchmarks/calibration/*/run/
+data/benchmarks/calibration/*/run/*
+!data/benchmarks/calibration/*/run/*.in
+!data/benchmarks/calibration/pp/*.upf
 
 # Records of reviewed candidate results written by scripts/promote_dft_results.py. They hold lambda and omega_log values.
 data/training/hazel-*

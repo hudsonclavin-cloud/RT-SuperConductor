@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'ti2ga.dyn'
+    flfrc  = 'ti2ga.fc'
+    la2F   = .true.
+ /

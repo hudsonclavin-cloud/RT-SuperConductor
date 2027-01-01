@@ -1,0 +1,6 @@
+ &input
+    zasr   = 'simple'
+    fildyn = 'tialpt.dyn'
+    flfrc  = 'tialpt.fc'
+    la2F   = .true.
+ /
